@@ -4,7 +4,7 @@ import { mock, mockDeep } from "vitest-mock-extended";
 
 import type { PrismaService } from "@/lib/database/prisma.service";
 
-import { BoardGateway } from "./board.gateway.js";
+import { BoardGateway, MAX_ROOMS_PER_SOCKET } from "./board.gateway.js";
 
 type Server = Parameters<BoardGateway["afterInit"]>[0];
 type Remote = Awaited<ReturnType<Server["fetchSockets"]>>[number];
@@ -77,5 +77,46 @@ describe("a connected person whose session has ended", () => {
     await gateway.dropEndedSessions();
 
     expect(connected.disconnects[0]).not.toHaveBeenCalled();
+  });
+});
+
+describe("boards open at once", () => {
+  const boardId = "7f9c2b1e-5d3a-4c1e-9b7a-2f6d8e4a1c30";
+  type Client = Parameters<BoardGateway["joinBoard"]>[0];
+
+  async function join(open: number) {
+    const prisma = mockDeep<PrismaService>();
+    const board = {
+      id: "b",
+      title: "B",
+      description: null,
+      color: "#000000",
+      ownerId: "u1",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    prisma.board.findFirst.mockResolvedValue(board);
+    const gateway = new BoardGateway(prisma, mockDeep<AuthService>());
+    const client = mock<Client>({ data: { userId: "u1", userName: "A" } });
+    Object.assign(client, {
+      rooms: new Set(Array.from({ length: open }, (_, i) => `r${i}`)),
+    });
+    const ack = vi.fn();
+    await gateway.joinBoard(client, boardId, ack);
+    return ack;
+  }
+
+  it("refuses a join past the cap", async () => {
+    expect(await join(MAX_ROOMS_PER_SOCKET + 1)).toHaveBeenCalledWith({
+      ok: false,
+      error: "Too many boards open",
+    });
+  });
+
+  it("does not refuse a join below it for the cap", async () => {
+    expect(await join(1)).not.toHaveBeenCalledWith({
+      ok: false,
+      error: "Too many boards open",
+    });
   });
 });

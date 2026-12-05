@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { AppModule } from "@/app.module";
+import { MAX_SOCKETS_PER_USER } from "@/modules/board/board.gateway";
 
 // Real sockets against the real app: who is let into a board's room, and who hears what happens in it.
 const ORIGIN = "http://localhost:3100";
@@ -146,6 +147,27 @@ describe("the handshake", () => {
   it("accepts a page on a trusted origin", async () => {
     const socket = await connect("member", ORIGIN);
     expect(socket.connected).toBe(true);
+  });
+});
+
+describe("connections per person", () => {
+  it("closes the connection past the cap and leaves the others open", async () => {
+    await signUp("crowd");
+    const open = [];
+    for (let i = 0; i < MAX_SOCKETS_PER_USER; i++)
+      open.push(await connect("crowd"));
+
+    const extra = await connect("crowd");
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("not closed")), WAIT);
+      extra.once("disconnect", () => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+
+    expect(extra.connected).toBe(false);
+    expect(open.every((socket) => socket.connected)).toBe(true);
   });
 });
 

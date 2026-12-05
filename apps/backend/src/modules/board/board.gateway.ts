@@ -53,6 +53,10 @@ const cursorSchema = z.object({
 
 const BOARD_ROOM_PREFIX = "board:";
 const CURSOR_UPDATE_INTERVAL = 33; // Approximately 30 updates per second.
+/** The most live connections one person may hold at once (tabs and devices); the next is closed. */
+export const MAX_SOCKETS_PER_USER = 10;
+/** The most boards one connection may be in at once. */
+export const MAX_ROOMS_PER_SOCKET = 20;
 /** How often a connected person's session is checked again; the longest an ended session keeps its live updates. */
 export const SESSION_RECHECK_MS = 30_000;
 
@@ -137,6 +141,14 @@ export class BoardGateway implements OnGatewayInit, OnModuleDestroy {
 
       client.data.userId = session.user.id;
       client.data.userName = session.user.name;
+
+      const held = (await this.server.fetchSockets()).filter(
+        (socket) => socket.data.userId === session.user.id,
+      ).length;
+      if (held > MAX_SOCKETS_PER_USER) {
+        client.disconnect(true);
+        return;
+      }
 
       // Preserve the existing positional cursor event contract:
       // presence:cursor(boardId, x, y).
@@ -255,6 +267,11 @@ export class BoardGateway implements OnGatewayInit, OnModuleDestroy {
       }
 
       const room = this.boardRoom(boardId);
+
+      if (!client.rooms.has(room) && client.rooms.size > MAX_ROOMS_PER_SOCKET) {
+        ack?.({ ok: false, error: "Too many boards open" });
+        return;
+      }
 
       // Joining an already joined room must not duplicate presence events.
       const alreadyJoined = client.rooms.has(room);
