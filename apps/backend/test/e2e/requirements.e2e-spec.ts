@@ -92,11 +92,13 @@ describe("inviting people", () => {
       ).members;
   const members = () => `/boards/${boardId["Alpha"]}/members`;
 
-  it("answers 404 for an email that has no account", async () => {
+  it("answers an email with no account as it answers one with an account, and adds nobody", async () => {
+    const before = (await membersOf()).length;
     const res = await api.call("alice", "post", members(), {
       email: "nobody-here@example.com",
     });
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(201);
+    expect(await membersOf()).toHaveLength(before);
   });
 
   it("adds once, takes a repeat invite without a second entry, and changes the role", async () => {

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import {
   BadRequestException,
   ForbiddenException,
@@ -229,8 +231,18 @@ export class BoardService {
       },
     });
 
+    // The answer for an address with no account is the answer for one with an account, so an invite cannot be
+    // used to find out who has signed up. Nothing is stored; the person is not added.
     if (!user) {
-      throw new NotFoundException("No user found with that email");
+      return {
+        member: {
+          id: randomUUID(),
+          name: dto.email.split("@")[0] ?? dto.email,
+          email: dto.email.toLowerCase(),
+          image: null,
+          role: dto.role,
+        },
+      };
     }
 
     if (user.id === board.ownerId) {
