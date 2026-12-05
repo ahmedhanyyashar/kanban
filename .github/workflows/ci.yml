@@ -153,6 +153,31 @@ jobs:
       - name: The committed API contract is current
         run: git diff --exit-code -- docs/openapi.json packages/api-client/src/generated
 
+  # The committed migrations must produce exactly the schema the client is generated from, and a destructive
+  # or locking statement needs a written reason. A change to either side alone fails here.
+  migrations:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      database:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kanban
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      - run: pnpm migrations:lint
+      - run: pnpm --filter backend db:deploy
+      - name: The migrations leave no drift from schema.prisma
+        run: pnpm --filter backend exec prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
   api-e2e:
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
