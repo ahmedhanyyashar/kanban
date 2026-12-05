@@ -55,5 +55,6 @@ EXPOSE 3001
 ENV PORT=3001
 ENV WEB_DIST=/app/web
 
-# Apply migrations before serving: the Prisma CLI is a production dependency for this.
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/main.js"]
+# Apply migrations before serving: the Prisma CLI is a production dependency for this. Migrations run as the role in
+# MIGRATION_DATABASE_URL (it owns the tables); the server then runs as the limited role in DATABASE_URL.
+CMD ["sh", "-c", "DATABASE_URL=\"${MIGRATION_DATABASE_URL:-$DATABASE_URL}\" node_modules/.bin/prisma migrate deploy && node dist/main.js"]

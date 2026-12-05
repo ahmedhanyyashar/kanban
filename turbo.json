@@ -6,6 +6,9 @@
     "DATABASE_URL",
     "SEED_PASSWORD",
     "SEED_EMAIL_DOMAIN",
+    "MIGRATION_DATABASE_URL",
+    "RUNTIME_DB_PASSWORD",
+    "RUNTIME_DB_ROLE",
     "E2E_API",
     "CI"
   ],
