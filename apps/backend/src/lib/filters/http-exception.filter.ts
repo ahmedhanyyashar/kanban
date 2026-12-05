@@ -52,6 +52,16 @@ function prismaError(exception: unknown) {
   return typeof code === "string" ? PRISMA_ERRORS[code] : undefined;
 }
 
+// the body parser refuses an oversize body with its own error, which is not an HttpException
+function isBodyTooLarge(exception: unknown) {
+  return (
+    typeof exception === "object" &&
+    exception !== null &&
+    "type" in exception &&
+    exception.type === "entity.too.large"
+  );
+}
+
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger("HttpExceptionFilter");
@@ -90,6 +100,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
         (typeof body === "object" ? body.code : undefined) ??
         HttpStatus[status] ??
         "HTTP_ERROR";
+    } else if (isBodyTooLarge(exception)) {
+      status = HttpStatus.PAYLOAD_TOO_LARGE;
+      code = "PAYLOAD_TOO_LARGE";
+      message = "The request body is too large";
     } else if (prisma) {
       ({ status, code, message } = prisma);
     }
