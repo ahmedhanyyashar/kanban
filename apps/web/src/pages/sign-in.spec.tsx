@@ -47,6 +47,16 @@ afterEach(() => {
 });
 
 describe("the demo sign-in", () => {
+  it("offers the demo button only while a demo account is set", () => {
+    open();
+    expect(screen.queryByRole("button", { name: "Try the demo" })).toBeTruthy();
+    cleanup();
+    mocks.demo = null;
+    open();
+    expect(screen.queryByRole("button", { name: "Try the demo" })).toBeNull();
+    mocks.demo = { email: "alex@example.com", password: "password1234" };
+  });
+
   it("signs in once however often the button is pressed, and holds the form while it does", async () => {
     mocks.signInEmail.mockReturnValue(new Promise(() => undefined));
     open();
