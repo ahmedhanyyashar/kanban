@@ -66,6 +66,39 @@ describe("sign-in", () => {
     expect(taken.status).toBe(422);
   });
 
+  it("refuses a picture address outside the allowed hosts, on sign-up and on change", async () => {
+    const stamp = Date.now();
+    const beacon = await post("/api/auth/sign-up/email", {
+      name: "Beacon",
+      email: `beacon-${stamp}@example.com`,
+      password: PASSWORD,
+      image: "https://tracker.example/pixel.png",
+    });
+    expect(beacon.status).toBe(400);
+
+    const insecure = await post("/api/auth/sign-up/email", {
+      name: "Plain",
+      email: `plain-${stamp}@example.com`,
+      password: PASSWORD,
+      image: "http://lh3.googleusercontent.com/a/me",
+    });
+    expect(insecure.status).toBe(400);
+
+    const change = await request(app.getHttpServer())
+      .post("/api/auth/update-user")
+      .set("Origin", ORIGIN)
+      .set("Cookie", cookie)
+      .send({ image: "https://tracker.example/pixel.png" });
+    expect(change.status).toBe(400);
+
+    const fine = await request(app.getHttpServer())
+      .post("/api/auth/update-user")
+      .set("Origin", ORIGIN)
+      .set("Cookie", cookie)
+      .send({ image: "https://lh3.googleusercontent.com/a/me" });
+    expect(fine.status).toBe(200);
+  });
+
   it("ends the session on sign-out", async () => {
     const out = await request(app.getHttpServer())
       .post("/api/auth/sign-out")
