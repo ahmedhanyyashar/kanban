@@ -4,6 +4,8 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
+import { PASSWORD_LENGTH } from "@repo/shared/password";
+
 import { AppModule } from "@/app.module";
 
 // Real HTTP against the real app and a real (throwaway) database.
@@ -50,13 +52,14 @@ describe("sign-in", () => {
     ).toBe(email);
   });
 
-  it("refuses a short password and an address that is already taken", async () => {
-    const short = await post("/api/auth/sign-up/email", {
-      name: "Short",
-      email: `short-${Date.now()}@example.com`,
-      password: "short123",
-    });
-    expect(short.status).toBe(400);
+  it("refuses a password under the length rule and an address that is already taken", async () => {
+    const attempt = (length: number) =>
+      post("/api/auth/sign-up/email", {
+        name: "Length",
+        email: `length-${length}-${Date.now()}@example.com`,
+        password: "p".repeat(length),
+      });
+    expect((await attempt(PASSWORD_LENGTH.min - 1)).status).toBe(400);
 
     const taken = await post("/api/auth/sign-up/email", {
       name: "Again",

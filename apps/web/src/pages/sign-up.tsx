@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { PASSWORD_LENGTH } from "@repo/shared/password";
 import { Button } from "@repo/ui/components/button";
 import {
   Card,
@@ -27,7 +28,12 @@ import { APP_HOME } from "@/lib/routes";
 const schema = z.object({
   name: z.string().trim().min(1, "Please enter your name"),
   email: z.email("Please enter a valid email"),
-  password: z.string().min(10, "Password must be at least 10 characters"),
+  password: z
+    .string()
+    .min(
+      PASSWORD_LENGTH.min,
+      `Password must be at least ${PASSWORD_LENGTH.min} characters`,
+    ),
 });
 type Schema = z.infer<typeof schema>;
 

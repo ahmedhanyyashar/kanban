@@ -3,14 +3,13 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { admin } from "better-auth/plugins";
 
+import { PASSWORD_LENGTH } from "@repo/shared/password";
 import { ADMIN_ROLES, DEFAULT_ROLE, ac, roles } from "@repo/shared/permissions";
 
 import { env } from "@/env";
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import { avatarAllowed } from "./avatar";
-
-export const MIN_PASSWORD_LENGTH = 10;
 
 function checkAvatar<T extends { image?: string | null | undefined }>(user: T) {
   if (!avatarAllowed(user.image))
@@ -34,8 +33,8 @@ export function createAuth(db: PrismaClient) {
     // write from an origin outside the trusted list is refused (the library's origin check).
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: MIN_PASSWORD_LENGTH,
-      maxPasswordLength: 128,
+      minPasswordLength: PASSWORD_LENGTH.min,
+      maxPasswordLength: PASSWORD_LENGTH.max,
     },
     session: {
       expiresIn: 60 * 60 * 24 * 7,
