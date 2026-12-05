@@ -21,7 +21,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 ## Privacy and abuse
 
-- **Inviting an unknown email answers "No user found with that email"**, so a person who manages a board can learn whether an address has an account, limited by the API's per-address rate limit. There is no account search.
+- **Inviting an unknown email answers as if it worked.** The answer for an address with no account has the same status and shape as for one with an account, so a board manager cannot learn who has signed up. The cost: the members dialog shows the invited address until it is reloaded, and nothing tells the manager that no one was added.
 - **Invites need an existing account.** There are no pending invitations, and nothing is emailed.
 - **Socket caps are per person, in memory.** One person may hold 10 live connections and be in 20 boards per connection; cursor events are throttled by time only. Sign-up is open with no bot protection.
 - **AI is capped per day, in memory.** Each person gets 30 model calls a UTC day and all people together 300 (`AI_DAILY_LIMIT_PER_USER`, `AI_DAILY_LIMIT_TOTAL`), then the API answers 429; the counters reset on restart and are not shared if the API runs more than once. Each AI route is also limited to 10 requests a minute per address and each call to 30 seconds. The provider key should carry its own billing cap as well.

@@ -36,11 +36,11 @@ describe("error responses", () => {
     ["not on the board", "get", "/boards/__BOARD__", "frank"],
     ["invalid body", "post", "/boards", "erin", { title: "" }],
     [
-      "unknown email",
+      "owner invited",
       "post",
       "/boards/__BOARD__/members",
       "erin",
-      { email: "none@example.com" },
+      { email: api.emailOf("erin") },
     ],
     [
       "task that does not exist",
