@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiCreatedResponse, ApiOkResponse, ApiParam } from "@nestjs/swagger";
+import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
 import { ApiErrors, DoneResponseDto } from "@/lib/openapi/responses";
 
@@ -28,26 +29,37 @@ export class ColumnController {
 
   @ApiCreatedResponse({ type: ColumnResponseDto })
   @Post()
-  createColumn(@Req() request: BoardRequest, @Body() dto: CreateColumnDto) {
-    return this.columnService.create(request.board, dto);
+  createColumn(
+    @Req() request: BoardRequest,
+    @Session() session: UserSession,
+    @Body() dto: CreateColumnDto,
+  ) {
+    return this.columnService.create(request.board, session.user, dto);
   }
 
   @ApiOkResponse({ type: ColumnResponseDto })
   @Patch(":columnId")
   updateColumn(
     @Req() request: BoardRequest,
+    @Session() session: UserSession,
     @Param("columnId", ParseUUIDPipe) columnId: string,
     @Body() dto: UpdateColumnDto,
   ) {
-    return this.columnService.update(request.board, columnId, dto);
+    return this.columnService.update(
+      request.board,
+      session.user,
+      columnId,
+      dto,
+    );
   }
 
   @ApiOkResponse({ type: DoneResponseDto })
   @Delete(":columnId")
   deleteColumn(
     @Req() request: BoardRequest,
+    @Session() session: UserSession,
     @Param("columnId", ParseUUIDPipe) columnId: string,
   ) {
-    return this.columnService.delete(request.board, columnId);
+    return this.columnService.delete(request.board, session.user, columnId);
   }
 }

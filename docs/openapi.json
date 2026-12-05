@@ -2270,7 +2270,24 @@
                       "type": "string"
                     },
                     "action": {
-                      "type": "string"
+                      "type": "string",
+                      "enum": [
+                        "task.created",
+                        "task.updated",
+                        "task.moved",
+                        "task.reordered",
+                        "task.deleted",
+                        "ai.generated_tasks",
+                        "column.created",
+                        "column.updated",
+                        "column.deleted",
+                        "board.updated",
+                        "board.ownership_transferred",
+                        "member.added",
+                        "member.role_updated",
+                        "member.removed",
+                        "member.left"
+                      ]
                     },
                     "message": {
                       "type": "string"

@@ -68,8 +68,12 @@ export class BoardController {
   @ApiParam(BOARD_ID_PARAM)
   @Patch(":boardId")
   @UseGuards(BoardAccessGuard)
-  updateBoard(@Req() request: BoardRequest, @Body() dto: UpdateBoardDto) {
-    return this.boardService.updateBoard(request.board, dto);
+  updateBoard(
+    @Req() request: BoardRequest,
+    @Session() session: UserSession,
+    @Body() dto: UpdateBoardDto,
+  ) {
+    return this.boardService.updateBoard(request.board, session.user, dto);
   }
 
   @ApiOkResponse({ type: DoneResponseDto })

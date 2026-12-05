@@ -170,7 +170,12 @@ export class TaskService {
     return task.created;
   }
 
-  async updateTask(boardId: string, taskId: string, dto: UpdateTaskDto) {
+  async updateTask(
+    boardId: string,
+    taskId: string,
+    user: { id: string; name: string },
+    dto: UpdateTaskDto,
+  ) {
     const existing = await this.prisma.task.findFirst({
       where: { id: taskId, boardId },
       select: { id: true },
@@ -182,23 +187,43 @@ export class TaskService {
 
     await this.ensureAssigneeOnBoard(boardId, dto.assigneeId);
 
-    const task = await this.prisma.task.update({
-      where: { id: taskId },
-      data: {
-        ...(dto.title !== undefined && { title: dto.title }),
-        ...(dto.description !== undefined && {
-          description: dto.description,
-        }),
-        ...(dto.priority !== undefined && { priority: dto.priority }),
-        ...(dto.dueDate !== undefined && { dueDate: dto.dueDate }),
-        ...(dto.assigneeId !== undefined && {
-          assigneeId: dto.assigneeId,
-        }),
-      },
-      include: taskInclude,
+    const fields = Object.entries({
+      title: dto.title,
+      description: dto.description,
+      priority: dto.priority,
+      dueDate: dto.dueDate,
+      assignee: dto.assigneeId,
+    })
+      .filter(([, value]) => value !== undefined)
+      .map(([name]) => name);
+
+    const { task, entry } = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.task.update({
+        where: { id: taskId },
+        data: {
+          ...(dto.title !== undefined && { title: dto.title }),
+          ...(dto.description !== undefined && {
+            description: dto.description,
+          }),
+          ...(dto.priority !== undefined && { priority: dto.priority }),
+          ...(dto.dueDate !== undefined && { dueDate: dto.dueDate }),
+          ...(dto.assigneeId !== undefined && {
+            assigneeId: dto.assigneeId,
+          }),
+        },
+        include: taskInclude,
+      });
+      const recorded = await this.activity.record(tx, boardId, user, {
+        action: "task.updated",
+        taskId,
+        title: updated.title,
+        fields,
+      });
+      return { task: updated, entry: recorded };
     });
 
     this.emit(boardId, "task:updated", task);
+    this.emit(boardId, "activity:new", entry);
 
     return task;
   }
@@ -247,6 +272,13 @@ export class TaskService {
           title: updated.title,
           columnId: dto.columnId,
           columnTitle: targetColumn.title,
+        });
+      } else {
+        entry = await this.activity.record(tx, boardId, user, {
+          action: "task.reordered",
+          taskId: updated.id,
+          title: updated.title,
+          columnTitle: existing.column.title,
         });
       }
 

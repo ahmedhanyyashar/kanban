@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { activityActionSchema } from "../activity.js";
 import { boardRoleSchema } from "../board-role.js";
 import { LIMITS } from "../limits.js";
 
@@ -71,7 +72,7 @@ export const memberSchema = userSummarySchema.extend({
 
 export const activitySchema = z.object({
   id: z.string(),
-  action: z.string(),
+  action: activityActionSchema,
   message: z.string(),
   boardId: z.string(),
   userId: z.string(),

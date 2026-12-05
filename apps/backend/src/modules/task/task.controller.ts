@@ -61,9 +61,15 @@ export class TaskController {
   async updateTask(
     @Param("boardId") boardId: string,
     @Param("taskId", ParseUUIDPipe) taskId: string,
+    @Session() session: UserSession,
     @Body() dto: UpdateTaskDto,
   ) {
-    const task = await this.taskService.updateTask(boardId, taskId, dto);
+    const task = await this.taskService.updateTask(
+      boardId,
+      taskId,
+      session.user,
+      dto,
+    );
 
     return { task };
   }

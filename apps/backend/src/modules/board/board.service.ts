@@ -156,19 +156,41 @@ export class BoardService {
     };
   }
 
-  async updateBoard(board: BoardAccess, dto: UpdateBoardDto) {
-    const updatedBoard = await this.prisma.board.update({
-      where: { id: board.id },
-      data: {
-        ...(dto.title !== undefined && { title: dto.title }),
-        ...(dto.description !== undefined && {
-          description: dto.description || null,
-        }),
-        ...(dto.color !== undefined && { color: dto.color }),
+  async updateBoard(
+    board: BoardAccess,
+    actor: { id: string; name: string },
+    dto: UpdateBoardDto,
+  ) {
+    const fields = Object.entries({
+      title: dto.title,
+      description: dto.description,
+      color: dto.color,
+    })
+      .filter(([, value]) => value !== undefined)
+      .map(([name]) => name);
+
+    const { updatedBoard, entry } = await this.prisma.$transaction(
+      async (tx) => {
+        const updated = await tx.board.update({
+          where: { id: board.id },
+          data: {
+            ...(dto.title !== undefined && { title: dto.title }),
+            ...(dto.description !== undefined && {
+              description: dto.description || null,
+            }),
+            ...(dto.color !== undefined && { color: dto.color }),
+          },
+        });
+        const recorded = await this.activity.record(tx, board.id, actor, {
+          action: "board.updated",
+          fields,
+        });
+        return { updatedBoard: updated, entry: recorded };
       },
-    });
+    );
 
     this.gateway.emitToBoard(board.id, "board:updated", updatedBoard);
+    this.gateway.emitToBoard(board.id, "activity:new", entry);
 
     return { board: updatedBoard };
   }
