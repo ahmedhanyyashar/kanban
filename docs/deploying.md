@@ -78,6 +78,10 @@ A Nano service costs about $7 a month, charged to the AWS account (promotional c
 
 To stop paying, delete the service with `aws lightsail delete-container-service --service-name kanban`.
 
+## Resetting the demo
+
+**Try the demo** signs everyone in as one shared account, so a visitor can rename or delete its board or change its password. `DATABASE_URL=<string> pnpm --filter backend demo:reset` deletes every board the demo people own, restores their names, pictures and passwords, and applies the seed again; other people's data is not touched. Run it on a schedule (daily is enough) and after any visible vandalism. Nothing runs it automatically yet.
+
 ## Running the production image locally
 
 ```sh
