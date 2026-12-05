@@ -346,6 +346,27 @@ export class BoardService {
       throw new BadRequestException("Cannot remove the board owner");
     }
 
+    return this.dropMember(board, actorId, actorName, userId, "removed");
+  }
+
+  /** A member leaves the board. The owner cannot: ownership is handed over first. */
+  async leave(board: BoardAccess, userId: string, userName: string) {
+    if (userId === board.ownerId) {
+      throw new BadRequestException(
+        "Transfer the board to someone else before leaving it",
+      );
+    }
+
+    return this.dropMember(board, userId, userName, userId, "left");
+  }
+
+  private async dropMember(
+    board: BoardAccess,
+    actorId: string,
+    actorName: string,
+    userId: string,
+    how: "removed" | "left",
+  ) {
     let released: Prisma.TaskGetPayload<{ include: typeof taskInclude }>[] = [];
     const activity = await this.prisma.$transaction(async (tx) => {
       const member = await tx.boardMember.findUnique({
@@ -380,8 +401,11 @@ export class BoardService {
         data: {
           boardId: board.id,
           userId: actorId,
-          action: "member.removed",
-          message: `${actorName} removed ${member.user.name} from the board`,
+          action: how === "left" ? "member.left" : "member.removed",
+          message:
+            how === "left"
+              ? `${actorName} left the board`
+              : `${actorName} removed ${member.user.name} from the board`,
           metadata: { memberId: userId },
         },
         include: { user: { select: { id: true, name: true, image: true } } },
@@ -392,6 +416,69 @@ export class BoardService {
     for (const task of released)
       this.gateway.emitToBoard(board.id, "task:updated", task);
     if (activity) this.gateway.emitToBoard(board.id, "activity:new", activity);
+
+    return { success: true };
+  }
+
+  /** The owner hands the board to another member and stays on it as an admin. */
+  async transferOwnership(
+    board: BoardAccess,
+    actorId: string,
+    actorName: string,
+    userId: string,
+  ) {
+    if (board.role !== "owner") {
+      throw new ForbiddenException("Only the board owner can transfer it");
+    }
+    if (userId === actorId) {
+      throw new BadRequestException("You already own this board");
+    }
+
+    const activity = await this.prisma.$transaction(async (tx) => {
+      // the board row is locked so two transfers cannot interleave
+      await tx.$queryRaw`SELECT 1 FROM "board" WHERE "id" = ${board.id}::uuid FOR UPDATE`;
+      const current = await tx.board.findUniqueOrThrow({
+        where: { id: board.id },
+        select: { ownerId: true },
+      });
+      if (current.ownerId !== actorId) {
+        throw new ForbiddenException("Only the board owner can transfer it");
+      }
+      const target = await tx.boardMember.findUnique({
+        where: { boardId_userId: { boardId: board.id, userId } },
+        include: { user: { select: { name: true } } },
+      });
+      if (!target) {
+        throw new BadRequestException("The new owner must be on the board");
+      }
+
+      // one owner row at a time: the old one steps down before the new one is set
+      await tx.boardMember.update({
+        where: { boardId_userId: { boardId: board.id, userId: actorId } },
+        data: { role: "admin" },
+      });
+      await tx.boardMember.update({
+        where: { boardId_userId: { boardId: board.id, userId } },
+        data: { role: "owner" },
+      });
+      await tx.board.update({
+        where: { id: board.id },
+        data: { ownerId: userId },
+      });
+
+      return tx.activity.create({
+        data: {
+          boardId: board.id,
+          userId: actorId,
+          action: "board.ownership_transferred",
+          message: `${actorName} made ${target.user.name} the owner of the board`,
+          metadata: { memberId: userId },
+        },
+        include: { user: { select: { id: true, name: true, image: true } } },
+      });
+    });
+
+    this.gateway.emitToBoard(board.id, "activity:new", activity);
 
     return { success: true };
   }

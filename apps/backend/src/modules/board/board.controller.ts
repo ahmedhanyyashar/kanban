@@ -19,6 +19,7 @@ import {
   ActivityQueryDto,
   AddBoardMemberDto,
   CreateBoardDto,
+  TransferBoardDto,
   UpdateBoardDto,
 } from "./board.dto.js";
 import { BoardAccessGuard, type BoardRequest } from "./board.guard.js";
@@ -113,6 +114,35 @@ export class BoardController {
       session.user.id,
       session.user.name,
       userId,
+    );
+  }
+
+  @ApiOkResponse({ type: DoneResponseDto })
+  @ApiParam(BOARD_ID_PARAM)
+  @Post(":boardId/leave")
+  @UseGuards(BoardAccessGuard)
+  leave(@Req() request: BoardRequest, @Session() session: UserSession) {
+    return this.boardService.leave(
+      request.board,
+      session.user.id,
+      session.user.name,
+    );
+  }
+
+  @ApiOkResponse({ type: DoneResponseDto })
+  @ApiParam(BOARD_ID_PARAM)
+  @Post(":boardId/transfer")
+  @UseGuards(BoardAccessGuard)
+  transfer(
+    @Req() request: BoardRequest,
+    @Session() session: UserSession,
+    @Body() dto: TransferBoardDto,
+  ) {
+    return this.boardService.transferOwnership(
+      request.board,
+      session.user.id,
+      session.user.name,
+      dto.userId,
     );
   }
 }
