@@ -15,6 +15,8 @@ export const envSchema = z.object({
   BETTER_AUTH_URL: z.url(),
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  // a new password is checked against the public breach list (only a hash prefix is sent); "off" skips it
+  BREACHED_PASSWORD_CHECK: z.enum(["on", "off"]).default("on"),
   LLM_API_KEY: z.string().min(1).optional(),
   // model calls a person may make in a UTC day, and all people together (the ceiling on what the key can cost)
   AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(30),

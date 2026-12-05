@@ -24,6 +24,7 @@ export default defineConfig({
       TRUST_PROXY: "0",
       TRUSTED_ORIGINS: "http://localhost:3100",
       BETTER_AUTH_SECRET: "local-development-secret-at-least-32-characters",
+      BREACHED_PASSWORD_CHECK: "off",
       BETTER_AUTH_URL: "http://localhost:3001",
       NODE_ENV: "test",
     },
