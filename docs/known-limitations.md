@@ -21,7 +21,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 ## Privacy and abuse
 
-- **Any signed-in person can search every account** by name or email (two characters or more, ten results), limited to 30 searches a minute per address, and inviting an unknown email answers "No user found with that email". Both reveal who has an account.
+- **Inviting an unknown email answers "No user found with that email"**, so a person who manages a board can learn whether an address has an account, limited by the API's per-address rate limit. There is no account search.
 - **Invites need an existing account.** There are no pending invitations, and nothing is emailed.
 - **No per-person caps on sockets or rooms.** One person can open many connections; cursor events are throttled by time only.
 - **AI has no per-person quota or cost cap.** Each AI route is limited to 10 requests a minute per address and each call to 30 seconds, but a person on many addresses is not limited. A model call is slow and paid.
