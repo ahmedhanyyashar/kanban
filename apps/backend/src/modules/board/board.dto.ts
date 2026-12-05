@@ -34,3 +34,7 @@ export class ActivityQueryDto extends createZodDto(
 ) {}
 
 export class AddBoardMemberDto extends createZodDto(addBoardMemberSchema) {}
+
+export class TransferBoardDto extends createZodDto(
+  z.object({ userId: z.string().min(1) }),
+) {}
