@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { admin } from "better-auth/plugins";
 
 import { PASSWORD_LENGTH } from "@repo/shared/password";
@@ -10,6 +10,7 @@ import { env } from "@/env";
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import { avatarAllowed } from "./avatar";
+import { assertNotBreached } from "./breached-password";
 
 function checkAvatar<T extends { image?: string | null | undefined }>(user: T) {
   if (!avatarAllowed(user.image))
@@ -62,6 +63,14 @@ export function createAuth(db: PrismaClient) {
         }
       : {}),
     trustedOrigins: [...webUrls],
+    // A new password found in the public breach list is refused (the check fails open, see breached-password.ts)
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const body: unknown = ctx.body;
+        if (env.BREACHED_PASSWORD_CHECK === "on")
+          await assertNotBreached(ctx.path, body);
+      }),
+    },
     // An avatar address is shown to other members' browsers, so it cannot point at a server the member runs.
     databaseHooks: {
       user: {

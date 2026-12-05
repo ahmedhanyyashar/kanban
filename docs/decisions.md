@@ -79,3 +79,9 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Why:** the success answers already use an envelope, so the client reads one shape for both and one schema covers them; the product has no third-party API consumers who would expect Problem Details, and the code string is what the client branches on. A shared cache must not keep an answer made for one person, and the largest legitimate body (a board title, a task) is far below the limit.
 - **Alternatives:** Problem Details (a media type and a field set the client does not use, and a second shape next to the success envelope); the framework's unwritten default body limit (it holds, but nothing recorded or tested it).
 - **Consequences:** an outside consumer that expects `application/problem+json` needs a mapping. The error code list is the one in the filter. The web app's files keep their own cache rules.
+
+## 11. A new password is checked against a public breach list, failing open
+
+- **Decision:** at sign-up and password change the API asks the range API of Have I Been Pwned whether the password's SHA-1 hash is listed, sending only the first five characters of the hash; a listed password is refused with a 400. If the service is unreachable, slow (3 seconds) or answers badly, the password is accepted. `BREACHED_PASSWORD_CHECK=off` turns it off.
+- **Why:** the range API keeps the password and its full hash on the server; and a down third party must not stop sign-ups, which the length rule and the sign-up rate limit still guard.
+- **Checks:** `breached-password.spec.ts` with a stubbed client (listed, unlisted, padded entry, error, unreachable); end-to-end specs set the check off so they do not call out.
