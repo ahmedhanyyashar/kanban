@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import pg from "pg";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -79,7 +83,7 @@ beforeAll(async () => {
   app = moduleRef.createNestApplication();
   await app.init();
   prisma = app.get(PrismaService);
-  for (const name of ["owner", "helper"]) await signUp(name);
+  for (const name of ["owner", "helper", "third"]) await signUp(name);
 });
 
 afterAll(() => app.close());
@@ -275,5 +279,243 @@ describe("removing a member", () => {
     expect(
       (await prisma.task.findUniqueOrThrow({ where: { id: onB } })).assigneeId,
     ).toBe(ids["helper"]);
+  });
+});
+
+describe("leaving and handing over a board", () => {
+  async function boardWithHelper(title: string) {
+    const board = await newBoard(title);
+    const added = await call(
+      "owner",
+      "post",
+      `/boards/${board.boardId}/members`,
+      { email: `helper-${run}@example.com` },
+    );
+    expect(added.status).toBe(201);
+    return board;
+  }
+
+  it("lets a member leave, and clears their tasks on that board", async () => {
+    const board = await boardWithHelper("Leave");
+    const made = await call("owner", "post", `/boards/${board.boardId}/tasks`, {
+      title: "Mine",
+      columnId: board.columns[0]?.id,
+      assigneeId: ids["helper"],
+    });
+    const taskId = z.object({ task: idOf }).parse(made.data).task.id;
+
+    const left = await call("helper", "post", `/boards/${board.boardId}/leave`);
+    expect(left.status).toBe(201);
+
+    expect(
+      await prisma.boardMember.count({
+        where: { boardId: board.boardId, userId: ids["helper"] ?? "" },
+      }),
+    ).toBe(0);
+    expect(
+      (await prisma.task.findUniqueOrThrow({ where: { id: taskId } }))
+        .assigneeId,
+    ).toBeNull();
+    expect(
+      (await call("helper", "get", `/boards/${board.boardId}`)).status,
+    ).toBe(403);
+  });
+
+  it("keeps the owner from leaving before handing the board over", async () => {
+    const board = await boardWithHelper("Owner stays");
+    const left = await call("owner", "post", `/boards/${board.boardId}/leave`);
+    expect(left.status).toBe(400);
+    expect(
+      await prisma.boardMember.count({
+        where: { boardId: board.boardId, role: "owner" },
+      }),
+    ).toBe(1);
+  });
+
+  it("transfers the board: the new owner holds the owner row, the old one becomes an admin", async () => {
+    const board = await boardWithHelper("Transfer");
+    const moved = await call(
+      "owner",
+      "post",
+      `/boards/${board.boardId}/transfer`,
+      { userId: ids["helper"] },
+    );
+    expect(moved.status).toBe(201);
+
+    const row = await prisma.board.findUniqueOrThrow({
+      where: { id: board.boardId },
+      include: { members: true },
+    });
+    expect(row.ownerId).toBe(ids["helper"]);
+    expect(row.members.map((m) => [m.userId, m.role]).sort()).toEqual(
+      [
+        [ids["helper"], "owner"],
+        [ids["owner"], "admin"],
+      ].sort(),
+    );
+
+    // the former owner can now leave; the new owner can delete
+    expect(
+      (await call("owner", "post", `/boards/${board.boardId}/leave`)).status,
+    ).toBe(201);
+    expect(
+      (await call("helper", "delete", `/boards/${board.boardId}`)).status,
+    ).toBe(200);
+  });
+
+  it("refuses a transfer by a non-owner, to a stranger, or to oneself", async () => {
+    const board = await boardWithHelper("Transfer refused");
+    const url = `/boards/${board.boardId}/transfer`;
+    expect(
+      (await call("helper", "post", url, { userId: ids["helper"] })).status,
+    ).toBe(403);
+    expect(
+      (await call("owner", "post", url, { userId: ids["third"] })).status,
+    ).toBe(400);
+    expect(
+      (await call("owner", "post", url, { userId: ids["owner"] })).status,
+    ).toBe(400);
+    const row = await prisma.board.findUniqueOrThrow({
+      where: { id: board.boardId },
+    });
+    expect(row.ownerId).toBe(ids["owner"]);
+  });
+});
+
+describe("types the database holds", () => {
+  it("keeps a due date as a calendar day and instants with a time zone", async () => {
+    const board = await newBoard("Types");
+    const made = await call("owner", "post", `/boards/${board.boardId}/tasks`, {
+      title: "Dated",
+      columnId: board.columns[0]?.id,
+      dueDate: "2030-03-09",
+    });
+    const taskId = z.object({ task: idOf }).parse(made.data).task.id;
+    const [row] = await prisma.$queryRaw<{ due: string; created: string }[]>`
+      SELECT "dueDate"::text AS due, pg_typeof("createdAt")::text AS created
+      FROM "task" WHERE "id" = ${taskId}::uuid`;
+    expect(row).toEqual({
+      due: "2030-03-09",
+      created: "timestamp with time zone",
+    });
+  });
+
+  it("refuses text longer than the limits, whatever wrote it", async () => {
+    const board = await newBoard("Limits");
+    await expect(
+      prisma.task.create({
+        data: {
+          title: "x".repeat(256),
+          boardId: board.boardId,
+          columnId: board.columns[0]?.id ?? "",
+        },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.board.update({
+        where: { id: board.boardId },
+        data: { description: "x".repeat(1001) },
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("references to a person", () => {
+  it("clears task.createdBy and session.impersonatedBy when the account is deleted, and refuses an unknown id", async () => {
+    await signUp("doomed");
+    const board = await newBoard("Created by");
+    await prisma.boardMember.create({
+      data: { boardId: board.boardId, userId: ids["doomed"] ?? "" },
+    });
+    const task = await prisma.task.create({
+      data: {
+        title: "By doomed",
+        boardId: board.boardId,
+        columnId: board.columns[0]?.id ?? "",
+        createdBy: ids["doomed"] ?? "",
+      },
+    });
+    const session = await prisma.session.create({
+      data: {
+        id: `s-${run}`,
+        token: `t-${run}`,
+        expiresAt: new Date(Date.now() + 60_000),
+        userId: ids["owner"] ?? "",
+        impersonatedBy: ids["doomed"] ?? "",
+      },
+    });
+
+    await expect(
+      prisma.task.create({
+        data: {
+          title: "Nobody",
+          boardId: board.boardId,
+          columnId: board.columns[0]?.id ?? "",
+          createdBy: "no-such-user",
+        },
+      }),
+    ).rejects.toThrow();
+
+    await prisma.user.delete({ where: { id: ids["doomed"] ?? "" } });
+    expect(
+      (await prisma.task.findUniqueOrThrow({ where: { id: task.id } }))
+        .createdBy,
+    ).toBeNull();
+    expect(
+      (await prisma.session.findUniqueOrThrow({ where: { id: session.id } }))
+        .impersonatedBy,
+    ).toBeNull();
+  });
+});
+
+// A migration is tried on data shaped like what production holds before it counts as safe.
+describe("migration 0005 on a copy of older data", () => {
+  it("converts due dates, keeps instants, and clears ids left by deleted accounts", async () => {
+    const migrations = path.resolve(__dirname, "../../prisma/migrations");
+    const sql = (name: string) =>
+      readFileSync(path.join(migrations, name, "migration.sql"), "utf8");
+    const url = new URL(process.env["DATABASE_URL"] ?? "");
+    const admin = new pg.Client({ connectionString: url.toString() });
+    await admin.connect();
+    const dbName = `rehearsal_${run}`;
+    await admin.query(`CREATE DATABASE ${dbName}`);
+    url.pathname = `/${dbName}`;
+    const copy = new pg.Client({ connectionString: url.toString() });
+    await copy.connect();
+    try {
+      for (const name of [
+        "0001_init",
+        "0002_boards",
+        "0003_closed_sets",
+        "0004_data_rules",
+      ])
+        await copy.query(sql(name));
+      await copy.query(`
+        INSERT INTO "user" ("id","name","email","updatedAt") VALUES ('u1','Ada','ada@x.test', now());
+        INSERT INTO "board" ("id","title","ownerId","updatedAt") VALUES ('00000000-0000-4000-8000-000000000001','B','u1', now());
+        INSERT INTO "board_member" ("boardId","userId","role") VALUES ('00000000-0000-4000-8000-000000000001','u1','owner');
+        INSERT INTO "column" ("id","title","boardId") VALUES ('00000000-0000-4000-8000-000000000002','Todo','00000000-0000-4000-8000-000000000001');
+        INSERT INTO "task" ("id","title","dueDate","columnId","boardId","createdBy","updatedAt","createdAt")
+          VALUES ('00000000-0000-4000-8000-000000000003','T','2025-03-09 00:00:00','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001','deleted-account', now(), '2025-03-09 10:30:00.123');
+        INSERT INTO "session" ("id","expiresAt","token","updatedAt","userId","impersonatedBy") VALUES ('s1', now(), 'tok', now(), 'u1', 'deleted-admin');
+      `);
+
+      await copy.query(sql("0005_types_and_references"));
+
+      const task = await copy.query(
+        `SELECT "dueDate"::text AS due, ("createdAt" AT TIME ZONE 'UTC')::text AS created_utc, "createdBy" FROM "task"`,
+      );
+      expect(task.rows[0].due).toBe("2025-03-09");
+      expect(task.rows[0].created_utc).toBe("2025-03-09 10:30:00.123");
+      expect(task.rows[0].createdBy).toBeNull();
+      const session = await copy.query(
+        `SELECT "impersonatedBy" FROM "session"`,
+      );
+      expect(session.rows[0].impersonatedBy).toBeNull();
+    } finally {
+      await copy.end();
+      await admin.query(`DROP DATABASE ${dbName}`);
+      await admin.end();
+    }
   });
 });

@@ -33,7 +33,7 @@ export const taskSchema = z.object({
   assignee: userSummarySchema.nullable(),
   boardId: z.string(),
   columnId: z.string(),
-  createdBy: z.string(),
+  createdBy: z.string().nullable(),
   createdAt: isoDate,
   updatedAt: isoDate,
 });
