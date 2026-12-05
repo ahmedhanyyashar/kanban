@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
 import { admin } from "better-auth/plugins";
 
 import { ADMIN_ROLES, DEFAULT_ROLE, ac, roles } from "@repo/shared/permissions";
@@ -7,7 +8,17 @@ import { ADMIN_ROLES, DEFAULT_ROLE, ac, roles } from "@repo/shared/permissions";
 import { env } from "@/env";
 import type { PrismaClient } from "@/generated/prisma/client";
 
+import { avatarAllowed } from "./avatar";
+
 export const MIN_PASSWORD_LENGTH = 10;
+
+function checkAvatar<T extends { image?: string | null | undefined }>(user: T) {
+  if (!avatarAllowed(user.image))
+    throw new APIError("BAD_REQUEST", {
+      message: "The picture address is not allowed",
+    });
+  return { data: user };
+}
 
 const webUrls = env.TRUSTED_ORIGINS.split(",");
 
@@ -52,6 +63,13 @@ export function createAuth(db: PrismaClient) {
         }
       : {}),
     trustedOrigins: [...webUrls],
+    // An avatar address is shown to other members' browsers, so it cannot point at a server the member runs.
+    databaseHooks: {
+      user: {
+        create: { before: (user) => Promise.resolve(checkAvatar(user)) },
+        update: { before: (user) => Promise.resolve(checkAvatar(user)) },
+      },
+    },
     plugins: [
       admin({
         ac,

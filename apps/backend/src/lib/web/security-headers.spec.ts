@@ -35,6 +35,12 @@ describe("securityHeaders", () => {
     expect(directive("connect-src")).toBe("connect-src 'self'");
   });
 
+  it("loads pictures from this site and the avatar hosts, not from any HTTPS address", () => {
+    const sources = directive("img-src")?.split(" ") ?? [];
+    expect(sources).toContain("https://lh3.googleusercontent.com");
+    expect(sources).not.toContain("https:");
+  });
+
   it("keeps the page out of frames, stops sniffing and insists on HTTPS", () => {
     expect(directive("frame-ancestors")).toBe("frame-ancestors 'none'");
     expect(headers["x-frame-options"]).toBe("DENY");
