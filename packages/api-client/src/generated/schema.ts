@@ -118,6 +118,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/boards/{boardId}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BoardController_leave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{boardId}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BoardController_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/boards/{boardId}/columns": {
         parameters: {
             query?: never;
@@ -348,7 +380,7 @@ export interface components {
                     } | null;
                     boardId: string;
                     columnId: string;
-                    createdBy: string;
+                    createdBy: string | null;
                     /** Format: date-time */
                     createdAt: string;
                     /** Format: date-time */
@@ -426,6 +458,9 @@ export interface components {
                 };
             };
         };
+        TransferBoardDto: {
+            userId: string;
+        };
         CreateColumnDto: {
             title: string;
             isDone?: boolean;
@@ -472,7 +507,7 @@ export interface components {
                     } | null;
                     boardId: string;
                     columnId: string;
-                    createdBy: string;
+                    createdBy: string | null;
                     /** Format: date-time */
                     createdAt: string;
                     /** Format: date-time */
@@ -516,7 +551,7 @@ export interface components {
                     } | null;
                     boardId: string;
                     columnId: string;
-                    createdBy: string;
+                    createdBy: string | null;
                     /** Format: date-time */
                     createdAt: string;
                     /** Format: date-time */
@@ -578,7 +613,7 @@ export interface components {
                     } | null;
                     boardId: string;
                     columnId: string;
-                    createdBy: string;
+                    createdBy: string | null;
                     /** Format: date-time */
                     createdAt: string;
                     /** Format: date-time */
@@ -1087,6 +1122,124 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneResponseDto"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not allowed on this board */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    BoardController_leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                boardId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneResponseDto"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not allowed on this board */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    BoardController_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                boardId: unknown;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferBoardDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {

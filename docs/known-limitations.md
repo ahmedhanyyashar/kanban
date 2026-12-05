@@ -37,13 +37,14 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 - **Two people editing one card: the last save wins,** with no message. Task edits carry no version, so a stale tab overwrites a newer change.
 - **Card order is a number the browser chooses.** Positions are fractions that the client computes; the server does not validate or rebalance them, so after many moves in the same gap they can stop separating, and two simultaneous moves are not reconciled.
 - **"Done" is a mark on a column.** A column carries a done flag (the default Done column has it); overdue marks, My tasks, the dashboard counts and the AI summary follow the flag, so renaming the column changes nothing. Deleting the flagged column leaves a board with no done state until another column is flagged. The web app has no control for the flag yet; it is set through the API.
+- **Leaving a board and handing it over are API calls only.** `POST /boards/:id/leave` and `POST /boards/:id/transfer` work and are tested, but the members dialog has no button for either yet. An owner cannot leave before transferring.
 - **Nothing is paginated.** A board returns all its columns and tasks, the board list returns every board, and the activity feed returns at most the latest 100.
 - **Team, Calendar and My tasks read every board.** They fetch each board separately and combine the results in the browser, so the cost grows with the number of boards.
 - **No workspaces or teams above boards,** no admin console and no audit export.
 - **No comments, mentions, attachments, notifications or digests.** Realtime updates only reach people who have the board open.
 - **No translation, right-to-left layout or time-zone handling.** A due date is a calendar day compared with the viewer's own "today"; dates near midnight were not tested in other zones.
 - **The server clock decides "now".** Expiry, the session sweep and overdue marks depend on it; drift between servers was not considered.
-- **The migration rule is expand then contract, but a destructive migration has not been rehearsed** against a copy of production data.
+- **The migration rule is expand then contract, and CI refuses an unexplained destructive or locking statement, but no migration was rehearsed on a copy of real production data.** Migration 0005 was tried on a seeded copy of the older schema inside the end-to-end run.
 
 ## AI
 
