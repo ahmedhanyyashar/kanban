@@ -52,10 +52,13 @@ const api = (
     .set("Cookie", cookies[who] ?? "")
     .send(body);
 
-async function connect(who: string) {
+async function connect(who: string, origin?: string) {
   const socket = io(url, {
     transports: ["websocket"],
-    extraHeaders: { cookie: cookies[who] ?? "" },
+    extraHeaders: {
+      cookie: cookies[who] ?? "",
+      ...(origin ? { origin } : {}),
+    },
   });
   sockets.push(socket);
   await new Promise<void>((resolve, reject) => {
@@ -131,6 +134,19 @@ beforeAll(async () => {
 afterAll(async () => {
   for (const socket of sockets) socket.disconnect();
   await app.close();
+});
+
+describe("the handshake", () => {
+  it("refuses a page on another site, even with a valid session cookie", async () => {
+    await expect(
+      connect("member", "https://evil.example"),
+    ).rejects.toBeTruthy();
+  });
+
+  it("accepts a page on a trusted origin", async () => {
+    const socket = await connect("member", ORIGIN);
+    expect(socket.connected).toBe(true);
+  });
 });
 
 describe("a board's live room", () => {
