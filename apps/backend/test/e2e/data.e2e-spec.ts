@@ -518,4 +518,52 @@ describe("migration 0005 on a copy of older data", () => {
       await admin.end();
     }
   });
+
+  it("adds the activity kinds check to a table that already holds an older kind", async () => {
+    const migrations = path.resolve(__dirname, "../../prisma/migrations");
+    const sql = (name: string) =>
+      readFileSync(path.join(migrations, name, "migration.sql"), "utf8");
+    const url = new URL(process.env["DATABASE_URL"] ?? "");
+    const admin = new pg.Client({ connectionString: url.toString() });
+    await admin.connect();
+    const dbName = `rehearsal_kinds_${run}`;
+    await admin.query(`CREATE DATABASE ${dbName}`);
+    url.pathname = `/${dbName}`;
+    const copy = new pg.Client({ connectionString: url.toString() });
+    await copy.connect();
+    const board = "00000000-0000-4000-8000-000000000001";
+    const insert = (action: string) =>
+      copy.query(
+        `INSERT INTO "activity" ("id","action","message","boardId","userId") VALUES (gen_random_uuid(),$1,'m',$2,'u1')`,
+        [action, board],
+      );
+    try {
+      for (const name of [
+        "0001_init",
+        "0002_boards",
+        "0003_closed_sets",
+        "0004_data_rules",
+        "0005_types_and_references",
+      ])
+        await copy.query(sql(name));
+      await copy.query(`
+        INSERT INTO "user" ("id","name","email","updatedAt") VALUES ('u1','Ada','ada@x.test', now());
+        INSERT INTO "board" ("id","title","ownerId","updatedAt") VALUES ('${board}','B','u1', now());
+        INSERT INTO "board_member" ("boardId","userId","role") VALUES ('${board}','u1','owner');
+      `);
+      await insert("legacy.kind");
+
+      await copy.query(sql("0006_activity_kinds"));
+
+      expect((await copy.query(`SELECT 1 FROM "activity"`)).rowCount).toBe(1);
+      await insert("task.created");
+      await expect(insert("another.legacy")).rejects.toThrow(
+        /activity_action_check/,
+      );
+    } finally {
+      await copy.end();
+      await admin.query(`DROP DATABASE ${dbName}`);
+      await admin.end();
+    }
+  });
 });
