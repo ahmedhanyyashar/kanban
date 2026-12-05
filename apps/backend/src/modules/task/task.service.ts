@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 
 import { Prisma } from "@/generated/prisma/client";
+import { lockColumn } from "@/lib/database/lock.js";
 import { PrismaService } from "@/lib/database/prisma.service.js";
 
 import { BoardGateway } from "../board/board.gateway.js";
@@ -122,16 +123,17 @@ export class TaskService {
     await this.ensureColumnInBoard(dto.columnId, boardId);
     await this.ensureAssigneeOnBoard(boardId, dto.assigneeId);
 
-    // Append the task after the last task in its column.
-    const lastTask = await this.prisma.task.findFirst({
-      where: { columnId: dto.columnId },
-      orderBy: { position: "desc" },
-      select: { position: true },
-    });
-
-    const position = (lastTask?.position.toNumber() ?? 0) + 1000;
-
     const task = await this.prisma.$transaction(async (tx) => {
+      // Append the task after the last one in its column; the column row is held until commit, so
+      // two creates in the same column cannot read the same last position.
+      await lockColumn(tx, dto.columnId);
+      const lastTask = await tx.task.findFirst({
+        where: { columnId: dto.columnId },
+        orderBy: { position: "desc" },
+        select: { position: true },
+      });
+      const position = (lastTask?.position.toNumber() ?? 0) + 1000;
+
       const created = await tx.task.create({
         data: {
           boardId,
@@ -308,6 +310,7 @@ export class TaskService {
     }
 
     const tasks = await this.prisma.$transaction(async (tx) => {
+      await lockColumn(tx, columnId);
       const lastTask = await tx.task.findFirst({
         where: { columnId },
         orderBy: { position: "desc" },

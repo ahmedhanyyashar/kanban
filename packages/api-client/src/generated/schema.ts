@@ -325,6 +325,7 @@ export interface components {
                     id: string;
                     title: string;
                     position: number;
+                    isDone: boolean;
                     boardId: string;
                     /** Format: date-time */
                     createdAt: string;
@@ -427,6 +428,7 @@ export interface components {
         };
         CreateColumnDto: {
             title: string;
+            isDone?: boolean;
         };
         ColumnResponseDto: {
             /** @enum {boolean} */
@@ -436,6 +438,7 @@ export interface components {
                     id: string;
                     title: string;
                     position: number;
+                    isDone: boolean;
                     boardId: string;
                     /** Format: date-time */
                     createdAt: string;
@@ -445,6 +448,7 @@ export interface components {
         UpdateColumnDto: {
             title?: string;
             position?: number;
+            isDone?: boolean;
         };
         TaskListResponseDto: {
             /** @enum {boolean} */

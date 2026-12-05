@@ -140,6 +140,7 @@ describe("summarizing a board", () => {
       columns: [
         {
           title: "Todo",
+          isDone: false,
           tasks: tasks.map((task) => ({ ...task, priority: "medium" })),
         },
       ],
@@ -219,6 +220,7 @@ describe("text planted in a goal, a task or a board", () => {
       columns: [
         {
           title: planted,
+          isDone: false,
           tasks: [{ title: planted, priority: "low", dueDate: null }],
         },
       ],

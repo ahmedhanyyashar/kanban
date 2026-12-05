@@ -23,6 +23,8 @@ export class ColumnService {
 
   async create(board: BoardAccess, dto: CreateColumnDto) {
     const column = await this.prisma.$transaction(async (tx) => {
+      // one create at a time per board, so two never read the same last position
+      await tx.$queryRaw`SELECT 1 FROM "board" WHERE "id" = ${board.id}::uuid FOR UPDATE`;
       const lastColumn = await tx.column.findFirst({
         where: { boardId: board.id },
         orderBy: { position: "desc" },
@@ -33,6 +35,7 @@ export class ColumnService {
         data: {
           boardId: board.id,
           title: dto.title,
+          isDone: dto.isDone ?? false,
           position: (lastColumn?.position.toNumber() ?? 0) + COLUMN_STEP,
         },
       });
@@ -52,6 +55,7 @@ export class ColumnService {
       data: {
         ...(dto.title !== undefined && { title: dto.title }),
         ...(dto.position !== undefined && { position: dto.position }),
+        ...(dto.isDone !== undefined && { isDone: dto.isDone }),
       },
     });
 

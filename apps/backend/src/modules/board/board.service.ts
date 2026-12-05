@@ -7,6 +7,7 @@ import {
 
 import { canManageMembers } from "@repo/shared/board-role";
 
+import type { Prisma } from "@/generated/prisma/client";
 import { PrismaService } from "@/lib/database/prisma.service.js";
 
 import type {
@@ -17,7 +18,16 @@ import type {
 import { BoardGateway } from "./board.gateway.js";
 import type { BoardAccess } from "./board.guard.js";
 
-const DEFAULT_COLUMNS = ["Todo", "In Progress", "Review", "Done"];
+const DEFAULT_COLUMNS = [
+  { title: "Todo", isDone: false },
+  { title: "In Progress", isDone: false },
+  { title: "Review", isDone: false },
+  { title: "Done", isDone: true },
+];
+
+const taskInclude = {
+  assignee: { select: { id: true, name: true, email: true, image: true } },
+} satisfies Prisma.TaskInclude;
 
 interface ActivityInput {
   boardId: string;
@@ -82,9 +92,10 @@ export class BoardService {
       });
 
       await tx.column.createMany({
-        data: DEFAULT_COLUMNS.map((title, index) => ({
+        data: DEFAULT_COLUMNS.map(({ title, isDone }, index) => ({
           boardId: createdBoard.id,
           title,
+          isDone,
           position: (index + 1) * 1000,
         })),
       });
@@ -335,6 +346,7 @@ export class BoardService {
       throw new BadRequestException("Cannot remove the board owner");
     }
 
+    let released: Prisma.TaskGetPayload<{ include: typeof taskInclude }>[] = [];
     const activity = await this.prisma.$transaction(async (tx) => {
       const member = await tx.boardMember.findUnique({
         where: { boardId_userId: { boardId: board.id, userId } },
@@ -347,6 +359,22 @@ export class BoardService {
       await tx.boardMember.delete({
         where: { boardId_userId: { boardId: board.id, userId } },
       });
+
+      // a person who is off the board holds none of its tasks
+      const assigned = await tx.task.findMany({
+        where: { boardId: board.id, assigneeId: userId },
+        select: { id: true },
+      });
+      if (assigned.length > 0) {
+        await tx.task.updateMany({
+          where: { boardId: board.id, assigneeId: userId },
+          data: { assigneeId: null },
+        });
+        released = await tx.task.findMany({
+          where: { id: { in: assigned.map((task) => task.id) } },
+          include: taskInclude,
+        });
+      }
 
       return tx.activity.create({
         data: {
@@ -361,6 +389,8 @@ export class BoardService {
     });
 
     await this.gateway.removeUserFromBoard(board.id, userId);
+    for (const task of released)
+      this.gateway.emitToBoard(board.id, "task:updated", task);
     if (activity) this.gateway.emitToBoard(board.id, "activity:new", activity);
 
     return { success: true };

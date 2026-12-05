@@ -119,12 +119,15 @@ model Column {
   id       String  @id @default(uuid()) @db.Uuid
   title    String
   position Decimal @default(1000)
+  /// Tasks in this column count as finished, whatever the column is called.
+  isDone   Boolean @default(false)
 
   boardId   String   @db.Uuid
   board     Board    @relation(fields: [boardId], references: [id], onDelete: Cascade)
   tasks     Task[]
   createdAt DateTime @default(now())
 
+  @@unique([id, boardId])
   @@index([boardId])
   @@map("column")
 }
@@ -143,8 +146,9 @@ model Task {
   boardId String @db.Uuid
   board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
 
+  // The pair makes the database refuse a column that belongs to another board.
   columnId String @db.Uuid
-  column   Column @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  column   Column @relation(fields: [columnId, boardId], references: [id, boardId], onDelete: Cascade)
 
   createdBy String
   createdAt DateTime @default(now())

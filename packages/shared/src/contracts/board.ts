@@ -42,6 +42,8 @@ export const columnSchema = z.object({
   id: z.string(),
   title: z.string(),
   position: z.number(),
+  /** Tasks in this column count as finished, whatever its title. */
+  isDone: z.boolean(),
   boardId: z.string(),
   createdAt: isoDate,
 });
