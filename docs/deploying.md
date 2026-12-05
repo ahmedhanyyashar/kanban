@@ -74,7 +74,9 @@ Deploy the previous image reference again (`aws lightsail get-container-service-
 
 ## Cost and limits
 
-A Nano service costs about $7 a month, charged to the AWS account (promotional credits apply). Neon's free plan has no card and no expiry, and its compute pauses when idle. To stop paying, delete the service with `aws lightsail delete-container-service --service-name kanban`.
+A Nano service costs about $7 a month, charged to the AWS account (promotional credits apply). Neon's free plan has no card and no expiry, and its compute pauses when idle. **AI cost ceiling.** Every AI request counts against a per-person daily quota (`AI_DAILY_LIMIT_PER_USER`, default 30) and a daily total for the whole service (`AI_DAILY_LIMIT_TOTAL`, default 300, so at most about 9,000 model calls a month); past either the API answers 429 until the next UTC day. Set the total so that calls times the model's price per call stays inside the monthly budget, and set a billing cap on the provider key as a second stop. The counters are in memory, so a restart resets them.
+
+To stop paying, delete the service with `aws lightsail delete-container-service --service-name kanban`.
 
 ## Running the production image locally
 
