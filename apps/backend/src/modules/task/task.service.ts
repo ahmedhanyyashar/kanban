@@ -8,6 +8,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { lockColumn } from "@/lib/database/lock.js";
 import { PrismaService } from "@/lib/database/prisma.service.js";
 
+import { ActivityService } from "../activity/activity.service.js";
 import { BoardGateway } from "../board/board.gateway.js";
 
 import type {
@@ -28,6 +29,8 @@ const taskInclude = {
   },
 } satisfies Prisma.TaskInclude;
 
+type ActivityEntryRow = Awaited<ReturnType<ActivityService["record"]>>;
+
 type GeneratedTask = {
   title: string;
   description: string;
@@ -39,6 +42,7 @@ export class TaskService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly boardGateway: BoardGateway,
+    private readonly activity: ActivityService,
   ) {}
 
   private async ensureColumnInBoard(columnId: string, boardId: string) {
@@ -151,22 +155,19 @@ export class TaskService {
         include: taskInclude,
       });
 
-      await tx.activity.create({
-        data: {
-          boardId,
-          userId: user.id,
-          action: "task.created",
-          message: `${user.name} created "${created.title}"`,
-          metadata: { taskId: created.id },
-        },
+      const entry = await this.activity.record(tx, boardId, user, {
+        action: "task.created",
+        taskId: created.id,
+        title: created.title,
       });
 
-      return created;
+      return { created, entry };
     });
 
-    this.emit(boardId, "task:created", task);
+    this.emit(boardId, "task:created", task.created);
+    this.emit(boardId, "activity:new", task.entry);
 
-    return task;
+    return task.created;
   }
 
   async updateTask(boardId: string, taskId: string, dto: UpdateTaskDto) {
@@ -222,6 +223,7 @@ export class TaskService {
     }
 
     const movedColumns = existing.columnId !== dto.columnId;
+    let entry: ActivityEntryRow | null = null;
 
     const task = await this.prisma.$transaction(async (tx) => {
       const updated = await tx.task.update({
@@ -239,17 +241,12 @@ export class TaskService {
           select: { title: true },
         });
 
-        await tx.activity.create({
-          data: {
-            boardId,
-            userId: user.id,
-            action: "task.moved",
-            message: `${user.name} moved "${updated.title}" to ${targetColumn.title}`,
-            metadata: {
-              taskId: updated.id,
-              columnId: dto.columnId,
-            },
-          },
+        entry = await this.activity.record(tx, boardId, user, {
+          action: "task.moved",
+          taskId: updated.id,
+          title: updated.title,
+          columnId: dto.columnId,
+          columnTitle: targetColumn.title,
         });
       }
 
@@ -257,6 +254,7 @@ export class TaskService {
     });
 
     this.emit(boardId, "task:moved", task);
+    if (entry) this.emit(boardId, "activity:new", entry);
 
     return task;
   }
@@ -275,21 +273,18 @@ export class TaskService {
       throw new NotFoundException("Task not found");
     }
 
-    await this.prisma.$transaction(async (tx) => {
+    const entry = await this.prisma.$transaction(async (tx) => {
       await tx.task.delete({ where: { id: taskId } });
 
-      await tx.activity.create({
-        data: {
-          boardId,
-          userId: user.id,
-          action: "task.deleted",
-          message: `${user.name} deleted "${existing.title}"`,
-          metadata: { taskId },
-        },
+      return this.activity.record(tx, boardId, user, {
+        action: "task.deleted",
+        taskId,
+        title: existing.title,
       });
     });
 
     this.emit(boardId, "task:deleted", { id: taskId });
+    this.emit(boardId, "activity:new", entry);
 
     return { success: true };
   }
@@ -309,7 +304,7 @@ export class TaskService {
       throw new BadRequestException("Column does not belong to this board");
     }
 
-    const tasks = await this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await lockColumn(tx, columnId);
       const lastTask = await tx.task.findFirst({
         where: { columnId },
@@ -349,26 +344,19 @@ export class TaskService {
         createdTasks.push(task);
       }
 
-      await tx.activity.create({
-        data: {
-          boardId,
-          userId: user.id,
-          action: "ai.generated_tasks",
-          message: `${user.name} generated ${createdTasks.length} tasks with AI`,
-          metadata: {
-            taskIds: createdTasks.map((task) => task.id),
-            count: createdTasks.length,
-          },
-        },
+      const entry = await this.activity.record(tx, boardId, user, {
+        action: "ai.generated_tasks",
+        taskIds: createdTasks.map((task) => task.id),
       });
 
-      return createdTasks;
+      return { createdTasks, entry };
     });
 
-    for (const task of tasks) {
+    for (const task of result.createdTasks) {
       this.boardGateway.emitToBoard(boardId, "task:created", task);
     }
+    this.emit(boardId, "activity:new", result.entry);
 
-    return tasks;
+    return result.createdTasks;
   }
 }

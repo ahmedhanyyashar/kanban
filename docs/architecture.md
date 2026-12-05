@@ -58,26 +58,27 @@ flowchart TD
 
 Start at `src/main.ts` (boots the app), then `src/app.module.ts` (lists the modules).
 
-| Path                                                     | What it holds                                                                                             |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `src/env.ts`                                             | The validated environment; the only place that reads `process.env`                                        |
-| `apps/backend/src/modules/board`                         | The realtime gateway (`board.gateway.ts`): rooms per board, presence and the events the services emit     |
-| `apps/backend/src/modules/column`                        | Columns of a board; a column with tasks cannot be deleted                                                 |
-| `apps/backend/src/modules/task`                          | Tasks, including moving one, and the checks that the column and the assignee are on the board             |
-| `apps/backend/src/modules/ai`                            | Task generation, breakdown and board summary, through the model provider                                  |
-| `apps/backend/src/modules/health`                        | Liveness and readiness (readiness asks the database)                                                      |
-| `src/lib/auth`                                           | The sign-in setup (email and password, optional Google) and its rate limits                               |
-| `src/openapi.ts`, `export-openapi.ts`                    | The OpenAPI document: served at `/docs` outside production, written to `docs/openapi.json` for the client |
-| `src/lib/database`                                       | The shared Prisma service                                                                                 |
-| `prisma`                                                 | `schema.prisma` (auth, boards, columns, tasks, activity); the migrations are committed beside it          |
-| `src/lib/serialization`                                  | Converts database decimals to numbers at the boundary                                                     |
-| `src/lib/filters`, `interceptors`                        | The error shape and the `{ success, data }` envelope, applied to every route                              |
-| `src/lib/logger`, `request-id`, `rate-limit`, `shutdown` | Logging, request ids, the default rate limit, graceful shutdown                                           |
-| `src/lib/web`                                            | Serves the built web app from the API's own address, and sets the security headers                        |
-| `Dockerfile`                                             | The production image of the API (Node 24, non-root); it applies the migrations when it starts             |
-| `src/instrumentation.ts`                                 | OpenTelemetry tracing, started only when an endpoint is configured                                        |
-| `scripts/seed.ts`                                        | An account for each role and, outside production, a sample board                                          |
-| `test`                                                   | Tests that boot the app                                                                                   |
+| Path                                                     | What it holds                                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `src/env.ts`                                             | The validated environment; the only place that reads `process.env`                                           |
+| `apps/backend/src/modules/board`                         | The realtime gateway (`board.gateway.ts`): rooms per board, presence and the events the services emit        |
+| `apps/backend/src/modules/activity`                      | The activity feed: the one place entries are written and worded; boards, tasks and columns record through it |
+| `apps/backend/src/modules/column`                        | Columns of a board; a column with tasks cannot be deleted                                                    |
+| `apps/backend/src/modules/task`                          | Tasks, including moving one, and the checks that the column and the assignee are on the board                |
+| `apps/backend/src/modules/ai`                            | Task generation, breakdown and board summary, through the model provider                                     |
+| `apps/backend/src/modules/health`                        | Liveness and readiness (readiness asks the database)                                                         |
+| `src/lib/auth`                                           | The sign-in setup (email and password, optional Google) and its rate limits                                  |
+| `src/openapi.ts`, `export-openapi.ts`                    | The OpenAPI document: served at `/docs` outside production, written to `docs/openapi.json` for the client    |
+| `src/lib/database`                                       | The shared Prisma service                                                                                    |
+| `prisma`                                                 | `schema.prisma` (auth, boards, columns, tasks, activity); the migrations are committed beside it             |
+| `src/lib/serialization`                                  | Converts database decimals to numbers at the boundary                                                        |
+| `src/lib/filters`, `interceptors`                        | The error shape and the `{ success, data }` envelope, applied to every route                                 |
+| `src/lib/logger`, `request-id`, `rate-limit`, `shutdown` | Logging, request ids, the default rate limit, graceful shutdown                                              |
+| `src/lib/web`                                            | Serves the built web app from the API's own address, and sets the security headers                           |
+| `Dockerfile`                                             | The production image of the API (Node 24, non-root); it applies the migrations when it starts                |
+| `src/instrumentation.ts`                                 | OpenTelemetry tracing, started only when an endpoint is configured                                           |
+| `scripts/seed.ts`                                        | An account for each role and, outside production, a sample board                                             |
+| `test`                                                   | Tests that boot the app                                                                                      |
 
 A module is a controller (routes), a service (rules), DTOs (request schemas), and a `*.responses.ts` (what the route answers, which also feeds the generated client).
 
@@ -165,6 +166,7 @@ A failed move rolls A's cache back and shows a toast.
 
 | I want to change…                        | Start here                                                                                            |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| An activity entry or its wording         | `apps/backend/src/modules/activity/activity.events.ts`                                                |
 | A route or its answer                    | `apps/backend/src/modules/<module>` (DTO and `*.responses.ts`), then `pnpm api:generate`              |
 | Who may do what                          | `packages/shared/src/board-role.ts`, `apps/backend/src/modules/board/board.guard.ts`                  |
 | A text length limit                      | `packages/shared/src/limits.ts`                                                                       |

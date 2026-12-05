@@ -15,6 +15,8 @@ import { Session, type UserSession } from "@thallesp/nestjs-better-auth";
 
 import { ApiErrors, DoneResponseDto } from "@/lib/openapi/responses";
 
+import { ActivityService } from "../activity/activity.service.js";
+
 import {
   ActivityQueryDto,
   AddBoardMemberDto,
@@ -37,7 +39,10 @@ const BOARD_ID_PARAM = { name: "boardId", format: "uuid" };
 @ApiErrors()
 @Controller("boards")
 export class BoardController {
-  constructor(private readonly boardService: BoardService) {}
+  constructor(
+    private readonly boardService: BoardService,
+    private readonly activity: ActivityService,
+  ) {}
 
   @ApiOkResponse({ type: BoardListResponseDto })
   @Get()
@@ -80,7 +85,7 @@ export class BoardController {
   @Get(":boardId/activities")
   @UseGuards(BoardAccessGuard)
   getActivity(@Req() request: BoardRequest, @Query() query: ActivityQueryDto) {
-    return this.boardService.getActivity(request.board.id, query.limit);
+    return this.activity.list(request.board.id, query.limit);
   }
 
   @ApiCreatedResponse({ type: MemberResponseDto })

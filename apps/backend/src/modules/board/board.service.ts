@@ -10,6 +10,8 @@ import { canManageMembers } from "@repo/shared/board-role";
 import type { Prisma } from "@/generated/prisma/client";
 import { PrismaService } from "@/lib/database/prisma.service.js";
 
+import { ActivityService } from "../activity/activity.service.js";
+
 import type {
   AddBoardMemberDto,
   CreateBoardDto,
@@ -29,19 +31,12 @@ const taskInclude = {
   assignee: { select: { id: true, name: true, email: true, image: true } },
 } satisfies Prisma.TaskInclude;
 
-interface ActivityInput {
-  boardId: string;
-  userId: string;
-  action: string;
-  message: string;
-  metadata?: Record<string, string | number | boolean | null>;
-}
-
 @Injectable()
 export class BoardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: BoardGateway,
+    private readonly activity: ActivityService,
   ) {}
 
   async listBoards(userId: string) {
@@ -194,50 +189,6 @@ export class BoardService {
     return { success: true };
   }
 
-  async getActivity(boardId: string, limit: number) {
-    const activities = await this.prisma.activity.findMany({
-      where: { boardId },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            image: true,
-          },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-      take: limit,
-    });
-
-    return { activities };
-  }
-
-  async logActivity(input: ActivityInput) {
-    const activity = await this.prisma.activity.create({
-      data: {
-        boardId: input.boardId,
-        userId: input.userId,
-        action: input.action,
-        message: input.message,
-        ...(input.metadata && { metadata: input.metadata }),
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            image: true,
-          },
-        },
-      },
-    });
-
-    this.gateway.emitToBoard(input.boardId, "activity:new", activity);
-
-    return activity;
-  }
-
   async addMember(
     board: BoardAccess,
     actorId: string,
@@ -297,26 +248,23 @@ export class BoardService {
       const changed = !existing || existing.role !== dto.role;
 
       const activity = changed
-        ? await tx.activity.create({
-            data: {
-              boardId: board.id,
-              userId: actorId,
-              action: existing ? "member.role_updated" : "member.added",
-              message: existing
-                ? `${actorName} changed ${user.name}'s role to ${dto.role}`
-                : `${actorName} added ${user.name} to the board`,
-              metadata: { memberId: user.id },
-            },
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                  image: true,
+        ? await this.activity.record(
+            tx,
+            board.id,
+            { id: actorId, name: actorName },
+            existing
+              ? {
+                  action: "member.role_updated",
+                  memberId: user.id,
+                  memberName: user.name,
+                  role: dto.role,
+                }
+              : {
+                  action: "member.added",
+                  memberId: user.id,
+                  memberName: user.name,
                 },
-              },
-            },
-          })
+          )
         : null;
 
       return { member, activity };
@@ -397,19 +345,18 @@ export class BoardService {
         });
       }
 
-      return tx.activity.create({
-        data: {
-          boardId: board.id,
-          userId: actorId,
-          action: how === "left" ? "member.left" : "member.removed",
-          message:
-            how === "left"
-              ? `${actorName} left the board`
-              : `${actorName} removed ${member.user.name} from the board`,
-          metadata: { memberId: userId },
-        },
-        include: { user: { select: { id: true, name: true, image: true } } },
-      });
+      return this.activity.record(
+        tx,
+        board.id,
+        { id: actorId, name: actorName },
+        how === "left"
+          ? { action: "member.left", memberId: userId }
+          : {
+              action: "member.removed",
+              memberId: userId,
+              memberName: member.user.name,
+            },
+      );
     });
 
     await this.gateway.removeUserFromBoard(board.id, userId);
@@ -466,16 +413,16 @@ export class BoardService {
         data: { ownerId: userId },
       });
 
-      return tx.activity.create({
-        data: {
-          boardId: board.id,
-          userId: actorId,
+      return this.activity.record(
+        tx,
+        board.id,
+        { id: actorId, name: actorName },
+        {
           action: "board.ownership_transferred",
-          message: `${actorName} made ${target.user.name} the owner of the board`,
-          metadata: { memberId: userId },
+          memberId: userId,
+          memberName: target.user.name,
         },
-        include: { user: { select: { id: true, name: true, image: true } } },
-      });
+      );
     });
 
     this.gateway.emitToBoard(board.id, "activity:new", activity);
