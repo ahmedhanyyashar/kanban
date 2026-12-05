@@ -11,6 +11,7 @@ import {
 } from "@repo/shared/contracts/board";
 
 import { AppModule } from "@/app.module";
+import { AI_LIMITS } from "@/modules/ai/ai-quota.service";
 import { AiService } from "@/modules/ai/ai.service";
 
 // The routes over real HTTP and a real database, with the model replaced by a stub: what is proven here
@@ -108,6 +109,8 @@ beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(AiService)
     .useValue(stub)
+    .overrideProvider(AI_LIMITS)
+    .useValue({ perUser: 1000, total: 1000 })
     .compile();
   app = moduleRef.createNestApplication();
   await app.init();

@@ -16,6 +16,7 @@ import { ApiErrors } from "@/lib/openapi/responses";
 import { BoardAccessGuard } from "../board/board.guard.js";
 import { TaskService } from "../task/task.service.js";
 
+import { AiQuotaGuard } from "./ai-quota.guard.js";
 import { GenerateTasksDto, BreakdownTaskDto } from "./ai.dto.js";
 import {
   GenerateTasksResponseDto,
@@ -28,7 +29,7 @@ import { AiService } from "./ai.service.js";
 @Throttle({ default: { limit: 10, ttl: 60_000 } })
 @ApiErrors()
 @Controller("boards/:boardId/ai")
-@UseGuards(BoardAccessGuard)
+@UseGuards(BoardAccessGuard, AiQuotaGuard)
 export class AiController {
   constructor(
     private readonly aiService: AiService,

@@ -16,6 +16,9 @@ export const envSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   LLM_API_KEY: z.string().min(1).optional(),
+  // model calls a person may make in a UTC day, and all people together (the ceiling on what the key can cost)
+  AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(30),
+  AI_DAILY_LIMIT_TOTAL: z.coerce.number().int().positive().default(300),
   LLM_MODEL: z.string().min(1).default("gemini-flash-latest"),
 });
 

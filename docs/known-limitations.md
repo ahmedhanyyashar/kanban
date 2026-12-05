@@ -23,8 +23,8 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 - **Inviting an unknown email answers "No user found with that email"**, so a person who manages a board can learn whether an address has an account, limited by the API's per-address rate limit. There is no account search.
 - **Invites need an existing account.** There are no pending invitations, and nothing is emailed.
-- **No per-person caps on sockets or rooms.** One person can open many connections; cursor events are throttled by time only.
-- **AI has no per-person quota or cost cap.** Each AI route is limited to 10 requests a minute per address and each call to 30 seconds, but a person on many addresses is not limited. A model call is slow and paid.
+- **Socket caps are per person, in memory.** One person may hold 10 live connections and be in 20 boards per connection; cursor events are throttled by time only. Sign-up is open with no bot protection.
+- **AI is capped per day, in memory.** Each person gets 30 model calls a UTC day and all people together 300 (`AI_DAILY_LIMIT_PER_USER`, `AI_DAILY_LIMIT_TOTAL`), then the API answers 429; the counters reset on restart and are not shared if the API runs more than once. Each AI route is also limited to 10 requests a minute per address and each call to 30 seconds. The provider key should carry its own billing cap as well.
 - **No privacy policy, terms, cookie notice, data export or data deletion** for people who sign up.
 - **Security headers come from the API.** `apps/backend/src/lib/web/security-headers.ts` sets a Content Security Policy and the usual headers on every response, the app's pages included. The policy allows inline styles (the animation library and per-board colours need them) and the Google Fonts stylesheet; it has not been tested against a deployed site.
 - **User text is shown as text by convention.** There is no written output-safety policy, no HTML or markdown in descriptions, and no attachments.
