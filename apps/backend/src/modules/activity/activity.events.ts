@@ -1,9 +1,27 @@
+import type { ActivityAction } from "@repo/shared/activity";
+
 /**
  * Every entry in a board's activity feed: what happened, and the one sentence that tells it. A new kind or a
  * new wording is made here and nowhere else.
  */
 export type ActivityEvent =
   | { action: "task.created"; taskId: string; title: string }
+  | { action: "task.updated"; taskId: string; title: string; fields: string[] }
+  | {
+      action: "task.reordered";
+      taskId: string;
+      title: string;
+      columnTitle: string;
+    }
+  | { action: "column.created"; columnId: string; title: string }
+  | {
+      action: "column.updated";
+      columnId: string;
+      title: string;
+      fields: string[];
+    }
+  | { action: "column.deleted"; columnId: string; title: string }
+  | { action: "board.updated"; fields: string[] }
   | {
       action: "task.moved";
       taskId: string;
@@ -29,7 +47,7 @@ export type ActivityEvent =
     };
 
 export interface ActivityEntry {
-  action: ActivityEvent["action"];
+  action: ActivityAction;
   message: string;
   metadata: Record<string, string | number | string[]>;
 }
@@ -45,6 +63,42 @@ export function describeActivity(
         action: event.action,
         message: `${actor} created "${event.title}"`,
         metadata: { taskId: event.taskId },
+      };
+    case "task.updated":
+      return {
+        action: event.action,
+        message: `${actor} edited "${event.title}" (${event.fields.join(", ")})`,
+        metadata: { taskId: event.taskId, fields: event.fields },
+      };
+    case "task.reordered":
+      return {
+        action: event.action,
+        message: `${actor} reordered "${event.title}" in ${event.columnTitle}`,
+        metadata: { taskId: event.taskId },
+      };
+    case "column.created":
+      return {
+        action: event.action,
+        message: `${actor} added the column "${event.title}"`,
+        metadata: { columnId: event.columnId },
+      };
+    case "column.updated":
+      return {
+        action: event.action,
+        message: `${actor} changed the column "${event.title}" (${event.fields.join(", ")})`,
+        metadata: { columnId: event.columnId, fields: event.fields },
+      };
+    case "column.deleted":
+      return {
+        action: event.action,
+        message: `${actor} deleted the column "${event.title}"`,
+        metadata: { columnId: event.columnId },
+      };
+    case "board.updated":
+      return {
+        action: event.action,
+        message: `${actor} edited the board (${event.fields.join(", ")})`,
+        metadata: { fields: event.fields },
       };
     case "task.moved":
       return {

@@ -419,7 +419,8 @@ export interface components {
             data: {
                 activities: {
                     id: string;
-                    action: string;
+                    /** @enum {string} */
+                    action: "task.created" | "task.updated" | "task.moved" | "task.reordered" | "task.deleted" | "ai.generated_tasks" | "column.created" | "column.updated" | "column.deleted" | "board.updated" | "board.ownership_transferred" | "member.added" | "member.role_updated" | "member.removed" | "member.left";
                     message: string;
                     boardId: string;
                     userId: string;
