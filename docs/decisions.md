@@ -13,6 +13,7 @@ Short records of the choices that shaped the code: what was chosen, why, and wha
 7. [AI output is a draft: validated, limited and previewed](#7-ai-output-is-a-draft-validated-limited-and-previewed)
 8. [Accessibility is checked at four levels](#8-accessibility-is-checked-at-four-levels)
 9. [A session that ends is noticed everywhere it was in use](#9-a-session-that-ends-is-noticed-everywhere-it-was-in-use)
+10. [Errors use the product's own envelope; answers are not cached and bodies are bounded](#10-errors-use-the-products-own-envelope-answers-are-not-cached-and-bodies-are-bounded)
 
 ## 1. Where it runs
 
@@ -71,3 +72,10 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Decision:** one refusal for a missing session (a 401 on any API call) asks the session store to look again, and the layout around signed-in pages then clears the cached data and sends the person to sign in. The API socket checks every connected session every 30 seconds and drops the ones that ended; the browser looks at its session when the server drops it.
 - **Why:** a session can end where no open tab hears of it (another device, expiry, a revoke). Without this the tab kept showing a board, toasted "Unauthorized", and kept receiving that board's live updates; and cached data stayed in memory for the next person to sign in on the tab.
 - **Checks:** `board.gateway.spec.ts` (the sweep), `api-client.spec.ts` (the 401 path) and a Playwright test that ends the session over the API while the tab stays open.
+
+## 10. Errors use the product's own envelope; answers are not cached and bodies are bounded
+
+- **Decision:** a failed request answers `{ success: false, error: { code, message, timestamp, path, issues? } }` (declared in `@repo/shared/contracts/api-error`) rather than Problem Details (RFC 9457). A request body larger than 100 kB is refused with 413 in the same envelope. Every API answer carries `Cache-Control: no-store`, and text answers over 1 kB are compressed when the client accepts it.
+- **Why:** the success answers already use an envelope, so the client reads one shape for both and one schema covers them; the product has no third-party API consumers who would expect Problem Details, and the code string is what the client branches on. A shared cache must not keep an answer made for one person, and the largest legitimate body (a board title, a task) is far below the limit.
+- **Alternatives:** Problem Details (a media type and a field set the client does not use, and a second shape next to the success envelope); the framework's unwritten default body limit (it holds, but nothing recorded or tested it).
+- **Consequences:** an outside consumer that expects `application/problem+json` needs a mapping. The error code list is the one in the filter. The web app's files keep their own cache rules.
