@@ -9,6 +9,7 @@ import { ResponseInterceptor } from "./lib/interceptors/response.interceptor";
 import { LoggerModule } from "./lib/logger/logger.module";
 import { RateLimitModule } from "./lib/rate-limit/rate-limit.module";
 import { RequestIdMiddleware } from "./lib/request-id/request-id.middleware";
+import { noStore } from "./lib/web/no-store";
 import { AiModule } from "./modules/ai/ai.module.js";
 import { BoardModule } from "./modules/board/board.module.js";
 import { ColumnModule } from "./modules/column/column.module.js";
@@ -35,6 +36,6 @@ import { TaskModule } from "./modules/task/task.module.js";
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware).forRoutes("*path");
+    consumer.apply(RequestIdMiddleware, noStore).forRoutes("*path");
   }
 }
