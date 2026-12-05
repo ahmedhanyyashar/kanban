@@ -45,6 +45,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 - **No translation, right-to-left layout or time-zone handling.** A due date is a calendar day compared with the viewer's own "today"; dates near midnight were not tested in other zones.
 - **The server clock decides "now".** Expiry, the session sweep and overdue marks depend on it; drift between servers was not considered.
 - **The migration rule is expand then contract, and CI refuses an unexplained destructive or locking statement, but no migration was rehearsed on a copy of real production data.** Migration 0005 was tried on a seeded copy of the older schema inside the end-to-end run.
+- **No destructive migration was tried on production-like data.** A dropped column or table, a type change or a tightened constraint has only run on empty or small seeded databases; migration 0006 adds its check without validating the rows already there, so older entries of another kind stay readable.
 
 ## AI
 
