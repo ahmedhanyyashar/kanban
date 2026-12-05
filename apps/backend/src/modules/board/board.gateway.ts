@@ -56,10 +56,27 @@ const CURSOR_UPDATE_INTERVAL = 33; // Approximately 30 updates per second.
 /** How often a connected person's session is checked again; the longest an ended session keeps its live updates. */
 export const SESSION_RECHECK_MS = 30_000;
 
+const TRUSTED_ORIGINS = env.TRUSTED_ORIGINS.split(",");
+
+/**
+ * A browser applies no CORS rule to a websocket upgrade, so the handshake itself is refused when its
+ * Origin header names a site outside the trusted list. A client that sends no Origin (not a browser)
+ * goes on to the cookie check.
+ */
+export function originAllowed(origin: string | undefined): boolean {
+  return origin === undefined || TRUSTED_ORIGINS.includes(origin);
+}
+
 @WebSocketGateway({
   cors: {
-    origin: env.TRUSTED_ORIGINS.split(","),
+    origin: TRUSTED_ORIGINS,
     credentials: true,
+  },
+  allowRequest: (
+    req: { headers: { origin?: string } },
+    callback: (error: string | null, allowed: boolean) => void,
+  ) => {
+    callback(null, originAllowed(req.headers.origin));
   },
 })
 export class BoardGateway implements OnGatewayInit, OnModuleDestroy {
