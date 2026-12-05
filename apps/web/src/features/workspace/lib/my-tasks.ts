@@ -2,12 +2,8 @@ import { daysUntilDue } from "@/features/tasks/lib/due-date";
 
 import type { WorkspaceTask } from "./workspace";
 
-/**
- * Whether a task is finished. The API has no such flag, so a task counts as done when it sits in a
- * column called "Done"; a board that names its last column otherwise is not counted.
- */
-export const isDone = (task: Pick<WorkspaceTask, "status">): boolean =>
-  task.status.toLowerCase() === "done";
+/** Whether a task is finished: it sits in a column marked done, whatever the column is called. */
+export const isDone = (task: Pick<WorkspaceTask, "done">): boolean => task.done;
 
 export const assignedTo = (
   tasks: WorkspaceTask[],

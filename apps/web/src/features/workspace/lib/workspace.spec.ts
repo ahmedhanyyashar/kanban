@@ -40,6 +40,7 @@ function detail(
         id: `${boardId}-c`,
         title: "Doing",
         position: 1,
+        isDone: false,
         boardId,
         createdAt: at,
       },

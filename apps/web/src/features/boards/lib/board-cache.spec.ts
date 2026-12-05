@@ -33,6 +33,7 @@ const column = (id: string, position: number): Column => ({
   id,
   title: id,
   position,
+  isDone: false,
   boardId: "b1",
   createdAt: at,
 });

@@ -8,6 +8,8 @@ export type WorkspaceTask = Task & {
   boardColor: string;
   /** The title of the column the task is in. */
   status: string;
+  /** Whether that column is marked as the finished one. */
+  done: boolean;
 };
 
 export type WorkspaceMember = Member & {
@@ -30,14 +32,15 @@ export function aggregateWorkspace(
     const detail = details[index];
     if (!detail) return;
     const { board } = detail;
-    const status = new Map(detail.columns.map((c) => [c.id, c.title]));
+    const columns = new Map(detail.columns.map((c) => [c.id, c]));
 
     for (const task of detail.tasks)
       tasks.push({
         ...task,
         boardTitle: board.title,
         boardColor: listed.color,
-        status: status.get(task.columnId) ?? "",
+        status: columns.get(task.columnId)?.title ?? "",
+        done: columns.get(task.columnId)?.isDone ?? false,
       });
 
     for (const member of detail.members) {

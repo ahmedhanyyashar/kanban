@@ -9,6 +9,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { env } from "@/env";
 import { PrismaClient } from "@/generated/prisma/client";
 
+const STATEMENT_TIMEOUT_MS = 10_000;
+const TRANSACTION_TIMEOUT_MS = 15_000;
+
 /**
  * The generated PrismaClient as an injectable. The schema is `prisma/schema.prisma` and the client is
  * generated into `src/generated`, not committed. The `PrismaPg` driver adapter is required since Prisma 7; the log levels are Prisma's own constructor option.
@@ -22,7 +25,13 @@ export class PrismaService
 
   constructor() {
     super({
-      adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
+      adapter: new PrismaPg({
+        connectionString: env.DATABASE_URL,
+        // a statement that runs longer than this is cancelled by the database
+        statement_timeout: STATEMENT_TIMEOUT_MS,
+      }),
+      // an interactive transaction that runs longer than this is rolled back
+      transactionOptions: { timeout: TRANSACTION_TIMEOUT_MS, maxWait: 5_000 },
       log:
         env.NODE_ENV === "development"
           ? (["query", "info", "warn", "error"] as const)

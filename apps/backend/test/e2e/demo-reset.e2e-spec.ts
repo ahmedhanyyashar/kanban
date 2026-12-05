@@ -56,7 +56,11 @@ describe("the demo reset", () => {
       data: { title: "pwned" },
     });
     await db.board.create({
-      data: { title: "spam", ownerId: user.id },
+      data: {
+        title: "spam",
+        ownerId: user.id,
+        members: { create: { userId: user.id, role: "owner" } },
+      },
     });
     await db.user.update({
       where: { id: user.id },

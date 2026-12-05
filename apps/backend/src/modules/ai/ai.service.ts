@@ -165,6 +165,7 @@ Keep subtasks specific and avoid repeating the parent task.
           orderBy: { position: "asc" },
           select: {
             title: true,
+            isDone: true,
             tasks: {
               orderBy: { position: "asc" },
               select: {
@@ -194,14 +195,16 @@ Keep subtasks specific and avoid repeating the parent task.
                   : "No due date";
 
                 const overdue =
-                  task.dueDate && dueDate < today ? ", OVERDUE" : "";
+                  task.dueDate && dueDate < today && !column.isDone
+                    ? ", OVERDUE"
+                    : "";
 
                 return `- ${fence(task.title)} [${task.priority}] (due: ${dueDate}${overdue})`;
               })
               .join("\n")
           : "- None";
 
-        return `${fence(column.title)}:\n${tasks}`;
+        return `${fence(column.title)}${column.isDone ? " (COMPLETED column)" : ""}:\n${tasks}`;
       })
       .join("\n\n");
 
@@ -226,7 +229,7 @@ ${snapshot}
 </board>
 
 Use column titles as the status signal.
-Do not claim a task is completed unless it is in a completed/done column.
+Do not claim a task is completed unless it is in a column marked COMPLETED.
 Only tasks marked OVERDUE are overdue; do not judge dates yourself.
 Do not invent blockers or progress that cannot be inferred.
 

@@ -151,6 +151,7 @@ export async function seedDemo({
         columns: {
           create: COLUMNS.map((title, index) => ({
             title,
+            isDone: title === "Done",
             position: (index + 1) * 1000,
           })),
         },

@@ -36,7 +36,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 - **Deleting is permanent.** A task, a column (only when empty) or a whole board (owner only) cannot be recovered or undone, and there is no trash.
 - **Two people editing one card: the last save wins,** with no message. Task edits carry no version, so a stale tab overwrites a newer change.
 - **Card order is a number the browser chooses.** Positions are fractions that the client computes; the server does not validate or rebalance them, so after many moves in the same gap they can stop separating, and two simultaneous moves are not reconciled.
-- **"Done" means a column named Done.** Overdue marks, My tasks, the dashboard counts and the AI summary treat a task as finished by its column's title, so renaming or deleting that column changes the answers. Tasks in a Done column can still be marked overdue for the summary.
+- **"Done" is a mark on a column.** A column carries a done flag (the default Done column has it); overdue marks, My tasks, the dashboard counts and the AI summary follow the flag, so renaming the column changes nothing. Deleting the flagged column leaves a board with no done state until another column is flagged. The web app has no control for the flag yet; it is set through the API.
 - **Nothing is paginated.** A board returns all its columns and tasks, the board list returns every board, and the activity feed returns at most the latest 100.
 - **Team, Calendar and My tasks read every board.** They fetch each board separately and combine the results in the browser, so the cost grows with the number of boards.
 - **No workspaces or teams above boards,** no admin console and no audit export.

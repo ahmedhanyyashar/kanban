@@ -28,6 +28,7 @@ function task(
     boardTitle: "Roadmap",
     boardColor: "#2f8159",
     status: "Doing",
+    done: false,
     ...rest,
   };
 }
@@ -49,11 +50,30 @@ describe("taskStats", () => {
         task("in a week", { due: "2026-03-17" }),
         task("later", { due: "2026-03-18" }),
         task("undated"),
-        task("finished late", { due: "2026-03-01", status: "Done" }),
+        task("finished late", {
+          due: "2026-03-01",
+          status: "Finished",
+          done: true,
+        }),
       ],
       now,
     );
     expect(stats).toEqual({ total: 6, overdue: 1, dueThisWeek: 2, done: 1 });
+  });
+});
+
+describe("a done column renamed", () => {
+  it("counts the same: the field decides, not the title", () => {
+    const tasks = [
+      task("a", { status: "Shipped", done: true, due: "2026-03-01" }),
+      task("b", { status: "Done", done: false, due: "2026-03-01" }),
+    ];
+    expect(taskStats(tasks, now)).toEqual({
+      total: 2,
+      overdue: 1,
+      dueThisWeek: 0,
+      done: 1,
+    });
   });
 });
 
