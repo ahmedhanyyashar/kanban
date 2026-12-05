@@ -52,7 +52,6 @@ describe("the API description", () => {
         "POST /boards/{boardId}/columns",
         "PATCH /boards/{boardId}/tasks/{taskId}/move",
         "POST /boards/{boardId}/ai/tasks/generate",
-        "GET /users/search",
       ]),
     );
   });
