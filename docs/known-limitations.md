@@ -13,7 +13,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 ## Authentication and sessions
 
 - **Email and password only, no email.** There is no email verification, password reset, list of sessions, "sign out everywhere" or account deletion. Google sign-in works only when its two variables are set, which they are not by default.
-- **Session lifetime is the library's default.** Expiry, idle timeout and the number of devices were not decided.
+- **Session policy.** A session lasts 7 days and is renewed at most once a day while used; passwords are at least 10 characters and hashed with scrypt (the library's). There is no idle timeout, device limit or breached-password check.
 - **The web app and the API share one address.** The API serves the built web app, so the session cookie is first-party. Putting them on unrelated hosts is not supported: browsers may refuse a cookie set by the other site.
 - **Rate limits live in memory.** The global limit (120 requests a minute) and the stricter sign-in and sign-up limits count per address and per running instance, so they reset on restart and are not shared if the API runs more than once. There is no per-person limit.
 - **A session that ended keeps live updates for up to 30 seconds.** The API checks every connected socket on that interval. The browser leaves the board within seconds in most cases, but a person who closes the lid with a socket open is covered only by the sweep. The check costs one session lookup per connected socket.

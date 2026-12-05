@@ -7,6 +7,8 @@ import { ADMIN_ROLES, DEFAULT_ROLE, ac, roles } from "@repo/shared/permissions";
 import { env } from "@/env";
 import type { PrismaClient } from "@/generated/prisma/client";
 
+export const MIN_PASSWORD_LENGTH = 10;
+
 const webUrls = env.TRUSTED_ORIGINS.split(",");
 
 /** The one auth instance: the module builds it with the API's Prisma client, and so does the seed script. */
@@ -15,8 +17,18 @@ export function createAuth(db: PrismaClient) {
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     database: prismaAdapter(db, { provider: "postgresql" }),
+    // Decided, not defaulted: passwords are hashed with scrypt (the library's), at least 10 characters
+    // (the longest a person may choose is the library's 128), and a session lasts 7 days, renewed at most once
+    // a day while it is used. The cookie is first-party, HttpOnly, Secure over HTTPS and SameSite=Lax, and a
+    // write from an origin outside the trusted list is refused (the library's origin check).
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: MIN_PASSWORD_LENGTH,
+      maxPasswordLength: 128,
+    },
+    session: {
+      expiresIn: 60 * 60 * 24 * 7,
+      updateAge: 60 * 60 * 24,
     },
     // Better Auth limits only in production unless told to; guessing a password is slowed in every environment (SR-06)
     rateLimit: {

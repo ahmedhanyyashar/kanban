@@ -50,6 +50,22 @@ describe("sign-in", () => {
     ).toBe(email);
   });
 
+  it("refuses a short password and an address that is already taken", async () => {
+    const short = await post("/api/auth/sign-up/email", {
+      name: "Short",
+      email: `short-${Date.now()}@example.com`,
+      password: "short123",
+    });
+    expect(short.status).toBe(400);
+
+    const taken = await post("/api/auth/sign-up/email", {
+      name: "Again",
+      email: email.toUpperCase(),
+      password: PASSWORD,
+    });
+    expect(taken.status).toBe(422);
+  });
+
   it("ends the session on sign-out", async () => {
     const out = await request(app.getHttpServer())
       .post("/api/auth/sign-out")
