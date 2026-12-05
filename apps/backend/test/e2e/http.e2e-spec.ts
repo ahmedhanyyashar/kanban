@@ -37,6 +37,23 @@ beforeAll(async () => {
 
 afterAll(() => app.close());
 
+describe("answers to a signed-in person", () => {
+  it("are not kept by a shared cache", async () => {
+    for (const path of ["/boards", "/boards/not-an-id", "/health"]) {
+      const res = await request(app.getHttpServer())
+        .get(path)
+        .set("Cookie", cookie);
+      expect(res.headers["cache-control"], path).toBe("no-store");
+    }
+  });
+
+  it("are not kept by a shared cache when the person is refused", async () => {
+    const res = await request(app.getHttpServer()).get("/boards");
+    expect(res.status).toBe(401);
+    expect(res.headers["cache-control"]).toBe("no-store");
+  });
+});
+
 describe("a request body that is too large", () => {
   it("is refused with 413 in the error envelope", async () => {
     const res = await request(app.getHttpServer())

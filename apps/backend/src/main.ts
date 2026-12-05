@@ -10,6 +10,7 @@ import { env } from "./env";
 import { sdk } from "./instrumentation";
 import { REQUEST_ID_HEADER } from "./lib/request-id/request-id.middleware";
 import { setupGracefulShutdown } from "./lib/shutdown/graceful-shutdown";
+import { compress } from "./lib/web/compress";
 import { securityHeaders } from "./lib/web/security-headers";
 import { serveWeb } from "./lib/web/serve-web";
 import { createDocument } from "./openapi";
@@ -31,6 +32,7 @@ async function bootstrap() {
         : Number(env.TRUST_PROXY),
   );
   app.use(securityHeaders);
+  app.use(compress);
   app.enableCors({
     origin: env.TRUSTED_ORIGINS.split(","),
     credentials: true,
