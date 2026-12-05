@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -11,12 +10,9 @@ import {
 import type { TaskSuggestion } from "@/features/ai/lib/generate-form";
 import { getActivities } from "@/features/boards/api/boards";
 import { boardKeys } from "@/features/boards/api/keys";
-import {
-  filterTasks,
-  type TaskFilters,
-} from "@/features/boards/lib/filter-tasks";
+import { useTaskFilters } from "@/features/boards/hooks/use-task-filters";
+import { filterTasks } from "@/features/boards/lib/filter-tasks";
 import { useTaskMutations } from "@/features/tasks/hooks/use-task-mutations";
-import { PRIORITIES } from "@/features/tasks/lib/priority";
 import type { TaskInput } from "@/features/tasks/lib/task-form";
 import { errorMessage } from "@/lib/error-message";
 
@@ -47,23 +43,7 @@ export function useBoardPage(boardId: string) {
   const [dialog, setDialog] = useState<BoardDialog | null>(null);
   const closeDialog = () => setDialog(null);
 
-  // filters live in the address, so a filtered board can be shared and survives a reload
-  const [params, setParams] = useQueryStates({
-    q: parseAsString.withDefault(""),
-    priority: parseAsStringLiteral(PRIORITIES),
-    assignee: parseAsString,
-  });
-  const filters: TaskFilters = {
-    q: params.q,
-    priority: params.priority,
-    assigneeId: params.assignee,
-  };
-  const changeFilters = (changes: Partial<TaskFilters>) =>
-    void setParams({
-      ...(changes.q !== undefined && { q: changes.q || null }),
-      ...(changes.priority !== undefined && { priority: changes.priority }),
-      ...(changes.assigneeId !== undefined && { assignee: changes.assigneeId }),
-    });
+  const { filters, changeFilters, params } = useTaskFilters();
 
   const tasks = board.data?.tasks;
   const visibleTasks = useMemo(
