@@ -19,7 +19,7 @@
     "demo:reset": "tsx --env-file=.env scripts/demo-reset.ts",
     "db:runtime-role": "tsx --env-file=.env scripts/create-runtime-role.ts",
     "export:openapi": "node --env-file=.env.example dist/export-openapi",
-    "test:changed": "vitest run --passWithNoTests --changed HEAD^",
+    "test:changed": "vitest run --passWithNoTests --changed HEAD~1",
     "generate": "prisma generate"
   },
   "dependencies": {
