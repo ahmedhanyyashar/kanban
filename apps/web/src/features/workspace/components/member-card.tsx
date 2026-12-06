@@ -3,7 +3,7 @@ import { Crown } from "lucide-react";
 import { Badge } from "@repo/ui/components/badge";
 import { Card, CardContent } from "@repo/ui/components/card";
 
-import { UserAvatar } from "@/features/users/components/user-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 import type { WorkspaceMember } from "@/features/workspace/lib/workspace";
 
 type MemberCardProps = {

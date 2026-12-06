@@ -8,8 +8,8 @@ import { Card, CardContent } from "@repo/ui/components/card";
 import { cn } from "@repo/ui/lib/utils";
 
 import { PriorityTag } from "@/components/priority-tag";
+import { UserAvatar } from "@/components/user-avatar";
 import { formatDueDate } from "@/features/tasks/lib/due-date";
-import { UserAvatar } from "@/features/users/components/user-avatar";
 import type { Priority } from "@/lib/priority";
 
 import { TaskMoveMenu } from "./task-move-menu";

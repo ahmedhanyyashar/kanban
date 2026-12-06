@@ -9,7 +9,7 @@ import {
 
 import { Button } from "@repo/ui/components/button";
 
-import { UserAvatar } from "@/features/users/components/user-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 
 type BoardActionsProps = {
   /** Other people looking at the board right now. */
