@@ -6,6 +6,7 @@ import {
   summarizeBoard,
 } from "@/features/ai/api/ai";
 import type { GenerateInput } from "@/features/ai/lib/generate-form";
+import { boardKeys } from "@/features/boards/api/keys";
 
 /** Drafts tasks for a goal; the dialog shows the failure. */
 export function useGenerateTasks(boardId: string) {
@@ -25,7 +26,7 @@ export function useBreakdownTask(boardId: string) {
 /** Written when asked for, and kept a minute: it takes a while and costs a model call. */
 export function useBoardSummary(boardId: string, enabled: boolean) {
   return useQuery({
-    queryKey: ["boards", "summary", boardId],
+    queryKey: boardKeys.summary(boardId),
     queryFn: () => summarizeBoard(boardId),
     enabled,
     staleTime: 60_000,
