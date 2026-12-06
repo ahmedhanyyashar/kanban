@@ -2,6 +2,7 @@ import { createApiClient } from "@repo/api-client";
 
 import { env } from "@/env";
 import { authClient } from "@/lib/auth-client";
+import { apiErrorMessage } from "@/lib/error-message";
 
 export const api = createApiClient({
   baseUrl: env.VITE_API_URL,
@@ -79,20 +80,6 @@ export class ApiError extends Error {
     super(message);
     this.name = "ApiError";
   }
-}
-
-/** The API's `{ error: { message } }` message (a list of them joined), or `fallback`. */
-export function apiErrorMessage(error: unknown, fallback: string): string {
-  if (typeof error !== "object" || error === null || !("error" in error))
-    return fallback;
-  const { error: body } = error;
-  if (typeof body !== "object" || body === null || !("message" in body))
-    return fallback;
-  const { message } = body;
-  if (typeof message === "string" && message) return message;
-  if (Array.isArray(message) && message.every((m) => typeof m === "string"))
-    return message.join(". ");
-  return fallback;
 }
 
 type ApiResult<Data> = {
