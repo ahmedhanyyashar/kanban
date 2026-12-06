@@ -177,7 +177,8 @@ export async function seedDemo({
             position,
             createdBy: ownerId,
             assigneeId: people[index % people.length] ?? null,
-            dueDate: due == null ? null : calendarDay(due),
+            dueDate:
+              due === null || due === undefined ? null : calendarDay(due),
           },
         ];
       }),

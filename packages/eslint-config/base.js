@@ -78,6 +78,9 @@ export function typescript({ root }) {
           { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
         ],
         "no-console": ["warn", { allow: ["warn", "error"] }],
+        // No implicit coercion in a comparison. Card positions are floating point: compare them with
+        // an order (<, >) or a tolerance, never with an exact equality on a computed value.
+        eqeqeq: ["error", "always"],
       },
     },
     // Config files are not in the tsconfig; keep them out of type-aware rules.
