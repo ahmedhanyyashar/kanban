@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 
+import { lockColumn } from "@/lib/database/lock.js";
 import { PrismaService } from "@/lib/database/prisma.service.js";
 
 import { ActivityService } from "../activity/activity.service.js";
@@ -108,6 +109,8 @@ export class ColumnService {
 
   async delete(board: BoardAccess, actor: Actor, columnId: string) {
     const entry = await this.prisma.$transaction(async (tx) => {
+      // hold the column so a task moved into it settles first and is counted below
+      await lockColumn(tx, columnId);
       const column = await tx.column.findFirst({
         where: {
           id: columnId,
