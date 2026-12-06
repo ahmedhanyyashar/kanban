@@ -1,4 +1,4 @@
-import type { BoardDetail } from "@/features/boards/api/boards";
+import type { BoardDetail } from "@/lib/board-detail";
 
 type Task = BoardDetail["tasks"][number];
 type Column = BoardDetail["columns"][number];
