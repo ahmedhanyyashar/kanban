@@ -99,3 +99,10 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Why:** a forgotten browser stops being a way in after 2 days, and a stolen session cannot pile up beside the owner's; 5 covers a person's usual devices.
 - **Checks:** `session-policy.spec.ts` (expired ones go, the oldest beyond the cap go, nothing goes when there is room).
 - **Consequences:** no absolute lifetime for a session in constant use; the person on an ended session meets the sign-in page.
+
+## 14. Every page renders in the browser; with scripts off a message says so
+
+- **Decision:** all routes, the landing page included, are rendered by the single-page app in the browser; each page is its own chunk, loaded when its address is opened (`router.tsx`). With JavaScript off, `index.html` shows a `noscript` message naming the need instead of a blank page.
+- **Why:** the app is behind a sign-in apart from the landing, sign-in and sign-up pages, so there is nothing to index but those three; a server or build-time render for them would add a second runtime for little gain. Search engines that run scripts read the landing page, and its title and description sit in `index.html`.
+- **Alternatives:** prerendering the landing page at build time (revisit if the landing page needs to be found by crawlers that do not run scripts).
+- **Checks:** a Playwright test with JavaScript off reads the message; a script fails the build when the bundle or a chunk passes its budget.
