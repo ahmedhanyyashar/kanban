@@ -22,6 +22,21 @@ jobs:
       # Tighten to --audit-level=moderate once the existing issues are resolved
       - run: pnpm audit --audit-level=high
 
+  licenses:
+    name: Licenses and SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      # fails on a production dependency whose license is not on the allowed list
+      - run: pnpm licenses:check
+      - run: pnpm sbom --sbom-format cyclonedx --prod > sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sbom
+          path: sbom.cdx.json
+
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
