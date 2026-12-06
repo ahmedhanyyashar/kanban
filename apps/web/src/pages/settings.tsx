@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@repo/ui/components/card";
 
+import { LoadError } from "@/components/load-error";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 import { StatCard } from "@/features/workspace/components/stat-card";
 import { useWorkspace } from "@/features/workspace/hooks/use-workspace";
@@ -20,7 +21,7 @@ import { authClient } from "@/lib/auth-client";
 export function SettingsPage() {
   usePageTitle("Settings");
   const { data: session } = authClient.useSession();
-  const { boards, tasks, members } = useWorkspace();
+  const { boards, tasks, members, isError, error, refetch } = useWorkspace();
   const signOut = useSignOut();
   const user = session?.user;
 
@@ -61,20 +62,24 @@ export function SettingsPage() {
           >
             Workspace
           </h2>
-          <div className="grid gap-5 sm:grid-cols-3">
-            <StatCard
-              icon={FolderKanban}
-              label="Boards"
-              value={boards.length}
-            />
-            <StatCard
-              icon={CheckSquare}
-              label="Tasks"
-              value={tasks.length}
-              tone="info"
-            />
-            <StatCard icon={Users} label="People" value={members.length} />
-          </div>
+          {isError ? (
+            <LoadError what="your workspace" error={error} onRetry={refetch} />
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-3">
+              <StatCard
+                icon={FolderKanban}
+                label="Boards"
+                value={boards.length}
+              />
+              <StatCard
+                icon={CheckSquare}
+                label="Tasks"
+                value={tasks.length}
+                tone="info"
+              />
+              <StatCard icon={Users} label="People" value={members.length} />
+            </div>
+          )}
         </section>
 
         <Card>

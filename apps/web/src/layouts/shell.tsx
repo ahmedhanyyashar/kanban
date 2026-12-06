@@ -39,6 +39,7 @@ import {
 } from "@repo/ui/components/sidebar";
 
 import { CommandMenu } from "@/components/command-menu";
+import { LoadError } from "@/components/load-error";
 import { CreateBoardDialog } from "@/features/boards/components/create-board-dialog";
 import { useBoards, useCreateBoard } from "@/features/boards/hooks/use-boards";
 import { useCommandShortcut } from "@/hooks/use-command-shortcut";
@@ -66,7 +67,7 @@ const nav: NavItem[] = [
 
 /** Everything signed-in lives under this layout: no session, no shell, back to sign-in. */
 export function ShellLayout() {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, error, refetch } = authClient.useSession();
   const location = useLocation();
   const queryClient = useQueryClient();
   const signedOut = !isPending && !session;
@@ -77,7 +78,19 @@ export function ShellLayout() {
   }, [signedOut, queryClient]);
 
   if (isPending)
-    return <p className="p-8 text-sm text-muted-foreground">Loading...</p>;
+    return (
+      <p role="status" className="p-8 text-sm text-muted-foreground">
+        Loading...
+      </p>
+    );
+  if (error && !session)
+    return (
+      <LoadError
+        what="your session"
+        error={error}
+        onRetry={() => void refetch()}
+      />
+    );
   if (!session)
     return (
       <Navigate
@@ -149,6 +162,8 @@ function Shell({ user, items }: ShellProps) {
           </SidebarGroup>
           <SidebarBoards
             boards={boards.data}
+            failed={boards.isError}
+            onRetry={() => void boards.refetch()}
             activeBoardId={activeBoardId}
             onCreateBoard={() => setCreateOpen(true)}
           />

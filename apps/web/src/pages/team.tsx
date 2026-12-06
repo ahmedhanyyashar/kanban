@@ -7,6 +7,7 @@ import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
+import { LoadError } from "@/components/load-error";
 import { MemberCard } from "@/features/workspace/components/member-card";
 import { useWorkspace } from "@/features/workspace/hooks/use-workspace";
 import { findPeople } from "@/features/workspace/lib/team";
@@ -16,7 +17,7 @@ import { authClient } from "@/lib/auth-client";
 export function TeamPage() {
   usePageTitle("Team");
   const { data: session } = authClient.useSession();
-  const { members, isPending } = useWorkspace();
+  const { members, isPending, isError, error, refetch } = useWorkspace();
   const [query, setQuery] = useState("");
   const people = findPeople(members, query);
   const owners = members.filter((member) => member.role === "owner").length;
@@ -45,7 +46,9 @@ export function TeamPage() {
           </div>
         </div>
 
-        {isPending ? (
+        {isError ? (
+          <LoadError what="people" error={error} onRetry={refetch} />
+        ) : isPending ? (
           <div
             role="status"
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"

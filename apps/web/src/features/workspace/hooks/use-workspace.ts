@@ -21,6 +21,8 @@ export function useWorkspace() {
         results.map((result) => result.data),
       ),
       isPending: results.some((result) => result.isPending),
+      isError: results.some((result) => result.isError),
+      refetch: () => results.forEach((result) => void result.refetch()),
     }),
     [list],
   );
@@ -38,6 +40,11 @@ export function useWorkspace() {
     tasks: workspace.tasks,
     members: workspace.members,
     isPending: boards.isPending || workspace.isPending,
-    isError: boards.isError,
+    isError: boards.isError || workspace.isError,
+    error: boards.error,
+    refetch: () => {
+      void boards.refetch();
+      workspace.refetch();
+    },
   };
 }

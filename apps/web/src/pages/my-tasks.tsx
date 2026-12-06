@@ -20,6 +20,7 @@ import {
 } from "@repo/ui/components/select";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
+import { LoadError } from "@/components/load-error";
 import { filterTasks } from "@/features/boards/lib/filter-tasks";
 import { PRIORITIES, priorityMeta } from "@/features/tasks/lib/priority";
 import { MyTaskRow } from "@/features/workspace/components/my-task-row";
@@ -38,7 +39,7 @@ const ANY = "";
 export function MyTasksPage() {
   usePageTitle("My tasks");
   const { data: session } = authClient.useSession();
-  const { tasks, isPending } = useWorkspace();
+  const { tasks, isPending, isError, error, refetch } = useWorkspace();
   const [params, setParams] = useQueryStates({
     q: parseAsString.withDefault(""),
     priority: parseAsStringLiteral(PRIORITIES),
@@ -169,7 +170,9 @@ export function MyTasksPage() {
           </p>
         </search>
 
-        {isPending ? (
+        {isError ? (
+          <LoadError what="your tasks" error={error} onRetry={refetch} />
+        ) : isPending ? (
           <div role="status" className="flex flex-col gap-3">
             <span className="sr-only">Loading your tasks</span>
             {Array.from({ length: 6 }, (_, index) => (

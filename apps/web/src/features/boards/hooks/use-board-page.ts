@@ -128,6 +128,8 @@ export function useBoardPage(boardId: string) {
     editing,
     summary: summary.data,
     activities: activities.data,
+    activitiesFailed: activities.isError,
+    retryActivities: () => void activities.refetch(),
     moveTask: (taskId: string, columnId: string, position: number) =>
       taskMutations.move.mutate({ taskId, columnId, position }),
     deleteTask: (taskId: string) => taskMutations.remove.mutate(taskId),

@@ -6,6 +6,7 @@ import { Button } from "@repo/ui/components/button";
 import { Skeleton } from "@repo/ui/components/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 
+import { LoadError } from "@/components/load-error";
 import { PRIORITIES, priorityMeta } from "@/features/tasks/lib/priority";
 import { CalendarGrid } from "@/features/workspace/components/calendar-grid";
 import { useWorkspace } from "@/features/workspace/hooks/use-workspace";
@@ -22,7 +23,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 
 export function CalendarPage() {
   usePageTitle("Calendar");
-  const { tasks, isPending } = useWorkspace();
+  const { tasks, isPending, isError, error, refetch } = useWorkspace();
   const [month, setMonth] = useState(() => monthOf());
 
   return (
@@ -64,7 +65,9 @@ export function CalendarPage() {
           </div>
         </div>
 
-        {isPending ? (
+        {isError ? (
+          <LoadError what="the calendar" error={error} onRetry={refetch} />
+        ) : isPending ? (
           <div role="status">
             <span className="sr-only">Loading the calendar</span>
             <Skeleton className="h-[640px]" />
