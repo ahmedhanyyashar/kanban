@@ -23,6 +23,7 @@ Short records of the choices that shaped the code: what was chosen, why, and wha
 17. [Prisma, not Drizzle, with migrations written as SQL](#17-prisma-not-drizzle-with-migrations-written-as-sql)
 18. [The service runs as one instance](#18-the-service-runs-as-one-instance)
 19. [Smaller deviations from the stack defaults](#19-smaller-deviations-from-the-stack-defaults)
+20. [The model features are single calls that return a draft](#20-the-model-features-are-single-calls-that-return-a-draft)
 
 ## 1. Where it runs
 
@@ -155,3 +156,11 @@ Each is a choice with the default as the other candidate.
 - **Rate counters in the process, not in PostgreSQL.** The throttler keeps its counts in memory (`rate-limit.module.ts`), which costs no query per request. Cost: counts reset on restart and are per instance ([decision 18](#18-the-service-runs-as-one-instance)).
 - **Dependabot, not Renovate.** The repository is on GitHub, where Dependabot needs no extra app or token (`.github/dependabot.yml`). Cost: fewer grouping options.
 - **Hand-written SQL migrations, not generated ones.** See [decision 17](#17-prisma-not-drizzle-with-migrations-written-as-sql).
+
+## 20. The model features are single calls that return a draft
+
+- **Decision:** the three AI features (task ideas, task breakdown, board summary) each make one call to the model with a schema for the answer (`generateText` with a structured output in `AiService`). There are no tools, no loops and no agent. The model's autonomy is level L1: it proposes, and a person decides. Task ideas and breakdowns come back as drafts that the web app previews; nothing is saved by the model. The summary is only text shown to the person. The route can save the drafts in one call when the person passes a column, which is still the person's request.
+- **Why plain calls and not code or a workflow:** the work is language (turn a goal into tasks, read a board and say what matters), which code cannot do, and it has one step, so a workflow of several calls would add cost and failure points without better answers. Dates are the part code does better, so overdue marks are computed in code and written into the prompt.
+- **Knowledge:** the whole board (its columns, tasks, assignees and due dates) is put in the prompt on each call. There is no search, no embedding and no stored memory. A board is small enough to fit; a board that outgrows the model's window is a limit ([known limitations](known-limitations.md)).
+- **Alternatives:** a tool-using agent that reads and writes the board (more power, and a path for a wrong action to reach saved data); a nightly workflow that writes summaries (a second system for a feature opened on demand).
+- **Consequences:** quality depends on one provider; the output rules are in [decision 7](#7-ai-output-is-a-draft-validated-limited-and-previewed).
