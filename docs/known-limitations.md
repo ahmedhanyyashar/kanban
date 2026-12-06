@@ -35,7 +35,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 - **Deleting is permanent.** A task, a column (only when empty) or a whole board (owner only) cannot be recovered or undone, and there is no trash.
 - **Two people editing one card: the last save wins,** with no message. Task edits carry no version, so a stale tab overwrites a newer change.
-- **Card order is a number the browser chooses.** Positions are fractions that the client computes; the server does not validate or rebalance them, so after many moves in the same gap they can stop separating, and two simultaneous moves are not reconciled.
+- **Card order is a number the browser chooses.** Positions are fractions that the client computes; the server accepts only a finite position from 0 to 1,000,000,000 but does not rebalance them, so after many moves in the same gap they can stop separating, and two simultaneous moves are not reconciled.
 - **"Done" is a mark on a column.** A column carries a done flag (the default Done column has it); overdue marks, My tasks, the dashboard counts and the AI summary follow the flag, so renaming the column changes nothing. Deleting the flagged column leaves a board with no done state until another column is flagged. The web app has no control for the flag yet; it is set through the API.
 - **Leaving a board and handing it over are API calls only.** `POST /boards/:id/leave` and `POST /boards/:id/transfer` work and are tested, but the members dialog has no button for either yet. An owner cannot leave before transferring.
 - **Nothing is paginated.** A board returns all its columns and tasks, the board list returns every board, and the activity feed returns at most the latest 100.

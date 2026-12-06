@@ -46,7 +46,7 @@ export class UpdateTaskDto extends createZodDto(
 export class MoveTaskDto extends createZodDto(
   z.object({
     columnId: z.uuid(),
-    position: z.number().nonnegative(),
+    position: z.number().min(0).max(LIMITS.maxPosition),
   }),
 ) {}
 
