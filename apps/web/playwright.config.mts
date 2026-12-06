@@ -47,7 +47,10 @@ export default defineConfig({
             command: "pnpm --filter backend start",
             url: "http://localhost:3001/health/live",
             // sign-up and sign-in stay limited; the run raises the limit, so the specs that sign up do not trip it
-            env: { AUTH_ATTEMPTS_PER_MINUTE: "1000" },
+            env: {
+              AUTH_ATTEMPTS_PER_MINUTE: "1000",
+              API_REQUESTS_PER_MINUTE: "10000",
+            },
             reuseExistingServer: !process.env["CI"],
             timeout: 120_000,
           },

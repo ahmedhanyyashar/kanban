@@ -27,6 +27,8 @@ export const envSchema = z
     TURNSTILE_VERIFY_URL: z.url().optional(),
     // sign-in and sign-up attempts a person may make in a minute; only the end-to-end run raises it
     AUTH_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(5),
+    // requests a client may make to the API in a minute; only the end-to-end run raises it
+    API_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(120),
     LLM_API_KEY: z.string().min(1).optional(),
     // model calls a person may make in a UTC day, and all people together (the ceiling on what the key can cost)
     AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(30),

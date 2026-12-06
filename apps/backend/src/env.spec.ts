@@ -16,6 +16,7 @@ describe(".env.example", () => {
   it("keeps the production limit of five sign-in and sign-up attempts a minute unless it is set", () => {
     const template = parseEnv(example);
     expect(envSchema.parse(template).AUTH_ATTEMPTS_PER_MINUTE).toBe(5);
+    expect(envSchema.parse(template).API_REQUESTS_PER_MINUTE).toBe(120);
     expect(
       envSchema.parse({ ...template, AUTH_ATTEMPTS_PER_MINUTE: "100" })
         .AUTH_ATTEMPTS_PER_MINUTE,
