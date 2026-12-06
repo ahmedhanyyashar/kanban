@@ -13,7 +13,7 @@ export class CreateColumnDto extends createZodDto(createColumnSchema) {}
 const updateColumnSchema = z
   .object({
     title: z.string().trim().min(1).max(LIMITS.columnTitle).optional(),
-    position: z.number().nonnegative().optional(),
+    position: z.number().min(0).max(LIMITS.maxPosition).optional(),
     isDone: z.boolean().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
