@@ -72,6 +72,14 @@ function BoardContent({ boardId }: { boardId: string }) {
           />
         }
       />
+      {!page.online && (
+        <p
+          role="status"
+          className="bg-muted text-muted-foreground px-4 py-2 text-sm"
+        >
+          Reconnecting. What you see may be out of date.
+        </p>
+      )}
       <div className="pt-4">
         <BoardFilters
           filters={page.filters}

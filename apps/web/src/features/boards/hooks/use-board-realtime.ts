@@ -19,14 +19,21 @@ const presenceChange = z.object({ user: presenceUser });
 
 export type PresenceUser = z.infer<typeof presenceUser>;
 
+export type BoardRealtime = {
+  others: PresenceUser[];
+  /** False while the connection is down: the board shown may be stale. */
+  online: boolean;
+};
+
 /**
  * Keeps an open board in step with what other people do to it, and says who else is looking.
  * Events patch the cached board; after a reconnect, which may have missed some, it is fetched again.
  */
-export function useBoardRealtime(boardId: string): PresenceUser[] {
+export function useBoardRealtime(boardId: string): BoardRealtime {
   const queryClient = useQueryClient();
   const { patch } = useBoardCache(boardId);
   const [others, setOthers] = useState<PresenceUser[]>([]);
+  const [online, setOnline] = useState(true);
 
   useEffect(() => {
     // the session cookie authenticates the connection, as it does a request
@@ -35,14 +42,23 @@ export function useBoardRealtime(boardId: string): PresenceUser[] {
       transports: ["websocket"],
     });
 
-    // joins on the first connection and on every reconnection
-    socket.on("connect", () => socket.emit("board:join", boardId));
-    socket.io.on("reconnect", () =>
-      queryClient.invalidateQueries({ queryKey: boardKeys.detail(boardId) }),
-    );
+    // joins on the first connection and on every reconnection, which may have missed events, so the
+    // board is fetched again
+    let connectedBefore = false;
+    socket.on("connect", () => {
+      socket.emit("board:join", boardId);
+      setOnline(true);
+      if (connectedBefore)
+        void queryClient.invalidateQueries({
+          queryKey: boardKeys.detail(boardId),
+        });
+      connectedBefore = true;
+    });
+    socket.on("connect_error", () => setOnline(false));
     // the server ends a connection whose session is gone: look at the session, and a person who is
     // signed out is sent to sign in rather than left on a board that no longer updates
     socket.on("disconnect", (reason) => {
+      setOnline(false);
       if (reason === "io server disconnect")
         authClient.$store.notify("$sessionSignal");
     });
@@ -83,5 +99,5 @@ export function useBoardRealtime(boardId: string): PresenceUser[] {
     };
   }, [boardId, patch, queryClient]);
 
-  return others;
+  return { others, online };
 }

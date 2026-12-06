@@ -33,7 +33,7 @@ export type BoardDialog =
 /** Everything the board page shows and does: the board, its live updates, filters, dialogs and actions. */
 export function useBoardPage(boardId: string) {
   const board = useBoard(boardId);
-  const others = useBoardRealtime(boardId);
+  const { others, online } = useBoardRealtime(boardId);
   const taskMutations = useTaskMutations(boardId);
   const columnMutations = useColumnMutations(boardId);
   const memberMutations = useMemberMutations(boardId);
@@ -118,6 +118,7 @@ export function useBoardPage(boardId: string) {
   return {
     board,
     others,
+    online,
     dialog,
     setDialog,
     closeDialog,
