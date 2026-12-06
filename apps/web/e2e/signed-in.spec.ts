@@ -108,3 +108,43 @@ isolated(
     expect(small, "targets under 24 px").toEqual([]);
   },
 );
+
+test("a signed-in page works with the keyboard alone and reflows at 320 px", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+  await shown(page);
+  // the first stop skips to the content, and the next stops are the sidebar links, in reading order
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: "Skip to main content" }),
+  ).toBeFocused();
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press("Tab");
+    if (
+      await page
+        .getByRole("link", { name: "My tasks", exact: true })
+        .evaluate((el) => el === document.activeElement)
+    )
+      break;
+  }
+  await expect(
+    page.getByRole("link", { name: "My tasks", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/my-tasks$/);
+  await shown(page);
+
+  // 400 % zoom on a 1280 px screen is a 320 px wide page: nothing scrolls sideways
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/dashboard", "/my-tasks", "/settings"]) {
+    await page.goto(path);
+    await shown(page);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow, `${path} scrolls sideways at 320 px`).toBeLessThanOrEqual(
+      0,
+    );
+  }
+});
