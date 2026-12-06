@@ -12,6 +12,8 @@ import { formatDueDate } from "@/features/tasks/lib/due-date";
 import type { Priority } from "@/features/tasks/lib/priority";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 
+import { TaskMoveMenu } from "./task-move-menu";
+
 export type TaskCardData = {
   id: string;
   title: string;
@@ -98,7 +100,11 @@ export function TaskCard({
 
 type SortableTaskCardProps<T extends TaskCardData> = {
   task: T;
+  /** The column the task is in, and all the columns it can be moved to. */
+  columnId: string;
+  columns: { id: string; title: string }[];
   onOpen: (task: T) => void;
+  onMove: (task: T, columnId: string) => void;
 };
 
 /**
@@ -107,7 +113,10 @@ type SortableTaskCardProps<T extends TaskCardData> = {
  */
 export function SortableTaskCard<T extends TaskCardData>({
   task,
+  columnId,
+  columns,
   onOpen,
+  onMove,
 }: SortableTaskCardProps<T>) {
   const {
     attributes,
@@ -121,6 +130,7 @@ export function SortableTaskCard<T extends TaskCardData>({
   return (
     <li
       ref={setNodeRef}
+      className="relative"
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
       <TaskCard
@@ -135,6 +145,12 @@ export function SortableTaskCard<T extends TaskCardData>({
         }}
         {...attributes}
         {...listeners}
+      />
+      <TaskMoveMenu
+        taskTitle={task.title}
+        columnId={columnId}
+        columns={columns}
+        onMove={(target) => onMove(task, target)}
       />
     </li>
   );
