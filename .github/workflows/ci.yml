@@ -119,8 +119,8 @@ jobs:
           path: apps/web/.reports/playwright/
           retention-days: 7
 
-  # Accessibility, best practices and SEO fail the job below a score;
-  # performance only warns, because a shared runner's timings are noisy.
+  # Accessibility, best practices, SEO and performance fail the job below a score,
+  # and so does a bundle larger than its budget.
   lighthouse:
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
@@ -131,6 +131,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm build:libs
       - run: pnpm --filter web build
+      - run: pnpm bundle:check
       - run: pnpm dlx @lhci/cli@0.15.1 autorun
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
