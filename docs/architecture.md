@@ -84,7 +84,7 @@ A module is a controller (routes), a service (rules), DTOs (request schemas), an
 
 ### `apps/web`: the single-page app
 
-Start at `src/main.tsx` (mounts the app), `src/components/providers.tsx` (theme, query cache, motion, toasts) and `src/router.tsx` (every route).
+Start at `src/main.tsx` (mounts the app), `src/providers/providers.tsx` (theme, query cache, motion, toasts) and `src/router.tsx` (every route).
 
 | Path                     | What it holds                                                                                                        |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
