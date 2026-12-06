@@ -13,6 +13,7 @@ Guidance for AI coding agents and for people. It holds the rules that are easy t
 pnpm install            # install the locked dependencies
 pnpm db:up              # start the local PostgreSQL; pnpm db:deploy applies the migrations
 pnpm dev                # run the API (3001) and the web app (3100)
+pnpm check:changed      # lint, types and tests of the packages changed in the working tree and the last commit
 pnpm lint
 pnpm check-types
 pnpm test               # unit and component tests
@@ -25,7 +26,7 @@ pnpm --filter web test:e2e       # browser tests against the real API
 pnpm docs:check         # every app, package, feature and module is in the architecture map
 ```
 
-Before declaring a change done run `pnpm lint`, `pnpm check-types` and `pnpm test`, and `pnpm build` when the change can break it. Add a dependency only when the platform and the existing dependencies do not cover the need; versions come from the `catalog:` in `pnpm-workspace.yaml`.
+Before each commit run `pnpm check:changed`; before declaring a change done run `pnpm lint`, `pnpm check-types` and `pnpm test`, and `pnpm build` when the change can break it. Add a dependency only when the platform and the existing dependencies do not cover the need; versions come from the `catalog:` in `pnpm-workspace.yaml`.
 
 ## Conventions
 
