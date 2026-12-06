@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { test as visitor } from "@playwright/test";
 import { z } from "zod";
 
 import { expect, test } from "./fixtures";
@@ -224,3 +225,82 @@ test("a task link opens the task", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Title")).toHaveValue("Open me by link");
 });
+
+test("an empty column and an empty filter result say so", async ({ page }) => {
+  const id = await makeBoard(page, "Filtered");
+  const board = await page.request.get(`${api}/boards/${id}`, { headers });
+  const column = z
+    .object({
+      data: z.object({ columns: z.array(z.object({ id: z.string() })) }),
+    })
+    .parse(await board.json()).data.columns[0];
+  if (!column) throw new Error("the new board has no columns");
+  const created = await page.request.post(`${api}/boards/${id}/tasks`, {
+    headers,
+    data: { columnId: column.id, title: "Only task" },
+  });
+  expect(created.ok()).toBe(true);
+
+  await page.goto(`/board/${id}`);
+  const doing = page.getByRole("region", { name: "In Progress" });
+  await expect(doing.getByText("No tasks yet.")).toBeVisible();
+
+  await page.getByPlaceholder(/^Search tasks/).fill("no such task");
+  await expect(
+    page.getByText("No tasks match these filters. Clear them to see all"),
+  ).toBeVisible();
+  await expect(
+    doing.getByText("No tasks here match the filters."),
+  ).toBeVisible();
+});
+
+test("a failed task save says why, keeps the input and disables the button while sending", async ({
+  page,
+}) => {
+  const id = await makeBoard(page, "Forms");
+  await page.route(
+    new RegExp(`localhost:3001/boards/${id}/tasks$`),
+    async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return route.fulfill({
+        status: 500,
+        json: { success: false, message: "The task could not be saved." },
+      });
+    },
+  );
+  await page.goto(`/board/${id}`);
+  const todo = page.getByRole("region", { name: "Todo" });
+  await todo.getByRole("button", { name: "Add task", exact: true }).click();
+  await page.getByLabel("Title").fill("Keep this text");
+  const submit = page.getByRole("button", { name: "Create task" });
+  await submit.click();
+  await expect(submit).toBeDisabled();
+
+  await expect(page.locator("[data-sonner-toast]")).toBeVisible();
+  await expect(page.getByLabel("Title")).toHaveValue("Keep this text");
+  await expect(submit).toBeEnabled();
+});
+
+visitor(
+  "a failed sign-in says why, keeps the email and disables the button while sending",
+  async ({ page }) => {
+    await page.route("**/api/auth/sign-in/email", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.fulfill({
+        status: 401,
+        json: { message: "Invalid email or password" },
+      });
+    });
+    await page.goto("/sign-in");
+    await page.getByLabel("Email").fill("someone@example.com");
+    await page.getByLabel("Password").fill("not-the-password-1");
+    const submit = page.getByRole("button", { name: /^Sign In|Signing in/ });
+    await submit.click();
+    await expect(submit).toBeDisabled();
+
+    await expect(page.getByText("Invalid email or password")).toBeVisible();
+    await expect(page.getByLabel("Email")).toHaveValue("someone@example.com");
+    await expect(submit).toBeEnabled();
+  },
+);
