@@ -36,7 +36,7 @@ const members = [
 function renderDialog(canManage = true) {
   const props = {
     onOpenChange: vi.fn(),
-    onInvite: vi.fn().mockResolvedValue({ name: "Alan Turing" }),
+    onInvite: vi.fn().mockResolvedValue({ email: "alan@example.com" }),
     onRemove: vi.fn(),
   };
   render(
@@ -53,12 +53,12 @@ const invite = (email: string) => {
 };
 
 describe("MembersDialog", () => {
-  it("invites by email, says who was added and clears the field", async () => {
+  it("invites by email, says who was invited and clears the field", async () => {
     const { onInvite } = renderDialog();
     invite("  alan@example.com ");
 
     await waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith("Alan Turing added"),
+      expect(toast.success).toHaveBeenCalledWith("alan@example.com invited"),
     );
     expect(onInvite).toHaveBeenCalledWith("alan@example.com");
     expect(screen.getByLabelText("Invite by email")).toHaveProperty(

@@ -143,7 +143,7 @@ export function useBoardPage(boardId: string) {
     deleteColumn: (columnId: string) => columnMutations.remove.mutate(columnId),
     invite: async (email: string) => {
       const member = await memberMutations.invite.mutateAsync(email);
-      return { name: member.name };
+      return { email: member.email };
     },
     removeMember: (userId: string) => memberMutations.remove.mutate(userId),
   };

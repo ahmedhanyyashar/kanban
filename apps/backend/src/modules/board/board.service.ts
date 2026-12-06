@@ -1,5 +1,3 @@
-import { randomUUID } from "node:crypto";
-
 import {
   BadRequestException,
   ForbiddenException,
@@ -7,7 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 
-import { canManageMembers } from "@repo/shared/board-role";
+import { canManageMembers, type BoardRole } from "@repo/shared/board-role";
 
 import type { Prisma } from "@/generated/prisma/client";
 import { PrismaService } from "@/lib/database/prisma.service.js";
@@ -32,6 +30,11 @@ const DEFAULT_COLUMNS = [
 const taskInclude = {
   assignee: { select: { id: true, name: true, email: true, image: true } },
 } satisfies Prisma.TaskInclude;
+
+/** The reply to an invite: only what the manager typed, so it is the same whether or not the address has an account. */
+export function inviteReply(email: string, role: BoardRole) {
+  return { member: { email: email.toLowerCase(), role } };
+}
 
 @Injectable()
 export class BoardService {
@@ -233,17 +236,7 @@ export class BoardService {
 
     // The answer for an address with no account is the answer for one with an account, so an invite cannot be
     // used to find out who has signed up. Nothing is stored; the person is not added.
-    if (!user) {
-      return {
-        member: {
-          id: randomUUID(),
-          name: dto.email.split("@")[0] ?? dto.email,
-          email: dto.email.toLowerCase(),
-          image: null,
-          role: dto.role,
-        },
-      };
-    }
+    if (!user) return inviteReply(dto.email, dto.role);
 
     if (user.id === board.ownerId) {
       throw new BadRequestException(
@@ -308,12 +301,7 @@ export class BoardService {
       this.gateway.emitToBoard(board.id, "activity:new", result.activity);
     }
 
-    return {
-      member: {
-        ...user,
-        role: result.member.role,
-      },
-    };
+    return inviteReply(dto.email, dto.role);
   }
 
   async removeMember(

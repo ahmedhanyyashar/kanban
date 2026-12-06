@@ -18,7 +18,9 @@
           }
         },
         "summary": "Liveness probe",
-        "tags": ["health"]
+        "tags": [
+          "health"
+        ]
       }
     },
     "/health/ready": {
@@ -38,7 +40,9 @@
           }
         },
         "summary": "Readiness probe",
-        "tags": ["health"]
+        "tags": [
+          "health"
+        ]
       }
     },
     "/boards": {
@@ -97,7 +101,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       },
       "post": {
         "operationId": "BoardController_createBoard",
@@ -164,7 +170,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       }
     },
     "/boards/{boardId}": {
@@ -232,7 +240,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       },
       "patch": {
         "operationId": "BoardController_updateBoard",
@@ -308,7 +318,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       },
       "delete": {
         "operationId": "BoardController_deleteBoard",
@@ -374,7 +386,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       }
     },
     "/boards/{boardId}/activities": {
@@ -453,7 +467,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       }
     },
     "/boards/{boardId}/members": {
@@ -485,7 +501,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MemberResponseDto"
+                  "$ref": "#/components/schemas/InviteResponseDto"
                 }
               }
             }
@@ -531,7 +547,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       }
     },
     "/boards/{boardId}/members/{userId}": {
@@ -607,7 +625,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       }
     },
     "/boards/{boardId}/leave": {
@@ -675,7 +695,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       }
     },
     "/boards/{boardId}/transfer": {
@@ -753,7 +775,9 @@
             }
           }
         },
-        "tags": ["Board"]
+        "tags": [
+          "Board"
+        ]
       }
     },
     "/boards/{boardId}/columns": {
@@ -831,7 +855,9 @@
             }
           }
         },
-        "tags": ["Column"]
+        "tags": [
+          "Column"
+        ]
       }
     },
     "/boards/{boardId}/columns/{columnId}": {
@@ -917,7 +943,9 @@
             }
           }
         },
-        "tags": ["Column"]
+        "tags": [
+          "Column"
+        ]
       },
       "delete": {
         "operationId": "ColumnController_deleteColumn",
@@ -991,7 +1019,9 @@
             }
           }
         },
-        "tags": ["Column"]
+        "tags": [
+          "Column"
+        ]
       }
     },
     "/boards/{boardId}/tasks": {
@@ -1012,7 +1042,12 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["low", "medium", "high", "urgent"]
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "urgent"
+              ]
             }
           },
           {
@@ -1096,7 +1131,9 @@
             }
           }
         },
-        "tags": ["Task"]
+        "tags": [
+          "Task"
+        ]
       },
       "post": {
         "operationId": "TaskController_createTask",
@@ -1172,7 +1209,9 @@
             }
           }
         },
-        "tags": ["Task"]
+        "tags": [
+          "Task"
+        ]
       }
     },
     "/boards/{boardId}/tasks/{taskId}": {
@@ -1258,7 +1297,9 @@
             }
           }
         },
-        "tags": ["Task"]
+        "tags": [
+          "Task"
+        ]
       },
       "delete": {
         "operationId": "TaskController_deleteTask",
@@ -1332,7 +1373,9 @@
             }
           }
         },
-        "tags": ["Task"]
+        "tags": [
+          "Task"
+        ]
       }
     },
     "/boards/{boardId}/tasks/{taskId}/move": {
@@ -1418,7 +1461,9 @@
             }
           }
         },
-        "tags": ["Task"]
+        "tags": [
+          "Task"
+        ]
       }
     },
     "/boards/{boardId}/ai/tasks/generate": {
@@ -1496,7 +1541,9 @@
             }
           }
         },
-        "tags": ["Ai"]
+        "tags": [
+          "Ai"
+        ]
       }
     },
     "/boards/{boardId}/ai/tasks/breakdown": {
@@ -1574,7 +1621,9 @@
             }
           }
         },
-        "tags": ["Ai"]
+        "tags": [
+          "Ai"
+        ]
       }
     },
     "/boards/{boardId}/ai/summary": {
@@ -1642,7 +1691,9 @@
             }
           }
         },
-        "tags": ["Ai"]
+        "tags": [
+          "Ai"
+        ]
       }
     }
   },
@@ -1707,21 +1758,34 @@
                       "type": "string"
                     }
                   },
-                  "required": ["path", "message"]
+                  "required": [
+                    "path",
+                    "message"
+                  ]
                 }
               }
             },
-            "required": ["code", "message", "timestamp", "path"]
+            "required": [
+              "code",
+              "message",
+              "timestamp",
+              "path"
+            ]
           }
         },
-        "required": ["success", "error"]
+        "required": [
+          "success",
+          "error"
+        ]
       },
       "BoardListResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1783,10 +1847,15 @@
                 }
               }
             },
-            "required": ["boards"]
+            "required": [
+              "boards"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "CreateBoardDto": {
         "type": "object",
@@ -1805,14 +1874,18 @@
             "pattern": "^#[0-9a-fA-F]{6}$"
           }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
       "BoardResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1859,17 +1932,24 @@
                 ]
               }
             },
-            "required": ["board"]
+            "required": [
+              "board"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "BoardDetailResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -1972,7 +2052,12 @@
                     },
                     "priority": {
                       "type": "string",
-                      "enum": ["low", "medium", "high", "urgent"]
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "urgent"
+                      ]
                     },
                     "dueDate": {
                       "type": "string",
@@ -1981,7 +2066,10 @@
                       "nullable": true
                     },
                     "assigneeId": {
-                      "type": ["string", "null"]
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "assignee": {
                       "type": "object",
@@ -2001,7 +2089,12 @@
                           "nullable": true
                         }
                       },
-                      "required": ["id", "name", "email", "image"],
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "image"
+                      ],
                       "nullable": true
                     },
                     "boardId": {
@@ -2011,7 +2104,10 @@
                       "type": "string"
                     },
                     "createdBy": {
-                      "type": ["string", "null"]
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "createdAt": {
                       "type": "string",
@@ -2062,7 +2158,11 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "admin", "member"]
+                      "enum": [
+                        "owner",
+                        "admin",
+                        "member"
+                      ]
                     },
                     "joinedAt": {
                       "type": "string",
@@ -2070,18 +2170,37 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                     }
                   },
-                  "required": ["id", "name", "email", "image", "role"]
+                  "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "image",
+                    "role"
+                  ]
                 }
               },
               "role": {
                 "type": "string",
-                "enum": ["owner", "admin", "member"]
+                "enum": [
+                  "owner",
+                  "admin",
+                  "member"
+                ]
               }
             },
-            "required": ["board", "columns", "tasks", "members", "role"]
+            "required": [
+              "board",
+              "columns",
+              "tasks",
+              "members",
+              "role"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "UpdateBoardDto": {
         "type": "object",
@@ -2106,27 +2225,38 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
             "properties": {
               "success": {
                 "type": "boolean",
-                "enum": [true]
+                "enum": [
+                  true
+                ]
               }
             },
-            "required": ["success"]
+            "required": [
+              "success"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "ActivityListResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2188,7 +2318,11 @@
                           "nullable": true
                         }
                       },
-                      "required": ["id", "name", "image"]
+                      "required": [
+                        "id",
+                        "name",
+                        "image"
+                      ]
                     }
                   },
                   "required": [
@@ -2203,10 +2337,15 @@
                 }
               }
             },
-            "required": ["activities"]
+            "required": [
+              "activities"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "AddBoardMemberDto": {
         "type": "object",
@@ -2219,17 +2358,24 @@
           "role": {
             "type": "string",
             "default": "member",
-            "enum": ["admin", "member"]
+            "enum": [
+              "admin",
+              "member"
+            ]
           }
         },
-        "required": ["email"]
+        "required": [
+          "email"
+        ]
       },
-      "MemberResponseDto": {
+      "InviteResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2237,37 +2383,33 @@
               "member": {
                 "type": "object",
                 "properties": {
-                  "id": {
-                    "type": "string"
-                  },
-                  "name": {
-                    "type": "string"
-                  },
                   "email": {
                     "type": "string"
                   },
-                  "image": {
-                    "type": "string",
-                    "maxLength": 2048,
-                    "nullable": true
-                  },
                   "role": {
                     "type": "string",
-                    "enum": ["owner", "admin", "member"]
-                  },
-                  "joinedAt": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    "enum": [
+                      "owner",
+                      "admin",
+                      "member"
+                    ]
                   }
                 },
-                "required": ["id", "name", "email", "image", "role"]
+                "required": [
+                  "email",
+                  "role"
+                ]
               }
             },
-            "required": ["member"]
+            "required": [
+              "member"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "TransferBoardDto": {
         "type": "object",
@@ -2277,7 +2419,9 @@
             "minLength": 1
           }
         },
-        "required": ["userId"]
+        "required": [
+          "userId"
+        ]
       },
       "CreateColumnDto": {
         "type": "object",
@@ -2291,14 +2435,18 @@
             "type": "boolean"
           }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
       "ColumnResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2337,10 +2485,15 @@
                 ]
               }
             },
-            "required": ["column"]
+            "required": [
+              "column"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "UpdateColumnDto": {
         "type": "object",
@@ -2364,7 +2517,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2390,7 +2545,12 @@
                     },
                     "priority": {
                       "type": "string",
-                      "enum": ["low", "medium", "high", "urgent"]
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "urgent"
+                      ]
                     },
                     "dueDate": {
                       "type": "string",
@@ -2399,7 +2559,10 @@
                       "nullable": true
                     },
                     "assigneeId": {
-                      "type": ["string", "null"]
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "assignee": {
                       "type": "object",
@@ -2419,7 +2582,12 @@
                           "nullable": true
                         }
                       },
-                      "required": ["id", "name", "email", "image"],
+                      "required": [
+                        "id",
+                        "name",
+                        "email",
+                        "image"
+                      ],
                       "nullable": true
                     },
                     "boardId": {
@@ -2429,7 +2597,10 @@
                       "type": "string"
                     },
                     "createdBy": {
-                      "type": ["string", "null"]
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "createdAt": {
                       "type": "string",
@@ -2460,10 +2631,15 @@
                 }
               }
             },
-            "required": ["tasks"]
+            "required": [
+              "tasks"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "CreateTaskDto": {
         "type": "object",
@@ -2498,17 +2674,27 @@
           "priority": {
             "type": "string",
             "default": "medium",
-            "enum": ["low", "medium", "high", "urgent"]
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent"
+            ]
           }
         },
-        "required": ["columnId", "title"]
+        "required": [
+          "columnId",
+          "title"
+        ]
       },
       "TaskResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2532,7 +2718,12 @@
                   },
                   "priority": {
                     "type": "string",
-                    "enum": ["low", "medium", "high", "urgent"]
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "urgent"
+                    ]
                   },
                   "dueDate": {
                     "type": "string",
@@ -2541,7 +2732,10 @@
                     "nullable": true
                   },
                   "assigneeId": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "assignee": {
                     "type": "object",
@@ -2561,7 +2755,12 @@
                         "nullable": true
                       }
                     },
-                    "required": ["id", "name", "email", "image"],
+                    "required": [
+                      "id",
+                      "name",
+                      "email",
+                      "image"
+                    ],
                     "nullable": true
                   },
                   "boardId": {
@@ -2571,7 +2770,10 @@
                     "type": "string"
                   },
                   "createdBy": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "createdAt": {
                     "type": "string",
@@ -2601,10 +2803,15 @@
                 ]
               }
             },
-            "required": ["task"]
+            "required": [
+              "task"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "UpdateTaskDto": {
         "type": "object",
@@ -2633,7 +2840,12 @@
           },
           "priority": {
             "type": "string",
-            "enum": ["low", "medium", "high", "urgent"]
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent"
+            ]
           }
         }
       },
@@ -2650,7 +2862,10 @@
             "minimum": 0
           }
         },
-        "required": ["columnId", "position"]
+        "required": [
+          "columnId",
+          "position"
+        ]
       },
       "GenerateTasksDto": {
         "type": "object",
@@ -2672,14 +2887,18 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         },
-        "required": ["goal"]
+        "required": [
+          "goal"
+        ]
       },
       "GenerateTasksResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "oneOf": [
@@ -2688,7 +2907,9 @@
                 "properties": {
                   "persisted": {
                     "type": "boolean",
-                    "enum": [false]
+                    "enum": [
+                      false
+                    ]
                   },
                   "tasks": {
                     "type": "array",
@@ -2703,21 +2924,35 @@
                         },
                         "priority": {
                           "type": "string",
-                          "enum": ["low", "medium", "high", "urgent"]
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "urgent"
+                          ]
                         }
                       },
-                      "required": ["title", "description", "priority"]
+                      "required": [
+                        "title",
+                        "description",
+                        "priority"
+                      ]
                     }
                   }
                 },
-                "required": ["persisted", "tasks"]
+                "required": [
+                  "persisted",
+                  "tasks"
+                ]
               },
               {
                 "type": "object",
                 "properties": {
                   "persisted": {
                     "type": "boolean",
-                    "enum": [true]
+                    "enum": [
+                      true
+                    ]
                   },
                   "tasks": {
                     "type": "array",
@@ -2740,7 +2975,12 @@
                         },
                         "priority": {
                           "type": "string",
-                          "enum": ["low", "medium", "high", "urgent"]
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "urgent"
+                          ]
                         },
                         "dueDate": {
                           "type": "string",
@@ -2749,7 +2989,10 @@
                           "nullable": true
                         },
                         "assigneeId": {
-                          "type": ["string", "null"]
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "assignee": {
                           "type": "object",
@@ -2769,7 +3012,12 @@
                               "nullable": true
                             }
                           },
-                          "required": ["id", "name", "email", "image"],
+                          "required": [
+                            "id",
+                            "name",
+                            "email",
+                            "image"
+                          ],
                           "nullable": true
                         },
                         "boardId": {
@@ -2779,7 +3027,10 @@
                           "type": "string"
                         },
                         "createdBy": {
-                          "type": ["string", "null"]
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "createdAt": {
                           "type": "string",
@@ -2810,12 +3061,18 @@
                     }
                   }
                 },
-                "required": ["persisted", "tasks"]
+                "required": [
+                  "persisted",
+                  "tasks"
+                ]
               }
             ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "BreakdownTaskDto": {
         "type": "object",
@@ -2848,7 +3105,9 @@
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2866,24 +3125,40 @@
                     },
                     "priority": {
                       "type": "string",
-                      "enum": ["low", "medium", "high", "urgent"]
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "urgent"
+                      ]
                     }
                   },
-                  "required": ["title", "description", "priority"]
+                  "required": [
+                    "title",
+                    "description",
+                    "priority"
+                  ]
                 }
               }
             },
-            "required": ["subtasks"]
+            "required": [
+              "subtasks"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       },
       "SummaryResponseDto": {
         "type": "object",
         "properties": {
           "success": {
             "type": "boolean",
-            "enum": [true]
+            "enum": [
+              true
+            ]
           },
           "data": {
             "type": "object",
@@ -2928,10 +3203,15 @@
                 ]
               }
             },
-            "required": ["summary"]
+            "required": [
+              "summary"
+            ]
           }
         },
-        "required": ["success", "data"]
+        "required": [
+          "success",
+          "data"
+        ]
       }
     }
   }

@@ -30,7 +30,7 @@ import {
   BoardDetailResponseDto,
   BoardListResponseDto,
   BoardResponseDto,
-  MemberResponseDto,
+  InviteResponseDto,
 } from "./board.responses.js";
 import { BoardService } from "./board.service.js";
 
@@ -92,7 +92,7 @@ export class BoardController {
     return this.activity.list(request.board.id, query.limit);
   }
 
-  @ApiCreatedResponse({ type: MemberResponseDto })
+  @ApiCreatedResponse({ type: InviteResponseDto })
   @ApiParam(BOARD_ID_PARAM)
   @Post(":boardId/members")
   @UseGuards(BoardAccessGuard)
