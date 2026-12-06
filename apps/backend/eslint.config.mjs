@@ -32,4 +32,23 @@ export default [
       ],
     },
   },
+  {
+    // the environment is read in one file, src/env.ts, through its schema
+    files: ["src/**/*.ts"],
+    ignores: [
+      "src/env.ts",
+      "src/lib/openapi/export-env.ts",
+      "src/**/*.spec.ts",
+    ],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "process",
+          property: "env",
+          message: "Import `env` from @/env.",
+        },
+      ],
+    },
+  },
 ];

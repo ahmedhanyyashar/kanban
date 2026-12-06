@@ -13,6 +13,31 @@ describe(".env.example", () => {
     expect(() => envSchema.parse(parseEnv(example))).not.toThrow();
   });
 
+  it("rejects the template's development secret in production", () => {
+    const template = parseEnv(example);
+    expect(() =>
+      envSchema.parse({ ...template, NODE_ENV: "production" }),
+    ).toThrow(/development secret/);
+    expect(() =>
+      envSchema.parse({
+        ...template,
+        NODE_ENV: "production",
+        BETTER_AUTH_SECRET: "x".repeat(40),
+      }),
+    ).not.toThrow();
+  });
+
+  it("is named in the deploy guide for every variable it requires", () => {
+    const guide = readFileSync(
+      join(__dirname, "../../../docs/deploying.md"),
+      "utf8",
+    );
+    const required = Object.entries(envSchema.shape)
+      .filter(([, type]) => !type.safeParse(undefined).success)
+      .map(([name]) => name);
+    for (const name of required) expect(guide).toContain(name);
+  });
+
   it("documents every variable the app reads, and nothing else", () => {
     const documented = [...example.matchAll(/^#?\s*([A-Z][A-Z0-9_]*)=/gm)].map(
       (match) => match[1],
