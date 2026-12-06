@@ -30,7 +30,7 @@ export class ActivityService {
     const activities = await this.prisma.activity.findMany({
       where: { boardId },
       include: { user: author },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       take: limit,
     });
     return { activities };

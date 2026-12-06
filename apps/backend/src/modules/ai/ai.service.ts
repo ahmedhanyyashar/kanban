@@ -162,12 +162,12 @@ Keep subtasks specific and avoid repeating the parent task.
       select: {
         title: true,
         columns: {
-          orderBy: { position: "asc" },
+          orderBy: [{ position: "asc" }, { id: "asc" }],
           select: {
             title: true,
             isDone: true,
             tasks: {
-              orderBy: { position: "asc" },
+              orderBy: [{ position: "asc" }, { id: "asc" }],
               select: {
                 title: true,
                 priority: true,
