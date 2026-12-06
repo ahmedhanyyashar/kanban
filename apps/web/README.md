@@ -4,14 +4,14 @@ The single-page app: React 19 on Vite, react-router, TanStack Query, Tailwind an
 
 ## Scripts
 
-| Command                         | What it does                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm --filter web dev`         | Run the dev server on http://localhost:3100                                    |
-| `pnpm --filter web build`       | Production build into `dist/`                                                  |
-| `pnpm --filter web test`        | Unit and component tests (Vitest)                                              |
-| `pnpm --filter web test:e2e`    | Playwright tests; they start the API and the app (needs a database, see below) |
-| `pnpm --filter web check-types` | Type-check                                                                     |
-| `pnpm --filter web lint`        | Lint                                                                           |
+| Command                         | What it does                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm --filter web dev`         | Run the dev server on http://localhost:3100                                                |
+| `pnpm --filter web build`       | Production build into `dist/`                                                              |
+| `pnpm --filter web test`        | Unit and component tests (Vitest)                                                          |
+| `pnpm --filter web test:e2e`    | Playwright tests; they build, then start the API and the app (needs a database, see below) |
+| `pnpm --filter web check-types` | Type-check                                                                                 |
+| `pnpm --filter web lint`        | Lint                                                                                       |
 
 ## Environment
 
@@ -31,4 +31,4 @@ The whole map is in [docs/architecture.md](../../docs/architecture.md).
 
 ## End-to-end tests
 
-The signed-in specs need the API and a database. Start the local database (`pnpm db:up`, then `pnpm db:deploy`), have a `.env` for the API (copy `apps/backend/.env.example`), and Playwright starts the API and the app for you. Sign-up is rate limited on purpose (five a minute), so the specs share one account per run, made through the API, and use their own only when they sign out or need an empty workspace. Running the suite twice within a minute can fail with a 429: wait and run again. The accessibility check alone (`E2E_API=off pnpm --filter web exec playwright test e2e/a11y.spec.ts --project=chromium`) needs no API.
+The signed-in specs need the API and a database. Start the local database (`pnpm db:up`, then `pnpm db:deploy`), have a `.env` for the API (copy `apps/backend/.env.example`), and `test:e2e` builds the API and the app and Playwright starts them for you (servers already running on 3001 and 3100 are reused, and keep their sign-up count: stop them for a clean run). Sign-up is rate limited on purpose (five a minute), so the specs share one account per run, made through the API, and use their own only when they sign out or need an empty workspace. Running the suite twice within a minute can fail with a 429: wait and run again. The accessibility check alone (`E2E_API=off pnpm --filter web exec playwright test e2e/a11y.spec.ts --project=chromium`) needs no API.
