@@ -248,6 +248,54 @@ describe("one action is all or nothing", () => {
     }
   });
 
+  it("answers 400 for a task moved into a column that is already deleted", async () => {
+    const { boardId, columns } = await newBoard("Move into deleted");
+    const [from, target] = columns;
+    const created = await call("owner", "post", `/boards/${boardId}/tasks`, {
+      title: "Mover",
+      columnId: from?.id,
+    });
+    const taskId = z.object({ task: idOf }).parse(created.data).task.id;
+    const removed = await call(
+      "owner",
+      "delete",
+      `/boards/${boardId}/columns/${target?.id}`,
+    );
+    expect(removed.status).toBe(200);
+    const moved = await call(
+      "owner",
+      "patch",
+      `/boards/${boardId}/tasks/${taskId}/move`,
+      { columnId: target?.id, position: 0 },
+    );
+    expect(moved.status).toBe(400);
+    const task = await prisma.task.findUniqueOrThrow({ where: { id: taskId } });
+    expect(task.columnId).toBe(from?.id);
+  });
+
+  it("never fails with a server error when a move and the delete of its column are sent together", async () => {
+    const { boardId, columns } = await newBoard("Move while deleting");
+    const [from, target] = columns;
+    const created = await call("owner", "post", `/boards/${boardId}/tasks`, {
+      title: "Racer",
+      columnId: from?.id,
+    });
+    const taskId = z.object({ task: idOf }).parse(created.data).task.id;
+    const [moved, removed] = await Promise.all([
+      call("owner", "patch", `/boards/${boardId}/tasks/${taskId}/move`, {
+        columnId: target?.id,
+        position: 0,
+      }),
+      call("owner", "delete", `/boards/${boardId}/columns/${target?.id}`),
+    ]);
+    expect(removed.status).toBe(200);
+    // the move landed before the delete, was refused as an unknown column (400), or met the
+    // deleted column between the check and the write (409 from the foreign key); never a 5xx
+    expect([200, 400, 409]).toContain(moved.status);
+    const left = await prisma.task.findUnique({ where: { id: taskId } });
+    if (moved.status !== 200) expect(left?.columnId).toBe(from?.id);
+  });
+
   it("removes every child when a board is deleted", async () => {
     const { boardId, columns } = await newBoard("Delete me");
     await call("owner", "post", `/boards/${boardId}/members`, {
