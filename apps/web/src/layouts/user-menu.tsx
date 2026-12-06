@@ -15,7 +15,7 @@ import {
   SidebarMenuItem,
 } from "@repo/ui/components/sidebar";
 
-import { UserAvatar } from "@/features/users/components/user-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 
 type UserMenuProps = {
   user: { name: string; email: string; image?: string | null };

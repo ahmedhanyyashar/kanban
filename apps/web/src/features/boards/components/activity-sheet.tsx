@@ -11,7 +11,7 @@ import { Skeleton } from "@repo/ui/components/skeleton";
 import { formatRelativeTime } from "@repo/ui/lib/utils";
 
 import { LoadError } from "@/components/load-error";
-import { UserAvatar } from "@/features/users/components/user-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 
 export type ActivityItem = {
   id: string;

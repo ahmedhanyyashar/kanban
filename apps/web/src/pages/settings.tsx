@@ -11,7 +11,7 @@ import {
 } from "@repo/ui/components/card";
 
 import { LoadError } from "@/components/load-error";
-import { UserAvatar } from "@/features/users/components/user-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 import { StatCard } from "@/features/workspace/components/stat-card";
 import { useWorkspace } from "@/features/workspace/hooks/use-workspace";
 import { usePageTitle } from "@/hooks/use-page-title";

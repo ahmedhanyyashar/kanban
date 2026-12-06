@@ -5,11 +5,11 @@ import { ConfirmDeleteDialog } from "@repo/ui/blocks/confirm-delete-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 
+import { UserAvatar } from "@/components/user-avatar";
 import {
   toRole,
   type InvitableRole,
 } from "@/features/boards/hooks/use-member-mutations";
-import { UserAvatar } from "@/features/users/components/user-avatar";
 
 export type MemberRole = "owner" | "admin" | "member";
 export type BoardMember = {
