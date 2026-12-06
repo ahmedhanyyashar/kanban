@@ -25,7 +25,7 @@
     "auth:seed": "pnpm --filter backend seed",
     "api:generate": "pnpm turbo run build --filter=backend && pnpm --filter backend export:openapi && pnpm --filter @repo/api-client generate",
     "check:changed": "node scripts/check-changed.mjs",
-    "test:scripts": "node --test scripts/"
+    "test:scripts": "node --test scripts/check-changed.test.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",
