@@ -31,9 +31,9 @@ export function StatCard({
     <Card className="transition-shadow hover:shadow-soft">
       <CardContent>
         <div className="mb-6 flex items-center justify-between">
-          <h3 className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
+          <h2 className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
             {label}
-          </h3>
+          </h2>
           <div
             aria-hidden
             className={cn(
