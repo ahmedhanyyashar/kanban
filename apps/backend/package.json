@@ -9,7 +9,7 @@
     "lint": "eslint . --max-warnings 0 --cache --cache-location node_modules/.cache/eslint",
     "check-types": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "pnpm run generate && vitest run --config vitest.config.e2e.mts",
+    "test:e2e": "turbo run generate --filter=backend && vitest run --config vitest.config.e2e.mts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
