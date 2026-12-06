@@ -47,6 +47,27 @@ export function useColumnMutations(boardId: string) {
     onSuccess: (column) => patch((detail) => upsertColumn(detail, column)),
   });
 
+  /** Marks the column's tasks as finished, or not; shown at once and put back if the API refuses. */
+  const setDone = useMutation<
+    Column,
+    Error,
+    { columnId: string; isDone: boolean },
+    Rollback
+  >({
+    mutationFn: ({ columnId, isDone }) =>
+      updateColumn(boardId, columnId, { isDone }),
+    onMutate: async ({ columnId, isDone }) => ({
+      rollback: await optimistic((detail) =>
+        patchColumn(detail, columnId, { isDone }),
+      ),
+    }),
+    onError: (error, _vars, context) => {
+      context?.rollback();
+      toast.error(errorMessage(error, "The column could not be changed."));
+    },
+    onSuccess: (column) => patch((detail) => upsertColumn(detail, column)),
+  });
+
   // not optimistic: the server refuses a column that still has tasks, and that must not flicker
   const remove = useMutation({
     mutationFn: (columnId: string) => deleteColumn(boardId, columnId),
@@ -56,5 +77,5 @@ export function useColumnMutations(boardId: string) {
       toast.error(errorMessage(error, "The column could not be deleted.")),
   });
 
-  return { create, rename, remove };
+  return { create, rename, setDone, remove };
 }

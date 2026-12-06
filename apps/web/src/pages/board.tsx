@@ -118,6 +118,7 @@ function BoardContent({ boardId }: { boardId: string }) {
           onAddColumn={() => page.setDialog({ kind: "addColumn" })}
           onRenameColumn={page.renameColumn}
           onDeleteColumn={page.deleteColumn}
+          onToggleColumnDone={page.setColumnDone}
           filtering={filtering}
           totalTasks={data.tasks.length}
         />

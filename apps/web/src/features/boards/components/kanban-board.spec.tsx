@@ -7,8 +7,8 @@ import { KanbanBoard, type BoardTask } from "./kanban-board";
 afterEach(cleanup);
 
 const columns = [
-  { id: "c1", title: "To do" },
-  { id: "c2", title: "Done" },
+  { id: "c1", title: "To do", isDone: false },
+  { id: "c2", title: "Done", isDone: false },
 ];
 
 const task = (id: string, columnId: string, title: string): BoardTask => ({
@@ -46,6 +46,7 @@ function renderBoard(
       onAddColumn={noop}
       onRenameColumn={noop}
       onDeleteColumn={noop}
+      onToggleColumnDone={noop}
     />,
   );
   return { ...view, onTaskClick };

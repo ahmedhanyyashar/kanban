@@ -5,6 +5,7 @@ import { ConfirmDeleteDialog } from "@repo/ui/blocks/confirm-delete-dialog";
 import { Button } from "@repo/ui/components/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -15,16 +16,21 @@ type ColumnMenuProps = {
   title: string;
   /** A column with tasks cannot be deleted: the API refuses until it is empty. */
   taskCount: number;
+  /** Whether tasks in this column count as finished. */
+  isDone: boolean;
   onAiGenerate: () => void;
   onRename: () => void;
+  onToggleDone: (isDone: boolean) => void;
   onDelete: () => void;
 };
 
 export function ColumnMenu({
   title,
   taskCount,
+  isDone,
   onAiGenerate,
   onRename,
+  onToggleDone,
   onDelete,
 }: ColumnMenuProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -51,6 +57,12 @@ export function ColumnMenu({
           <DropdownMenuItem onClick={onRename}>
             <Pencil /> Rename
           </DropdownMenuItem>
+          <DropdownMenuCheckboxItem
+            checked={isDone}
+            onCheckedChange={onToggleDone}
+          >
+            Tasks here are done
+          </DropdownMenuCheckboxItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"

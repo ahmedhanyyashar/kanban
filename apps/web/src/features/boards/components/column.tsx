@@ -16,7 +16,7 @@ import { ColumnMenu } from "./column-menu";
 import { ColumnTitle } from "./column-title";
 
 type ColumnProps = {
-  column: { id: string; title: string };
+  column: { id: string; title: string; isDone: boolean };
   /** Position in the board; picks the accent. */
   index: number;
   /** Ids of the tasks in `children`, in order, so they can be sorted. */
@@ -26,6 +26,7 @@ type ColumnProps = {
   onAddTask: (columnId: string) => void;
   onRename: (columnId: string, title: string) => void;
   onDelete: (columnId: string) => void;
+  onToggleDone: (columnId: string, isDone: boolean) => void;
   onAiGenerate: (columnId: string) => void;
   /** Said inside the column while it has no task. */
   emptyMessage: string;
@@ -39,6 +40,7 @@ export function Column({
   onAddTask,
   onRename,
   onDelete,
+  onToggleDone,
   onAiGenerate,
   emptyMessage,
 }: ColumnProps) {
@@ -80,8 +82,10 @@ export function Column({
           <ColumnMenu
             title={column.title}
             taskCount={taskIds.length}
+            isDone={column.isDone}
             onAiGenerate={() => onAiGenerate(column.id)}
             onRename={() => setEditing(true)}
+            onToggleDone={(isDone) => onToggleDone(column.id, isDone)}
             onDelete={() => onDelete(column.id)}
           />
         </div>
