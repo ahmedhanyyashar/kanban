@@ -142,3 +142,23 @@ describe("leaving the board", () => {
     expect(screen.queryByRole("button", { name: /Leave board/ })).toBeNull();
   });
 });
+
+describe("a link to a task", () => {
+  it("opens the task named by ?task in the address", async () => {
+    open("owner", "?task=t1");
+    expect(await screen.findByText("Edit task")).toBeTruthy();
+    expect(screen.getByDisplayValue("Write docs")).toBeTruthy();
+  });
+
+  it("opens no task when the address names none", async () => {
+    open("owner");
+    await screen.findByRole("button", { name: /Delete board/ });
+    expect(screen.queryByText("Edit task")).toBeNull();
+  });
+
+  it("opens no task when the one named is not on the board", async () => {
+    open("owner", "?task=gone");
+    await screen.findByRole("button", { name: /Delete board/ });
+    expect(screen.queryByText("Edit task")).toBeNull();
+  });
+});
