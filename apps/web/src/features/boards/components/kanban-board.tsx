@@ -102,6 +102,12 @@ export function KanbanBoard({
     if (move) onMoveTask(task.id, move.columnId, move.position);
   };
 
+  // the end of the chosen column, the same place a drop on the column itself gives
+  const moveToColumn = (task: BoardTask, columnId: string) => {
+    const move = resolveMove(groups, task, columnId);
+    if (move) onMoveTask(task.id, move.columnId, move.position);
+  };
+
   return (
     <DndContext
       sensors={sensors}
@@ -147,7 +153,10 @@ export function KanbanBoard({
                 <SortableTaskCard
                   key={task.id}
                   task={task}
+                  columnId={column.id}
+                  columns={columns}
                   onOpen={onTaskClick}
+                  onMove={moveToColumn}
                 />
               ))}
             </Column>

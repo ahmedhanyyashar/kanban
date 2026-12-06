@@ -27,6 +27,7 @@ const tasks = [task("t1", "c1", "Write docs"), task("t2", "c2", "Ship it")];
 function renderBoard(
   onTaskClick = vi.fn(),
   extra: {
+    onMoveTask?: (taskId: string, columnId: string, position: number) => void;
     tasks?: typeof tasks;
     filtering?: boolean;
     totalTasks?: number;
@@ -40,7 +41,7 @@ function renderBoard(
       {...(extra.filtering !== undefined && { filtering: extra.filtering })}
       {...(extra.totalTasks !== undefined && { totalTasks: extra.totalTasks })}
       onTaskClick={onTaskClick}
-      onMoveTask={noop}
+      onMoveTask={extra.onMoveTask ?? noop}
       onAddTask={noop}
       onAiGenerate={noop}
       onAddColumn={noop}
@@ -64,9 +65,12 @@ describe("KanbanBoard accessibility", () => {
 
   it("opens the focused task with Enter", () => {
     const { onTaskClick } = renderBoard();
-    fireEvent.keyDown(screen.getByRole("button", { name: /Write docs/ }), {
-      key: "Enter",
-    });
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: /^(?!Move to).*Write docs/ }),
+      {
+        key: "Enter",
+      },
+    );
     expect(onTaskClick).toHaveBeenCalledOnce();
   });
 });
@@ -87,5 +91,26 @@ describe("KanbanBoard empty states", () => {
   it("greets a board with no tasks at all", () => {
     renderBoard(vi.fn(), { tasks: [], totalTasks: 0 });
     expect(screen.getByText(/This board has no tasks yet/)).toBeTruthy();
+  });
+});
+
+describe("KanbanBoard move to", () => {
+  it("moves a card to the end of another column with a click and a choice", async () => {
+    const onMoveTask = vi.fn();
+    renderBoard(vi.fn(), { onMoveTask });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Move to another column (Write docs)",
+      }),
+    );
+    // the column the card is in is not offered
+    expect(
+      screen.queryByRole("menuitem", { name: "Move to To do" }),
+    ).toBeNull();
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Move to Done" }),
+    );
+    expect(onMoveTask).toHaveBeenCalledWith("t1", "c2", expect.any(Number));
+    expect(onMoveTask.mock.calls[0]?.[2]).toBeGreaterThan(1000);
   });
 });
