@@ -6,7 +6,8 @@ import { z } from "zod";
 
 import type { PrismaClient } from "@/generated/prisma/client";
 
-const base: Record<string, string> = {
+const base: Record<string, string | number> = {
+  AUTH_ATTEMPTS_PER_MINUTE: 5,
   BETTER_AUTH_SECRET: "x".repeat(32),
   BETTER_AUTH_URL: "http://localhost:3001",
   TRUSTED_ORIGINS: "http://localhost:3100",
