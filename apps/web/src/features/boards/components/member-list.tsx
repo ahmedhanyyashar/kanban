@@ -5,6 +5,10 @@ import { ConfirmDeleteDialog } from "@repo/ui/blocks/confirm-delete-dialog";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 
+import {
+  toRole,
+  type InvitableRole,
+} from "@/features/boards/hooks/use-member-mutations";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 
 export type MemberRole = "owner" | "admin" | "member";
@@ -21,9 +25,15 @@ type MemberListProps = {
   /** Whether the viewer may remove people. The owner can never be removed. */
   canManage: boolean;
   onRemove: (userId: string) => void;
+  onChangeRole: (email: string, role: InvitableRole) => void;
 };
 
-export function MemberList({ members, canManage, onRemove }: MemberListProps) {
+export function MemberList({
+  members,
+  canManage,
+  onRemove,
+  onChangeRole,
+}: MemberListProps) {
   const [removing, setRemoving] = useState<BoardMember | null>(null);
 
   return (
@@ -41,9 +51,23 @@ export function MemberList({ members, canManage, onRemove }: MemberListProps) {
                 {member.email}
               </p>
             </div>
-            <Badge variant="secondary" className="capitalize">
-              {member.role}
-            </Badge>
+            {canManage && member.role !== "owner" ? (
+              <select
+                aria-label={`Role of ${member.name}`}
+                value={member.role}
+                onChange={(event) =>
+                  onChangeRole(member.email, toRole(event.target.value))
+                }
+                className="h-8 rounded-md border border-input bg-background px-1.5 text-xs"
+              >
+                <option value="member">Member</option>
+                <option value="admin">Admin</option>
+              </select>
+            ) : (
+              <Badge variant="secondary" className="capitalize">
+                {member.role}
+              </Badge>
+            )}
             {canManage && member.role !== "owner" && (
               <Button
                 variant="ghost"

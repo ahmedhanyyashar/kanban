@@ -144,6 +144,7 @@ function BoardContent({ boardId }: { boardId: string }) {
         canManage={canManageMembers(role)}
         onInvite={page.invite}
         onRemove={page.removeMember}
+        onChangeRole={page.changeRole}
       />
       <ActivitySheet
         open={dialog?.kind === "activity"}

@@ -38,6 +38,7 @@ function renderDialog(canManage = true) {
     onOpenChange: vi.fn(),
     onInvite: vi.fn().mockResolvedValue({ email: "alan@example.com" }),
     onRemove: vi.fn(),
+    onChangeRole: vi.fn(),
   };
   render(
     <MembersDialog open members={members} canManage={canManage} {...props} />,
@@ -53,6 +54,26 @@ const invite = (email: string) => {
 };
 
 describe("MembersDialog", () => {
+  it("invites with the chosen role", async () => {
+    const { onInvite } = renderDialog();
+    fireEvent.change(screen.getByLabelText("Role"), {
+      target: { value: "admin" },
+    });
+    invite("alan@example.com");
+    await waitFor(() =>
+      expect(onInvite).toHaveBeenCalledWith("alan@example.com", "admin"),
+    );
+  });
+
+  it("changes a member's role, but never the owner's", () => {
+    const { onChangeRole } = renderDialog();
+    expect(screen.queryByLabelText("Role of Grace Hopper")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Role of Ada Lovelace"), {
+      target: { value: "admin" },
+    });
+    expect(onChangeRole).toHaveBeenCalledWith("ada@example.com", "admin");
+  });
+
   it("invites by email, says who was invited and clears the field", async () => {
     const { onInvite } = renderDialog();
     invite("  alan@example.com ");
@@ -60,7 +81,7 @@ describe("MembersDialog", () => {
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith("alan@example.com invited"),
     );
-    expect(onInvite).toHaveBeenCalledWith("alan@example.com");
+    expect(onInvite).toHaveBeenCalledWith("alan@example.com", "member");
     expect(screen.getByLabelText("Invite by email")).toHaveProperty(
       "value",
       "",

@@ -19,7 +19,7 @@ import { errorMessage } from "@/lib/error-message";
 import { useBoardRealtime } from "./use-board-realtime";
 import { useBoard, useDeleteBoard, useUpdateBoard } from "./use-boards";
 import { useColumnMutations } from "./use-column-mutations";
-import { useMemberMutations } from "./use-member-mutations";
+import { useMemberMutations, type InvitableRole } from "./use-member-mutations";
 
 /** Which dialog is open, and for what. At most one is. */
 export type BoardDialog =
@@ -169,10 +169,12 @@ export function useBoardPage(boardId: string) {
     renameColumn: (columnId: string, title: string) =>
       columnMutations.rename.mutate({ columnId, title }),
     deleteColumn: (columnId: string) => columnMutations.remove.mutate(columnId),
-    invite: async (email: string) => {
-      const member = await memberMutations.invite.mutateAsync(email);
+    invite: async (email: string, role: InvitableRole) => {
+      const member = await memberMutations.invite.mutateAsync({ email, role });
       return { email: member.email };
     },
+    changeRole: (email: string, role: InvitableRole) =>
+      memberMutations.changeRole.mutate({ email, role }),
     removeMember: (userId: string) => memberMutations.remove.mutate(userId),
   };
 }
