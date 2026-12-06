@@ -77,13 +77,17 @@ describe("any answer that says the session is over", () => {
 });
 
 describe("a request that is never answered", () => {
-  it("is cancelled when its time is up", async () => {
-    const request = withTimeout(new Request("http://api.test/boards"), 20);
-    expect(request.signal.aborted).toBe(false);
-    await new Promise((resolve) =>
-      request.signal.addEventListener("abort", resolve),
-    );
-    expect(request.signal.aborted).toBe(true);
+  it("is cancelled when its time is up", () => {
+    vi.useFakeTimers();
+    try {
+      const request = withTimeout(new Request("http://api.test/boards"), 20);
+      vi.advanceTimersByTime(19);
+      expect(request.signal.aborted).toBe(false);
+      vi.advanceTimersByTime(1);
+      expect(request.signal.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("is given a time limit when it goes through the client", async () => {
