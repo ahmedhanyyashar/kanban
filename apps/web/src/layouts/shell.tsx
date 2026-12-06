@@ -45,7 +45,7 @@ import { useBoards, useCreateBoard } from "@/features/boards/hooks/use-boards";
 import { useCommandShortcut } from "@/hooks/use-command-shortcut";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { authClient } from "@/lib/auth-client";
-import { APP_HOME } from "@/lib/routes";
+import { APP_HOME, routeList } from "@/lib/routes";
 
 import type { ShellActions } from "./shell-context";
 import { SidebarBoards } from "./sidebar-boards";
@@ -57,13 +57,18 @@ type NavItem = {
   icon: LucideIcon;
 };
 
-const nav: NavItem[] = [
-  { title: "Home", url: "/dashboard", icon: Home },
-  { title: "My tasks", url: "/my-tasks", icon: CheckSquare },
-  { title: "Calendar", url: "/calendar", icon: CalendarDays },
-  { title: "Team", url: "/team", icon: Users },
-  { title: "Settings", url: "/settings", icon: Settings },
-];
+const icons: Record<string, LucideIcon> = {
+  "/dashboard": Home,
+  "/my-tasks": CheckSquare,
+  "/calendar": CalendarDays,
+  "/team": Users,
+  "/settings": Settings,
+};
+
+const nav: NavItem[] = routeList.flatMap((r) => {
+  const icon = icons[r.path];
+  return r.nav && icon ? [{ title: r.label, url: r.path, icon }] : [];
+});
 
 /** Everything signed-in lives under this layout: no session, no shell, back to sign-in. */
 export function ShellLayout() {
