@@ -4,7 +4,7 @@ import { relative, sep } from "node:path";
 const packages = ["apps/backend", "apps/web", "packages/ui"];
 
 export default {
-  "*.{js,jsx,ts,tsx,json,md}": "prettier --write",
+  "*.{js,jsx,ts,tsx,mjs,json,md}": "prettier --write",
   "*.{js,jsx,ts,tsx,mjs}": (files) => {
     const byPackage = new Map();
     for (const file of files) {
