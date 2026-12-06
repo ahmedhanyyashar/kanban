@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /$
+Allow: /sign-in
+Allow: /sign-up
+Disallow: /
+
+Sitemap: https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com/sitemap.xml
