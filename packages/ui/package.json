@@ -16,8 +16,8 @@
   },
   "scripts": {
     "ui": "pnpm dlx shadcn@latest add",
-    "lint": "eslint . --max-warnings 0",
-    "check-types": "tsc --noEmit"
+    "lint": "eslint . --max-warnings 0 --cache --cache-location node_modules/.cache/eslint",
+    "check-types": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
