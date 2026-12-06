@@ -1,26 +1,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { useForm } from "react-hook-form";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { Button } from "@repo/ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@repo/ui/components/field";
-import { Input } from "@repo/ui/components/input";
+import { FieldGroup } from "@repo/ui/components/field";
 
+import { AuthCard } from "@/components/auth-card";
+import { TextField } from "@/components/text-field";
 import { env } from "@/env";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { authClient } from "@/lib/auth-client";
@@ -73,88 +62,49 @@ export function SignInPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>
-            <h1>Sign In</h1>
-          </CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={(event) => void form.handleSubmit(signIn)(event)}>
-            <FieldGroup>
-              <Controller
-                name="email"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                    <Input
-                      {...field}
-                      id={field.name}
-                      type="email"
-                      placeholder="name@example.com"
-                      autoComplete="email"
-                      aria-invalid={fieldState.invalid}
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-              <Controller
-                name="password"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                    <Input
-                      {...field}
-                      id={field.name}
-                      type="password"
-                      autoComplete="current-password"
-                      aria-invalid={fieldState.invalid}
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-              <Button type="submit" disabled={busy}>
-                {busy ? "Signing in..." : "Sign In"}
-              </Button>
-              {env.demo && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy}
-                  onClick={() => {
-                    if (!env.demo) return;
-                    setDemoPending(true);
-                    void signIn(env.demo).finally(() => setDemoPending(false));
-                  }}
-                >
-                  Try the demo
-                </Button>
-              )}
-            </FieldGroup>
-          </form>
-          <p className="mt-5 text-center text-sm text-muted-foreground">
-            No account yet?{" "}
-            <Link
-              to="/sign-up"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+    <AuthCard
+      title="Sign In"
+      description="Enter your email below to login to your account"
+      prompt="No account yet?"
+      linkTo="/sign-up"
+      linkText="Create one"
+    >
+      <form onSubmit={(event) => void form.handleSubmit(signIn)(event)}>
+        <FieldGroup>
+          <TextField
+            control={form.control}
+            name="email"
+            label="Email"
+            type="email"
+            placeholder="name@example.com"
+            autoComplete="email"
+          />
+          <TextField
+            control={form.control}
+            name="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+          />
+          <Button type="submit" disabled={busy}>
+            {busy ? "Signing in..." : "Sign In"}
+          </Button>
+          {env.demo && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                if (!env.demo) return;
+                setDemoPending(true);
+                void signIn(env.demo).finally(() => setDemoPending(false));
+              }}
             >
-              Create one
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
-    </main>
+              Try the demo
+            </Button>
+          )}
+        </FieldGroup>
+      </form>
+    </AuthCard>
   );
 }
