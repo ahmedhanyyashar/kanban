@@ -76,7 +76,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 ## Tests and pipeline
 
-- **Signed-in end-to-end tests run on Chromium only,** and share one account for the run. Sign-up is rate limited on purpose (five a minute), so a test that signs out or needs an empty workspace makes its own, and running the suite twice within a minute can fail with a 429: wait and run again. WebKit runs only in CI on this author's machine, which cannot run it.
+- **Signed-in end-to-end tests run on Chromium only,** and share one account for the run. Sign-up and sign-in stay limited to five a minute outside the tests; the API that Playwright starts runs with those limits raised, so the suite can be run twice in a row (an API you started yourself keeps the normal limits). A test that signs out or needs an empty workspace makes its own account. WebKit runs only in CI on this author's machine, which cannot run it.
 - **No coverage tracking, mutation or property tests** for ordering and permissions, no load or soak test, no visual regression and no test with the network down or the API failing.
 - **Realtime is tested with real sockets for who may join and who hears what,** and at the sweep level for ended sessions (a fake server, and once by hand). There is no test of cursor events, reconnection or many connections.
 - **Authorization tests cover boards, tasks and columns over HTTP,** not every route (users, activity, AI) for every role.
