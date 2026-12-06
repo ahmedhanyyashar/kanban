@@ -31,9 +31,9 @@ The git hooks are part of the workflow; do not bypass them with `--no-verify`.
 
 Three tools report on the code and are run by hand; none is in CI or the hooks yet. Their versions are pinned in the root `package.json`.
 
-- `pnpm knip` lists unused files, dependencies and exports. Baseline: 4 unused files, 3 unused dependencies, 4 unused dev dependencies, 15 unused exports and 8 unused exported types (the command exits with 1 while findings remain).
+- `pnpm knip` lists unused files, dependencies and exports. Baseline: 4 unused files, 3 unused dependencies, 2 unused dev dependencies, no unused exports and no unused exported types (the command exits with 1 while findings remain).
 - `pnpm madge` lists circular imports in `apps/backend/src` (generated Prisma code excluded) and `apps/web/src`. Baseline: 0 cycles in each.
-- `pnpm jscpd` lists duplicated code of 8 lines or more in the `src` folders of both apps and of `shared` and `ui`, tests excluded (`.jscpd.json`). Baseline: 3 clones, 54 duplicated lines (0.35%) in 178 files.
+- `pnpm jscpd` lists duplicated code of 8 lines or more in the `src` folders of both apps and of `shared` and `ui`, tests excluded (`.jscpd.json`). Baseline: 2 clones, 23 duplicated lines (0.15%) in 181 files.
 
 ## Tests
 

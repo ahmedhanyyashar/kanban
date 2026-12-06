@@ -30,7 +30,7 @@ import { Column } from "./column";
 import { SortableTaskCard, TaskCard, type TaskCardData } from "./task-card";
 
 export type BoardTask = TaskCardData & PositionedTask;
-export type BoardColumn = { id: string; title: string; isDone: boolean };
+type BoardColumn = { id: string; title: string; isDone: boolean };
 
 type KanbanBoardProps = {
   columns: BoardColumn[];

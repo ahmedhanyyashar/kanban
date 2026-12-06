@@ -7,7 +7,7 @@ import { ApiError } from "@/lib/api-client";
 import { APP_HOME } from "@/lib/routes";
 
 /** Says which of the three it is: no access, no such board, or the server could not be reached. */
-export function unavailableReason(error: unknown): {
+function unavailableReason(error: unknown): {
   title: string;
   description: string;
   canRetry: boolean;

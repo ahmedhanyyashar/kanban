@@ -7,10 +7,6 @@ type Schemas = components["schemas"];
 export type BoardListItem =
   Schemas["BoardListResponseDto"]["data"]["boards"][number];
 export type BoardDetail = Schemas["BoardDetailResponseDto"]["data"];
-export type Board = Schemas["BoardResponseDto"]["data"]["board"];
-export type Activity =
-  Schemas["ActivityListResponseDto"]["data"]["activities"][number];
-export type BoardMember = Schemas["InviteResponseDto"]["data"]["member"];
 
 export type CreateBoardBody = Schemas["CreateBoardDto"];
 export type UpdateBoardBody = Schemas["UpdateBoardDto"];

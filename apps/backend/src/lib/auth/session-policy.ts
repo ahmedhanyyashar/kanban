@@ -17,7 +17,7 @@ export interface SessionStore {
 export const SESSION_IDLE_SECONDS = 60 * 60 * 24 * 2;
 export const SESSION_RENEW_SECONDS = 60 * 60;
 /** The most devices (live sessions) one person has; signing in on another ends the least recently used. */
-export const MAX_SESSIONS_PER_PERSON = 5;
+const MAX_SESSIONS_PER_PERSON = 5;
 
 /** Makes room for one new session: ends the person's expired sessions, then the oldest beyond the cap. */
 export async function makeRoomForSession(

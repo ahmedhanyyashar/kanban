@@ -2,13 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 /** WCAG 2.0 A and AA, WCAG 2.1 AA, WCAG 2.2 AA (target size, 24 px) and axe's best practices. */
-export const axeTags = [
-  "wcag2a",
-  "wcag2aa",
-  "wcag21aa",
-  "wcag22aa",
-  "best-practice",
-];
+const axeTags = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"];
 
 /**
  * Scans the page and fails on serious or critical violations, naming each one: the rule, what it

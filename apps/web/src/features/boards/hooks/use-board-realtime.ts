@@ -20,7 +20,7 @@ const presenceUser = z.object({ id: z.string(), name: z.string() });
 const presenceSync = z.object({ users: z.array(presenceUser) });
 const presenceChange = z.object({ user: presenceUser });
 
-export type PresenceUser = z.infer<typeof presenceUser>;
+type PresenceUser = z.infer<typeof presenceUser>;
 
 export type BoardRealtime = {
   others: PresenceUser[];
