@@ -181,3 +181,16 @@ A failed move rolls A's cache back and shows a toast.
 | How it is put live, and the variables    | [deploying.md](deploying.md), `apps/backend/Dockerfile`                                               |
 | The branch rules and repository settings | `.github/rulesets/main.json`, `.github/settings.sh`, [CONTRIBUTING.md](../CONTRIBUTING.md)            |
 | Demo data                                | `apps/backend/scripts/seed.ts`                                                                        |
+
+## Deferred
+
+What the design leaves out on purpose, and the point at which each would be built. The full list, with a trigger for each item, is in [known-limitations.md](known-limitations.md).
+
+| Deferred                                         | Built when                                                                        |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| A staging environment                            | A second person deploys, or a release breaks something a local run did not show   |
+| Deploy from CI                                   | Releases are more than a few a month, or a manual deploy goes wrong once          |
+| Monitoring and paging beyond the uptime check    | The uptime check fails twice in a month, or the service has users beyond the demo |
+| Shared counters for rate and AI limits           | The API runs more than one instance                                               |
+| Pagination of boards and tasks                   | A board passes about 500 tasks, or a person has more than 50 boards               |
+| A per-board read for Team, Calendar and My tasks | A person has more than 20 boards, or a page takes over 2 seconds                  |
