@@ -42,3 +42,7 @@ When a pull request adds a job to a workflow, add its name to the required check
 ## Conventions
 
 Rules for code, the API contract, the database and the UI are in [AGENTS.md](AGENTS.md); the reasons behind the larger choices are in [docs/decisions.md](docs/decisions.md).
+
+## Dependency update branches
+
+The maintainer merges or closes each Dependabot branch within one quarter (90 days). A weekly workflow fails and names any branch that is older.

@@ -1,0 +1,32 @@
+name: Stale updates
+
+# Dependency update branches are merged or closed within a quarter. A failed run names the ones that are older.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  branches:
+    name: Old update branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: List update branches older than 90 days
+        run: |
+          limit=$(date -d '90 days ago' +%s)
+          stale=0
+          for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/dependabot); do
+            when=$(git log -1 --format=%ct "$ref")
+            if [ "$when" -lt "$limit" ]; then
+              echo "::error::$ref is older than a quarter: merge or close it"
+              stale=1
+            fi
+          done
+          exit $stale
