@@ -18,7 +18,13 @@ import type { TaskInput } from "@/features/tasks/lib/task-form";
 import { errorMessage } from "@/lib/error-message";
 
 import { useBoardRealtime } from "./use-board-realtime";
-import { useBoard, useDeleteBoard, useUpdateBoard } from "./use-boards";
+import {
+  useBoard,
+  useDeleteBoard,
+  useLeaveBoard,
+  useTransferBoard,
+  useUpdateBoard,
+} from "./use-boards";
 import { useColumnMutations } from "./use-column-mutations";
 import { useMemberMutations, type InvitableRole } from "./use-member-mutations";
 
@@ -31,7 +37,8 @@ export type BoardDialog =
   | { kind: "activity" }
   | { kind: "addColumn" }
   | { kind: "edit" }
-  | { kind: "deleteBoard" };
+  | { kind: "deleteBoard" }
+  | { kind: "leaveBoard" };
 
 /** Everything the board page shows and does: the board, its live updates, filters, dialogs and actions. */
 export function useBoardPage(boardId: string) {
@@ -42,6 +49,8 @@ export function useBoardPage(boardId: string) {
   const memberMutations = useMemberMutations(boardId);
   const updateBoard = useUpdateBoard(boardId);
   const deleteBoard = useDeleteBoard(boardId);
+  const leaveBoard = useLeaveBoard(boardId);
+  const transferBoard = useTransferBoard(boardId);
   const generate = useGenerateTasks(boardId);
   const breakdown = useBreakdownTask(boardId);
 
@@ -179,6 +188,24 @@ export function useBoardPage(boardId: string) {
       } catch (error) {
         toast.error(errorMessage(error, "The board could not be deleted."));
         return false;
+      }
+    },
+    leaveBoard: async () => {
+      try {
+        await leaveBoard.mutateAsync();
+        toast.success("You left the board");
+        return true;
+      } catch (error) {
+        toast.error(errorMessage(error, "You could not leave the board."));
+        return false;
+      }
+    },
+    transferBoard: async (userId: string) => {
+      try {
+        await transferBoard.mutateAsync(userId);
+        toast.success("Ownership transferred");
+      } catch (error) {
+        toast.error(errorMessage(error, "The board could not be transferred."));
       }
     },
     addColumn: async (title: string) => {

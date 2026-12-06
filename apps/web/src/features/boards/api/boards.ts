@@ -33,6 +33,19 @@ export const updateBoard = (boardId: string, body: UpdateBoardBody) =>
 export const deleteBoard = (boardId: string) =>
   unwrap(api.DELETE("/boards/{boardId}", { params: { path: { boardId } } }));
 
+export const leaveBoard = (boardId: string) =>
+  unwrap(
+    api.POST("/boards/{boardId}/leave", { params: { path: { boardId } } }),
+  );
+
+export const transferBoard = (boardId: string, userId: string) =>
+  unwrap(
+    api.POST("/boards/{boardId}/transfer", {
+      params: { path: { boardId } },
+      body: { userId },
+    }),
+  );
+
 export const getActivities = (boardId: string, limit = 50) =>
   unwrap(
     api.GET("/boards/{boardId}/activities", {

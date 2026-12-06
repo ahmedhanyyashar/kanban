@@ -33,15 +33,22 @@ const members = [
   },
 ];
 
-function renderDialog(canManage = true) {
+function renderDialog(canManage = true, canTransfer = false) {
   const props = {
     onOpenChange: vi.fn(),
     onInvite: vi.fn().mockResolvedValue({ email: "alan@example.com" }),
     onRemove: vi.fn(),
     onChangeRole: vi.fn(),
+    onTransfer: vi.fn(),
   };
   render(
-    <MembersDialog open members={members} canManage={canManage} {...props} />,
+    <MembersDialog
+      open
+      members={members}
+      canManage={canManage}
+      {...props}
+      {...(!canTransfer && { onTransfer: undefined })}
+    />,
   );
   return props;
 }
@@ -137,5 +144,19 @@ describe("MembersDialog", () => {
       rules: { "color-contrast": { enabled: false } },
     });
     expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+
+  it("hands the board to a member after asking, for the owner only", () => {
+    const { onTransfer } = renderDialog(true, true);
+    expect(screen.queryByLabelText("Make Grace Hopper the owner")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Make Ada Lovelace the owner"));
+    expect(onTransfer).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Transfer" }));
+    expect(onTransfer).toHaveBeenCalledWith("u2");
+  });
+
+  it("has no way to hand the board over when it is not the owner's view", () => {
+    renderDialog(true, false);
+    expect(screen.queryByLabelText(/the owner$/)).toBeNull();
   });
 });
