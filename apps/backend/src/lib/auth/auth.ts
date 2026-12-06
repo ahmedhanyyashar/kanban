@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { admin } from "better-auth/plugins";
+import { admin, captcha } from "better-auth/plugins";
 
 import { PASSWORD_LENGTH } from "@repo/shared/password";
 import { ADMIN_ROLES, DEFAULT_ROLE, ac, roles } from "@repo/shared/permissions";
@@ -79,6 +79,17 @@ export function createAuth(db: PrismaClient) {
       },
     },
     plugins: [
+      // Sign-up needs a Turnstile token (header x-captcha-response) when a secret is set; off otherwise
+      ...(env.TURNSTILE_SECRET_KEY
+        ? [
+            captcha({
+              provider: "cloudflare-turnstile",
+              secretKey: env.TURNSTILE_SECRET_KEY,
+              endpoints: ["/sign-up/email"],
+              siteVerifyURLOverride: env.TURNSTILE_VERIFY_URL,
+            }),
+          ]
+        : []),
       admin({
         ac,
         roles,
