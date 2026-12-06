@@ -13,6 +13,15 @@ describe(".env.example", () => {
     expect(() => envSchema.parse(parseEnv(example))).not.toThrow();
   });
 
+  it("keeps the production limit of five sign-in and sign-up attempts a minute unless it is set", () => {
+    const template = parseEnv(example);
+    expect(envSchema.parse(template).AUTH_ATTEMPTS_PER_MINUTE).toBe(5);
+    expect(
+      envSchema.parse({ ...template, AUTH_ATTEMPTS_PER_MINUTE: "100" })
+        .AUTH_ATTEMPTS_PER_MINUTE,
+    ).toBe(100);
+  });
+
   it("rejects the template's development secret in production", () => {
     const template = parseEnv(example);
     expect(() =>

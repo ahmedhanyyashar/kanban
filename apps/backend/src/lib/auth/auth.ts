@@ -52,8 +52,8 @@ export function createAuth(db: PrismaClient) {
       window: 60,
       max: 100,
       customRules: {
-        "/sign-in/email": { window: 60, max: 5 },
-        "/sign-up/email": { window: 60, max: 5 },
+        "/sign-in/email": { window: 60, max: env.AUTH_ATTEMPTS_PER_MINUTE },
+        "/sign-up/email": { window: 60, max: env.AUTH_ATTEMPTS_PER_MINUTE },
       },
     },
     // Sign in with Google, when both are set
