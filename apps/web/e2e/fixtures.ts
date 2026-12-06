@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs";
+
 import {
   test as base,
   type APIRequestContext,
   type BrowserContextOptions,
 } from "@playwright/test";
+import { z } from "zod";
 
 const api = "http://localhost:3001";
 const origin = "http://localhost:3100";
@@ -10,7 +13,7 @@ const origin = "http://localhost:3100";
 type Credentials = { email: string; password: string };
 
 /** Makes an account through the API, so a test that is not about signing up does not repeat the form. */
-async function signUp(
+export async function signUp(
   request: APIRequestContext,
   name: string,
 ): Promise<Credentials> {
@@ -34,9 +37,12 @@ type StorageState = Exclude<
   string | undefined
 >;
 
+/** Where the global setup stores the account it made and its signed-in session. */
+export const accountFile = ".reports/playwright/account.json";
+
 /**
- * One account for the whole run, made once through the API: every test starts signed in as that
- * person. Sign-up is rate limited, so accounts are few. A test that signs out, ends the session or
+ * One account for the whole run, made once through the API by the global setup: every test starts
+ * signed in as that person, from the stored session. A test that signs out, ends the session or
  * needs an empty workspace uses `isolated` instead.
  */
 export const test = base.extend<
@@ -44,12 +50,13 @@ export const test = base.extend<
   { account: Credentials & { state: StorageState } }
 >({
   account: [
-    async ({ browser }, provide) => {
-      const context = await browser.newContext();
-      const credentials = await signUp(context.request, "Test Person");
-      const state = await context.storageState();
-      await context.close();
-      await provide({ ...credentials, state });
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, provide) => {
+      await provide(
+        z
+          .custom<Credentials & { state: StorageState }>()
+          .parse(JSON.parse(readFileSync(accountFile, "utf8"))),
+      );
     },
     { scope: "worker" },
   ],
