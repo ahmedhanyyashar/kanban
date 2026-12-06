@@ -61,12 +61,12 @@ Start at `src/main.ts` (boots the app), then `src/app.module.ts` (lists the modu
 | Path                                                     | What it holds                                                                                                |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `src/env.ts`                                             | The validated environment; the only place that reads `process.env`                                           |
-| `apps/backend/src/modules/board`                         | The realtime gateway (`board.gateway.ts`): rooms per board, presence and the events the services emit        |
-| `apps/backend/src/modules/activity`                      | The activity feed: the one place entries are written and worded; boards, tasks and columns record through it |
-| `apps/backend/src/modules/column`                        | Columns of a board; a column with tasks cannot be deleted                                                    |
-| `apps/backend/src/modules/task`                          | Tasks, including moving one, and the checks that the column and the assignee are on the board                |
-| `apps/backend/src/modules/ai`                            | Task generation, breakdown and board summary, through the model provider                                     |
-| `apps/backend/src/modules/health`                        | Liveness and readiness (readiness asks the database)                                                         |
+| `src/modules/board`                                      | The realtime gateway (`board.gateway.ts`): rooms per board, presence and the events the services emit        |
+| `src/modules/activity`                                   | The activity feed: the one place entries are written and worded; boards, tasks and columns record through it |
+| `src/modules/column`                                     | Columns of a board; a column with tasks cannot be deleted                                                    |
+| `src/modules/task`                                       | Tasks, including moving one, and the checks that the column and the assignee are on the board                |
+| `src/modules/ai`                                         | Task generation, breakdown and board summary, through the model provider                                     |
+| `src/modules/health`                                     | Liveness and readiness (readiness asks the database)                                                         |
 | `src/lib/auth`                                           | The sign-in setup (email and password, optional Google) and its rate limits                                  |
 | `src/openapi.ts`, `export-openapi.ts`                    | The OpenAPI document: served at `/docs` outside production, written to `docs/openapi.json` for the client    |
 | `src/lib/database`                                       | The shared Prisma service                                                                                    |
@@ -86,22 +86,22 @@ A module is a controller (routes), a service (rules), DTOs (request schemas), an
 
 Start at `src/main.tsx` (mounts the app), `src/components/providers.tsx` (theme, query cache, motion, toasts) and `src/router.tsx` (every route).
 
-| Path                              | What it holds                                                                                                        |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `src/pages`                       | One file per route; they compose features and hold no data logic                                                     |
-| `src/layouts`                     | The signed-in shell: session guard, sidebar with the boards, user menu, command menu entry                           |
-| `apps/web/src/features/boards`    | Boards and the kanban board: `api` (calls), `hooks` (queries, mutations, realtime), `lib` (pure logic), `components` |
-| `apps/web/src/features/tasks`     | Tasks: the dialog and form, the mutations, due dates and priorities                                                  |
-| `apps/web/src/features/ai`        | The AI dialogs and their hooks: draft tasks from a goal, break a task down, summarize the board                      |
-| `apps/web/src/features/workspace` | My tasks, Calendar and Team: reads every board and combines the results                                              |
-| `apps/web/src/features/landing`   | The public page: navbar, hero, features, how it works, the AI section and the footer                                 |
-| `apps/web/src/features/users`     | The avatar                                                                                                           |
-| `src/lib`                         | The API and auth clients (the session-ended handling is here) and the safe return address after sign-in              |
-| `src/providers`                   | The query client                                                                                                     |
-| `src/hooks`                       | Hooks used across pages, such as the page title                                                                      |
-| `src/env.ts`                      | The validated environment (`VITE_*` values are public: Vite inlines them)                                            |
-| `e2e`                             | Playwright specs: sign-up and sign-in, public-page accessibility, every signed-in page                               |
-| `src/router.tsx`                  | The routes, and the boundary that shows a message when a page fails to render and clears it on navigation            |
+| Path                     | What it holds                                                                                                        |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `src/pages`              | One file per route; they compose features and hold no data logic                                                     |
+| `src/layouts`            | The signed-in shell: session guard, sidebar with the boards, user menu, command menu entry                           |
+| `src/features/boards`    | Boards and the kanban board: `api` (calls), `hooks` (queries, mutations, realtime), `lib` (pure logic), `components` |
+| `src/features/tasks`     | Tasks: the dialog and form, the mutations, due dates and priorities                                                  |
+| `src/features/ai`        | The AI dialogs and their hooks: draft tasks from a goal, break a task down, summarize the board                      |
+| `src/features/workspace` | My tasks, Calendar and Team: reads every board and combines the results                                              |
+| `src/features/landing`   | The public page: navbar, hero, features, how it works, the AI section and the footer                                 |
+| `src/features/users`     | The avatar                                                                                                           |
+| `src/lib`                | The API and auth clients (the session-ended handling is here) and the safe return address after sign-in              |
+| `src/providers`          | The query client                                                                                                     |
+| `src/hooks`              | Hooks used across pages, such as the page title                                                                      |
+| `src/env.ts`             | The validated environment (`VITE_*` values are public: Vite inlines them)                                            |
+| `e2e`                    | Playwright specs: sign-up and sign-in, public-page accessibility, every signed-in page                               |
+| `src/router.tsx`         | The routes, and the boundary that shows a message when a page fails to render and clears it on navigation            |
 
 A feature folder keeps its own layers: `api` is the only place that calls the client, `hooks` hold queries and mutations, `lib` is pure and tested, `components` are presentational.
 
@@ -164,23 +164,23 @@ A failed move rolls A's cache back and shows a toast.
 
 ## Where to look
 
-| I want to change…                        | Start here                                                                                            |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| An activity entry or its wording         | `apps/backend/src/modules/activity/activity.events.ts`                                                |
-| A route or its answer                    | `apps/backend/src/modules/<module>` (DTO and `*.responses.ts`), then `pnpm api:generate`              |
-| Who may do what                          | `packages/shared/src/board-role.ts`, `apps/backend/src/modules/board/board.guard.ts`                  |
-| A text length limit                      | `packages/shared/src/limits.ts`                                                                       |
-| The database                             | `apps/backend/prisma/schema.prisma` plus a new migration                                              |
-| What a screen shows                      | `apps/web/src/pages/<page>.tsx`, then `apps/web/src/features/<feature>`                               |
-| How the board moves and updates          | `apps/web/src/features/boards` (`components/kanban-board.tsx`, `hooks/use-board-realtime.ts`)         |
-| Colours, spacing, dark mode              | `packages/ui/src/globals.css`                                                                         |
-| A button, dialog or other component      | `packages/ui/src/components`, composed blocks in `packages/ui/src/blocks`                             |
-| The live events                          | `apps/backend/src/modules/board/board.gateway.ts`, `apps/web/src/features/boards/lib/board-events.ts` |
-| Environment variables                    | `apps/backend/src/env.ts`, `apps/web/src/env.ts`, and the `.env.example` next to each                 |
-| CI, security scans, deploys              | `.github/workflows`                                                                                   |
-| How it is put live, and the variables    | [deploying.md](deploying.md), `apps/backend/Dockerfile`                                               |
-| The branch rules and repository settings | `.github/rulesets/main.json`, `.github/settings.sh`, [CONTRIBUTING.md](../CONTRIBUTING.md)            |
-| Demo data                                | `apps/backend/scripts/seed.ts`                                                                        |
+| I want to change…                        | Start here                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| An activity entry or its wording         | `src/modules/activity/activity.events.ts`                                                  |
+| A route or its answer                    | `src/modules/<module>` (DTO and `*.responses.ts`), then `pnpm api:generate`                |
+| Who may do what                          | `packages/shared/src/board-role.ts`, `src/modules/board/board.guard.ts`                    |
+| A text length limit                      | `packages/shared/src/limits.ts`                                                            |
+| The database                             | `apps/backend/prisma/schema.prisma` plus a new migration                                   |
+| What a screen shows                      | `apps/web/src/pages/<page>.tsx`, then `src/features/<feature>`                             |
+| How the board moves and updates          | `src/features/boards` (`components/kanban-board.tsx`, `hooks/use-board-realtime.ts`)       |
+| Colours, spacing, dark mode              | `packages/ui/src/globals.css`                                                              |
+| A button, dialog or other component      | `packages/ui/src/components`, composed blocks in `packages/ui/src/blocks`                  |
+| The live events                          | `src/modules/board/board.gateway.ts`, `src/features/boards/lib/board-events.ts`            |
+| Environment variables                    | `apps/backend/src/env.ts`, `apps/web/src/env.ts`, and the `.env.example` next to each      |
+| CI, security scans, deploys              | `.github/workflows`                                                                        |
+| How it is put live, and the variables    | [deploying.md](deploying.md), `apps/backend/Dockerfile`                                    |
+| The branch rules and repository settings | `.github/rulesets/main.json`, `.github/settings.sh`, [CONTRIBUTING.md](../CONTRIBUTING.md) |
+| Demo data                                | `apps/backend/scripts/seed.ts`                                                             |
 
 ## Deferred
 
