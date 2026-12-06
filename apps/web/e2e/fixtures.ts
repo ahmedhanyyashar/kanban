@@ -16,7 +16,7 @@ async function signUp(
 ): Promise<Credentials> {
   const credentials = {
     email: `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`,
-    password: "password1234",
+    password: "Qv7-lantern-orbit-52",
   };
   const response = await request.post(`${api}/api/auth/sign-up/email`, {
     headers: { Origin: origin },
