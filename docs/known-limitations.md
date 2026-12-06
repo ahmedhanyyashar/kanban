@@ -62,6 +62,10 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 - **No circuit breaker around the AI provider.** A call times out after 30 seconds and the SDK retries twice, but a provider that is down is still tried on every request.
 - **Writes are not idempotent.** A retried or double-clicked create can create two items (the forms disable the button while saving, which covers the common case).
 
+## Secrets
+
+- **The demo account's sign-in is public by design.** `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` are build arguments of the image: Vite writes them into the web bundle and they stay in the image layers, so anyone who opens the site or pulls the image can read them. They belong to a throwaway account on demo data and are never a real credential. Every other secret is a run-time variable and is never a build argument.
+
 ## Front end
 
 - **A failed read is retried twice, a refusal is not.** A network or server failure is asked again, a 4xx is not, and nothing shows the retry. A failed refetch shows a toast or leaves the previous data. A page that fails to render shows a message with a retry button, and moving to another page clears it.

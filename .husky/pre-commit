@@ -1,1 +1,8 @@
 pnpm exec lint-staged
+
+# The same scan CI runs, on what is staged. Install it from https://github.com/gitleaks/gitleaks
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --no-banner
+else
+  echo "gitleaks is not installed: the secret scan runs in CI only" >&2
+fi

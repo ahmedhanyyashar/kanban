@@ -23,7 +23,8 @@ COPY . .
 # `prisma generate` reads this to load its config but never connects
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
 # No VITE_API_URL: the web app calls the address it was served from.
-# Pass both to put a "Try the demo" button on the sign-in page (a public demo account).
+# Pass both to put a "Try the demo" button on the sign-in page (a public demo account). They end up in the public
+# web bundle and the image layers by design: never pass a real credential here.
 ARG VITE_DEMO_EMAIL
 ARG VITE_DEMO_PASSWORD
 RUN pnpm turbo run build --filter=backend --filter=web
