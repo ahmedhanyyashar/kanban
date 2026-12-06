@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { Api, idOf } from "./helpers";
+import { Api, createBoard, idOf } from "./helpers";
 
 // A task or column id of one board, sent under the path of another board the person is on.
 
@@ -10,27 +10,10 @@ const boardId: Record<string, string> = {};
 const columnIds: Record<string, string[]> = {};
 const taskIds: Record<string, string> = {};
 
-const boardDetail = z.object({
-  board: z.object({
-    id: z.string(),
-    title: z.string(),
-    description: z.string().nullable().optional(),
-    color: z.string().nullable().optional(),
-    columns: z.array(
-      z.object({ id: z.string(), title: z.string(), position: z.number() }),
-    ),
-  }),
-});
-
 async function makeBoard(who: string, title: string) {
-  const made = await api.call(who, "post", "/boards", { title });
-  expect(made.status).toBe(201);
-  const id = z.object({ board: idOf }).parse(made.data).board.id;
-  const detail = await api.call(who, "get", `/boards/${id}`);
+  const { id, columnIds: columns } = await createBoard(api, who, title);
   boardId[title] = id;
-  columnIds[title] = boardDetail
-    .parse(detail.data)
-    .board.columns.map((c) => c.id);
+  columnIds[title] = columns;
   return id;
 }
 
