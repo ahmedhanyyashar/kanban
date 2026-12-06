@@ -127,7 +127,7 @@ export class BoardService {
           },
         },
         members: {
-          orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
+          orderBy: [{ joinedAt: "asc" }, { userId: "asc" }],
           include: {
             user: {
               select: {
