@@ -8,12 +8,8 @@ import {
   type Column,
   type CreateColumnBody,
 } from "@/features/boards/api/columns";
-import { useBoardCache } from "@/features/boards/hooks/use-board-cache";
-import {
-  patchColumn,
-  removeColumn,
-  upsertColumn,
-} from "@/features/boards/lib/board-cache";
+import { useBoardCache } from "@/hooks/use-board-cache";
+import { patchColumn, removeColumn, upsertColumn } from "@/lib/board-cache";
 import { errorMessage } from "@/lib/error-message";
 
 type Rollback = { rollback: () => void };

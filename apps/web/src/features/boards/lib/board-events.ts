@@ -7,14 +7,13 @@ import {
 } from "@repo/shared/contracts/board";
 
 import type { BoardDetail } from "@/features/boards/api/boards";
-
 import {
   removeColumn,
   removeTask,
   setBoard,
   upsertColumn,
   upsertTask,
-} from "./board-cache";
+} from "@/lib/board-cache";
 
 /** The events the server sends to everyone looking at a board, and which this module acts on. */
 export const BOARD_EVENTS = [

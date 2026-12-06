@@ -6,15 +6,14 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { env } from "@/env";
-import { boardKeys } from "@/features/boards/api/keys";
 import {
   BOARD_EVENTS,
   applyBoardEvent,
 } from "@/features/boards/lib/board-events";
+import { useBoardCache } from "@/hooks/use-board-cache";
 import { authClient } from "@/lib/auth-client";
+import { boardKeys } from "@/lib/query-keys";
 import { APP_HOME } from "@/lib/routes";
-
-import { useBoardCache } from "./use-board-cache";
 
 const boardRemoved = z.object({ id: z.string() });
 const presenceUser = z.object({ id: z.string(), name: z.string() });

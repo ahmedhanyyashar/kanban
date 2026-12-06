@@ -1,12 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { useBoardCache } from "@/features/boards/hooks/use-board-cache";
-import {
-  patchTask,
-  removeTask,
-  upsertTask,
-} from "@/features/boards/lib/board-cache";
 import {
   createTask,
   deleteTask,
@@ -16,6 +10,8 @@ import {
   type Task,
   type UpdateTaskBody,
 } from "@/features/tasks/api/tasks";
+import { useBoardCache } from "@/hooks/use-board-cache";
+import { patchTask, removeTask, upsertTask } from "@/lib/board-cache";
 import { errorMessage } from "@/lib/error-message";
 
 type Rollback = { rollback: () => void };

@@ -2,10 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { inviteMember, removeMember } from "@/features/boards/api/boards";
-import { boardKeys } from "@/features/boards/api/keys";
-import { useBoardCache } from "@/features/boards/hooks/use-board-cache";
-import { removeMember as withoutMember } from "@/features/boards/lib/board-cache";
+import { useBoardCache } from "@/hooks/use-board-cache";
+import { removeMember as withoutMember } from "@/lib/board-cache";
 import { errorMessage } from "@/lib/error-message";
+import { boardKeys } from "@/lib/query-keys";
 
 export type InvitableRole = "admin" | "member";
 

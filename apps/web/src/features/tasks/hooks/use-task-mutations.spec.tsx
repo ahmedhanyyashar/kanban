@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BoardDetail } from "@/features/boards/api/boards";
-import { boardKeys } from "@/features/boards/api/keys";
 import * as tasksApi from "@/features/tasks/api/tasks";
+import { boardKeys } from "@/lib/query-keys";
 
 import { useTaskMutations } from "./use-task-mutations";
 

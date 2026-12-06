@@ -2,9 +2,9 @@ import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 import { getBoard, type BoardDetail } from "@/features/boards/api/boards";
-import { boardKeys } from "@/features/boards/api/keys";
 import { useBoards } from "@/features/boards/hooks/use-boards";
 import { aggregateWorkspace } from "@/features/workspace/lib/workspace";
+import { boardKeys } from "@/lib/query-keys";
 
 /**
  * Everything across the boards a person can see: their tasks and the people they work with.
