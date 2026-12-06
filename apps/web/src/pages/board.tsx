@@ -1,8 +1,6 @@
-import { AlertTriangle } from "lucide-react";
 import { Navigate, useParams } from "react-router";
 
 import { canManageMembers } from "@repo/shared/board-role";
-import { EmptyState } from "@repo/ui/blocks/empty-state";
 import { PageHeader } from "@repo/ui/blocks/page-header";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
@@ -12,12 +10,12 @@ import { ActivitySheet } from "@/features/boards/components/activity-sheet";
 import { AddColumnDialog } from "@/features/boards/components/add-column-dialog";
 import { BoardActions } from "@/features/boards/components/board-actions";
 import { BoardFilters } from "@/features/boards/components/board-filters";
+import { BoardUnavailable } from "@/features/boards/components/board-unavailable";
 import { KanbanBoard } from "@/features/boards/components/kanban-board";
 import { MembersDialog } from "@/features/boards/components/members-dialog";
 import { useBoardPage } from "@/features/boards/hooks/use-board-page";
 import { TaskDialog } from "@/features/tasks/components/task-dialog";
 import { usePageTitle } from "@/hooks/use-page-title";
-import { errorMessage } from "@/lib/error-message";
 import { APP_HOME } from "@/lib/routes";
 
 export function BoardPage() {
@@ -42,14 +40,7 @@ function BoardContent({ boardId }: { boardId: string }) {
     );
 
   if (isError)
-    return (
-      <EmptyState
-        icon={AlertTriangle}
-        title="This board could not be opened"
-        description={errorMessage(error, "Check the address, or try again.")}
-        action={{ label: "Try again", onClick: () => void refetch() }}
-      />
-    );
+    return <BoardUnavailable error={error} onRetry={() => void refetch()} />;
 
   const { board, columns, members, role } = data;
   const { dialog, closeDialog } = page;
