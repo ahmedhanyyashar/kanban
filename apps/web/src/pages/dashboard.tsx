@@ -5,6 +5,7 @@ import { PageHeader } from "@repo/ui/blocks/page-header";
 import { Button } from "@repo/ui/components/button";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
+import { LoadError } from "@/components/load-error";
 import { BoardCard } from "@/features/boards/components/board-card";
 import {
   CreateBoardPromo,
@@ -27,7 +28,7 @@ export function DashboardPage() {
   usePageTitle("Dashboard");
   const { data: session } = authClient.useSession();
   const { openCreateBoard } = useShellActions();
-  const { data: boards, isPending } = useBoards();
+  const { data: boards, isPending, isError, error, refetch } = useBoards();
   const list = boards ?? [];
   const stats = overview(list);
   const firstName = session?.user.name.split(" ")[0];
@@ -68,7 +69,7 @@ export function DashboardPage() {
           />
         </div>
 
-        {isPending ? (
+        {isError ? null : isPending ? (
           <div role="status" className="grid gap-5 lg:grid-cols-12">
             <span className="sr-only">Loading your boards</span>
             <Skeleton className="h-72 lg:col-span-8" />
@@ -96,7 +97,13 @@ export function DashboardPage() {
           </Button>
         </div>
 
-        {isPending ? (
+        {isError ? (
+          <LoadError
+            what="your boards"
+            error={error}
+            onRetry={() => void refetch()}
+          />
+        ) : isPending ? (
           <div
             role="status"
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"

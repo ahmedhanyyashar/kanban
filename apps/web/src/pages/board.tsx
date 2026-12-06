@@ -149,6 +149,8 @@ function BoardContent({ boardId }: { boardId: string }) {
         open={dialog?.kind === "activity"}
         onOpenChange={onOpenChange}
         activities={page.activities}
+        failed={page.activitiesFailed}
+        onRetry={page.retryActivities}
       />
       <AddColumnDialog
         open={dialog?.kind === "addColumn"}
