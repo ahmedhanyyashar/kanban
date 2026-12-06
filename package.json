@@ -13,6 +13,7 @@
     "check-types": "turbo run check-types",
     "docs:check": "node scripts/check-docs.mjs",
     "bundle:check": "node scripts/check-bundle.mjs",
+    "lhci": "lhci",
     "licenses:check": "node scripts/check-licenses.mjs",
     "migrations:lint": "node scripts/lint-migrations.mjs",
     "format": "prettier --write --cache \"**/*.{ts,tsx,mjs,json,md}\"",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "@lhci/cli": "0.16.0",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "husky": "catalog:",
