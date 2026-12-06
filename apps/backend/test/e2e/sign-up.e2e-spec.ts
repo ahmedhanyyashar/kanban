@@ -32,3 +32,27 @@ describe("one account per email", () => {
     expect(statuses[1]).toBeLessThan(500);
   });
 });
+
+describe("devices per person", () => {
+  it("ends the least recently used session when a sixth sign-in comes", async () => {
+    const api = new Api();
+    await api.start();
+    try {
+      await api.signUp("dora");
+      const first = api.cookies["dora"] ?? "";
+      for (let i = 0; i < 5; i += 1) {
+        const res = await request(api.app.getHttpServer())
+          .post("/api/auth/sign-in/email")
+          .set("Origin", ORIGIN)
+          .send({ email: api.emailOf("dora"), password: PASSWORD });
+        expect(res.status).toBe(200);
+      }
+      const old = await request(api.app.getHttpServer())
+        .get("/api/auth/get-session")
+        .set("Cookie", first);
+      expect(old.body).toBeNull();
+    } finally {
+      await api.stop();
+    }
+  });
+});

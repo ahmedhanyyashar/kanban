@@ -92,3 +92,10 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Why:** open sign-up is the cheap path to junk accounts; Turnstile is free and has no puzzle for most people; a key read from the environment keeps the secret out of the repository and local runs and tests need no account.
 - **Checks:** `auth.spec.ts` runs the plugin against a stub verify endpoint (no token, bad token, good token, no key set).
 - **Consequences:** the web form does not send a token yet, so the key stays unset until a widget is added.
+
+## 13. A session ends after 2 idle days, and a person has at most 5 sessions
+
+- **Decision:** the session lasts 2 days from its last use (renewed at most once an hour) instead of 7 days renewed daily, and creating a sixth live session for one person ends their least recently used one. Both live in `session-policy.ts` and the server's session config.
+- **Why:** a forgotten browser stops being a way in after 2 days, and a stolen session cannot pile up beside the owner's; 5 covers a person's usual devices.
+- **Checks:** `session-policy.spec.ts` (expired ones go, the oldest beyond the cap go, nothing goes when there is room).
+- **Consequences:** no absolute lifetime for a session in constant use; the person on an ended session meets the sign-in page.
