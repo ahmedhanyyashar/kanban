@@ -10,6 +10,14 @@ import { env } from "@/env";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const STATEMENT_TIMEOUT_MS = 10_000;
+/**
+ * Connections this process may hold open at once (the pool). Neon limits connections per compute
+ * (about a hundred on the smallest) and a direct connection counts against it, so this stays far
+ * below it for one instance; raise it only with the ceiling and the instance count in view.
+ */
+export const POOL_MAX = 10;
+/** How long a request waits for a free connection before it fails, instead of queuing for ever. */
+const POOL_CONNECTION_TIMEOUT_MS = 5_000;
 const TRANSACTION_TIMEOUT_MS = 15_000;
 
 /**
@@ -29,6 +37,8 @@ export class PrismaService
         connectionString: env.DATABASE_URL,
         // a statement that runs longer than this is cancelled by the database
         statement_timeout: STATEMENT_TIMEOUT_MS,
+        max: POOL_MAX,
+        connectionTimeoutMillis: POOL_CONNECTION_TIMEOUT_MS,
       }),
       // an interactive transaction that runs longer than this is rolled back
       transactionOptions: { timeout: TRANSACTION_TIMEOUT_MS, maxWait: 5_000 },

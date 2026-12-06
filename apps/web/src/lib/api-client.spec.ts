@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, SESSION_ENDED, api, unwrap } from "./api-client";
+import {
+  ApiError,
+  SESSION_ENDED,
+  api,
+  unwrap,
+  withTimeout,
+} from "./api-client";
 import { authClient } from "./auth-client";
 
 // the session store belongs to the auth library: here it is only asked to look again
@@ -64,5 +70,27 @@ describe("any answer that says the session is over", () => {
     });
 
     expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe("a request that is never answered", () => {
+  it("is cancelled when its time is up", async () => {
+    const request = withTimeout(new Request("http://api.test/boards"), 20);
+    expect(request.signal.aborted).toBe(false);
+    await new Promise((resolve) =>
+      request.signal.addEventListener("abort", resolve),
+    );
+    expect(request.signal.aborted).toBe(true);
+  });
+
+  it("is given a time limit when it goes through the client", async () => {
+    let aborts = false;
+    await api.GET("/boards", {
+      fetch: (request) => {
+        aborts = request.signal instanceof AbortSignal;
+        return Promise.resolve(new Response("{}", { status: 200 }));
+      },
+    });
+    expect(aborts).toBe(true);
   });
 });
