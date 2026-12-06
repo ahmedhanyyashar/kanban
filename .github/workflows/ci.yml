@@ -72,6 +72,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup
       - run: pnpm turbo run test
+      - run: pnpm test:scripts
 
   build:
     needs: [changes, lint, check-types, test]
