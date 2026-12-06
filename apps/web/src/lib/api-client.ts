@@ -21,6 +21,8 @@ export function timeoutFor(request: Request): number {
     : REQUEST_TIMEOUT_MS;
 }
 
+const releases = new WeakMap<Request, () => void>();
+
 /** The same request, cancelled when `ms` pass (or when the caller cancels it, whichever comes first). */
 export function withTimeout(request: Request, ms: number): Request {
   // a plain timer (not AbortSignal.timeout) so a test can move the clock
@@ -30,13 +32,23 @@ export function withTimeout(request: Request, ms: number): Request {
       timer.abort(new DOMException("The request timed out", "TimeoutError")),
     ms,
   );
-  timer.signal.addEventListener("abort", () => clearTimeout(id));
-  request.signal.addEventListener("abort", () =>
-    timer.abort(request.signal.reason),
-  );
-  return new Request(request, {
+  const cancel = () => timer.abort(request.signal.reason);
+  request.signal.addEventListener("abort", cancel);
+  const limited = new Request(request, {
     signal: AbortSignal.any([request.signal, timer.signal]),
   });
+  // once the request has settled the timer and the listener have nothing left to do
+  releases.set(limited, () => {
+    clearTimeout(id);
+    request.signal.removeEventListener("abort", cancel);
+  });
+  return limited;
+}
+
+/** Stops the time limit of a request that has settled, answered or failed. */
+function settle(request: Request): void {
+  releases.get(request)?.();
+  releases.delete(request);
 }
 
 /** What a person is told when the server no longer knows their session. */
@@ -49,8 +61,12 @@ api.use({
   onRequest({ request }) {
     return withTimeout(request, timeoutFor(request));
   },
-  onResponse({ response }) {
+  onResponse({ request, response }) {
+    settle(request);
     if (response.status === 401) authClient.$store.notify("$sessionSignal");
+  },
+  onError({ request }) {
+    settle(request);
   },
 });
 
