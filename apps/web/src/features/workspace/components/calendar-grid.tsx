@@ -86,7 +86,7 @@ export function CalendarGrid({ days, tasksByDay, today }: CalendarGridProps) {
                       {due.slice(0, SHOWN).map((task) => (
                         <li key={task.id}>
                           <Link
-                            to={`/board/${task.boardId}`}
+                            to={`/board/${task.boardId}?task=${task.id}`}
                             title={`${task.title} · ${task.boardTitle}`}
                             className="flex items-center gap-1.5 rounded-md bg-muted px-1.5 py-1 text-[11px] font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
                           >

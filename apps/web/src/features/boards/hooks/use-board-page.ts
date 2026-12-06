@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useQueryState } from "nuqs";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -44,7 +45,24 @@ export function useBoardPage(boardId: string) {
   const generate = useGenerateTasks(boardId);
   const breakdown = useBreakdownTask(boardId);
 
-  const [dialog, setDialog] = useState<BoardDialog | null>(null);
+  // An open task is kept in the address (`?task=`), so a link to it opens it and a reload keeps it.
+  const [openTaskId, setOpenTaskId] = useQueryState("task");
+  const [otherDialog, setOtherDialog] = useState<BoardDialog | null>(null);
+  const linkedTask = openTaskId
+    ? board.data?.tasks.find((t) => t.id === openTaskId)
+    : undefined;
+  const dialog: BoardDialog | null = linkedTask
+    ? { kind: "task", taskId: linkedTask.id, columnId: linkedTask.columnId }
+    : otherDialog;
+  const setDialog = (next: BoardDialog | null) => {
+    if (next?.kind === "task" && next.taskId) {
+      setOtherDialog(null);
+      void setOpenTaskId(next.taskId);
+      return;
+    }
+    setOtherDialog(next);
+    if (openTaskId) void setOpenTaskId(null);
+  };
   const closeDialog = () => setDialog(null);
 
   const { filters, changeFilters, params } = useTaskFilters();
@@ -65,7 +83,7 @@ export function useBoardPage(boardId: string) {
       errorMessage(summary.error, "The summary could not be written."),
     );
     // eslint-disable-next-line react-hooks/set-state-in-effect -- closes the dialog when its request fails
-    setDialog(null);
+    setOtherDialog(null);
   }, [summaryOpen, summary.isError, summary.error]);
 
   const activities = useQuery({
