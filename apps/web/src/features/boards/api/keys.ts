@@ -5,6 +5,7 @@ export const boardKeys = {
   detail: (boardId: string) => [...boardKeys.all, "detail", boardId] as const,
   activities: (boardId: string) =>
     [...boardKeys.all, "activities", boardId] as const,
+  summary: (boardId: string) => [...boardKeys.all, "summary", boardId] as const,
 };
 
 export const userKeys = {

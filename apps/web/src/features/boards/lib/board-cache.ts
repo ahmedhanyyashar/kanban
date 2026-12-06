@@ -10,8 +10,12 @@ type Member = BoardDetail["members"][number];
 const byPosition = (a: { position: number }, b: { position: number }) =>
   a.position - b.position;
 
+/** A task older than the one already held (an event that arrived late) is ignored. */
 export function upsertTask(detail: BoardDetail, task: Task): BoardDetail {
-  const known = detail.tasks.some((t) => t.id === task.id);
+  const held = detail.tasks.find((t) => t.id === task.id);
+  if (held && Date.parse(held.updatedAt) > Date.parse(task.updatedAt))
+    return detail;
+  const known = held !== undefined;
   return {
     ...detail,
     tasks: known

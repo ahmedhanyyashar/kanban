@@ -64,6 +64,17 @@ describe("board cache edits", () => {
     expect(detail.tasks.map((t) => t.title)).toEqual(["a", "b"]);
   });
 
+  it("ignores a task older than the one it holds", () => {
+    const newer = {
+      ...task("a", "todo"),
+      updatedAt: "2026-03-05T00:00:00.000Z",
+    };
+    const held = upsertTask(detail, newer);
+    const late = upsertTask(held, { ...task("a", "done"), title: "Old" });
+    expect(late).toBe(held);
+    expect(late.tasks[0]?.columnId).toBe("todo");
+  });
+
   it("moves a task by patching its column and position", () => {
     const moved = patchTask(detail, "a", { columnId: "done", position: 500 });
     expect(moved.tasks.find((t) => t.id === "a")).toMatchObject({

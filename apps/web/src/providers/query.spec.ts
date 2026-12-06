@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/api-client";
 
-import { retryQuery } from "./query";
+import { retryDelay, retryQuery } from "./query";
 
 describe("retryQuery", () => {
   it("does not ask again after a refusal", () => {
@@ -18,5 +18,14 @@ describe("retryQuery", () => {
       true,
     );
     expect(retryQuery(2, new ApiError("Oops", 503))).toBe(false);
+  });
+});
+
+describe("retry of a rate limit", () => {
+  it("tries a 429 again, after a growing wait", () => {
+    expect(retryQuery(0, new ApiError("Slow down", 429))).toBe(true);
+    expect(retryDelay(0)).toBe(1000);
+    expect(retryDelay(1)).toBe(2000);
+    expect(retryDelay(9)).toBe(10_000);
   });
 });
