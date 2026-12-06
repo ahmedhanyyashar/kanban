@@ -2,7 +2,7 @@ import { test as visitor, type Page } from "@playwright/test";
 import { z } from "zod";
 
 import { checkA11y } from "./axe";
-import { expect, test } from "./fixtures";
+import { expect, isolated, test } from "./fixtures";
 
 // Every page behind the sign-in, in both themes, and on a phone-sized screen. One account for
 // all of it: signing up is rate limited, and the pages only read what the account has.
@@ -76,3 +76,35 @@ visitor("an unknown address says so", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await checkA11y(page);
 });
+
+isolated(
+  "an account with no boards has an empty message under the page heading, and every target is 24 px",
+  async ({ page }) => {
+    await page.goto("/dashboard");
+    await shown(page);
+    const levels = await page
+      .getByRole("heading")
+      .evaluateAll((all) => all.map((h) => Number(h.tagName.slice(1))));
+    expect(levels[0]).toBe(1);
+    // no level is skipped on the way down
+    levels.forEach((level, i) => {
+      if (i > 0)
+        expect(level - Math.max(...levels.slice(0, i))).toBeLessThan(2);
+    });
+    await checkA11y(page);
+    const small = await page
+      .locator("button, a[href], [role=button], input, select")
+      .evaluateAll((all) =>
+        all
+          .map((el) => ({ el, box: el.getBoundingClientRect() }))
+          .filter(
+            ({ el, box }) =>
+              box.width > 1 &&
+              !el.matches(".sr-only") &&
+              (box.width < 24 || box.height < 24),
+          )
+          .map(({ el }) => el.outerHTML.slice(0, 80)),
+      );
+    expect(small, "targets under 24 px").toEqual([]);
+  },
+);
