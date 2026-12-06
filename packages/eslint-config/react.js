@@ -24,7 +24,11 @@ export function react({ root }) {
       languageOptions: { globals: globals.browser },
       settings: { react: { version: "detect" } },
       // Props are typed by TypeScript, not PropTypes.
-      rules: { "react/prop-types": "off" },
+      rules: {
+        "react/prop-types": "off",
+        // A position is not an identity: reordering or removing an item would keep the wrong state.
+        "react/no-array-index-key": "error",
+      },
     },
     eslintConfigPrettier,
   );
