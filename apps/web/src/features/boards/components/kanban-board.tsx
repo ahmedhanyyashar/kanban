@@ -10,7 +10,6 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -20,6 +19,7 @@ import {
   boardAnnouncer,
   screenReaderInstructions,
 } from "@/features/boards/lib/board-announcer";
+import { boardKeyboardCoordinates } from "@/features/boards/lib/board-keyboard";
 import {
   groupByColumn,
   resolveMove,
@@ -68,7 +68,10 @@ export function KanbanBoard({
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     // Space only: Enter is left free to open the focused task
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: boardKeyboardCoordinates(
+        columns.map((c) => c.id),
+        (id) => tasks.find((t) => t.id === id)?.columnId,
+      ),
       keyboardCodes: {
         start: [KeyboardCode.Space],
         cancel: [KeyboardCode.Esc],
