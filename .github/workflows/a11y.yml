@@ -19,6 +19,8 @@ jobs:
       - uses: ./.github/actions/setup
       # the app imports the built workspace packages
       - run: pnpm build:libs
+      # the page scans run against the built app
+      - run: pnpm --filter web build
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/web
       # these pages need no API, so none is started
