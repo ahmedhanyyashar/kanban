@@ -86,24 +86,26 @@ A module is a controller (routes), a service (rules), DTOs (request schemas), an
 
 Start at `src/main.tsx` (mounts the app), `src/providers/providers.tsx` (theme, query cache, motion, toasts) and `src/router.tsx` (every route).
 
-| Path                     | What it holds                                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `src/pages`              | One file per route; they compose features and hold no data logic                                                     |
-| `src/layouts`            | The signed-in shell: session guard, sidebar with the boards, user menu, command menu entry                           |
-| `src/features/boards`    | Boards and the kanban board: `api` (calls), `hooks` (queries, mutations, realtime), `lib` (pure logic), `components` |
-| `src/features/tasks`     | Tasks: the dialog and form, the mutations, due dates and priorities                                                  |
-| `src/features/ai`        | The AI dialogs and their hooks: draft tasks from a goal, break a task down, summarize the board                      |
-| `src/features/workspace` | My tasks, Calendar and Team: reads every board and combines the results                                              |
-| `src/features/landing`   | The public page: navbar, hero, features, how it works, the AI section and the footer                                 |
-| `src/features/users`     | One component, the user avatar and its initials, used by the board features                                          |
-| `src/lib`                | The API and auth clients (the session-ended handling is here) and the safe return address after sign-in              |
-| `src/providers`          | The query client                                                                                                     |
-| `src/hooks`              | Hooks used across pages, such as the page title                                                                      |
-| `src/env.ts`             | The validated environment (`VITE_*` values are public: Vite inlines them)                                            |
-| `e2e`                    | Playwright specs: sign-up and sign-in, public-page accessibility, every signed-in page                               |
-| `src/router.tsx`         | The routes, and the boundary that shows a message when a page fails to render and clears it on navigation            |
+| Path                     | What it holds                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/pages`              | One file per route; they compose features and hold no data logic                                                                                             |
+| `src/layouts`            | The signed-in shell: session guard, sidebar with the boards, user menu, command menu entry                                                                   |
+| `src/features/boards`    | Boards and the kanban board: `api` (calls), `hooks` (queries, mutations, realtime), `lib` (pure logic), `components`                                         |
+| `src/features/tasks`     | Tasks: the dialog and form, the mutations, due dates and priorities                                                                                          |
+| `src/features/ai`        | The AI dialogs and their hooks: draft tasks from a goal, break a task down, summarize the board                                                              |
+| `src/features/workspace` | My tasks, Calendar and Team: reads every board and combines the results                                                                                      |
+| `src/features/landing`   | The public page: navbar, hero, features, how it works, the AI section and the footer                                                                         |
+| `src/lib`                | The API and auth clients (the session-ended handling is here), the safe return address after sign-in, error text, priorities, the board cache and query keys |
+| `src/providers`          | The query client                                                                                                                                             |
+| `src/components`         | Components used by several features: the priority tag, the user avatar, the load error and the command menu                                                  |
+| `src/hooks`              | Hooks used across pages, such as the page title                                                                                                              |
+| `src/env.ts`             | The validated environment (`VITE_*` values are public: Vite inlines them)                                                                                    |
+| `e2e`                    | Playwright specs: sign-up and sign-in, public-page accessibility, every signed-in page                                                                       |
+| `src/router.tsx`         | The routes, and the boundary that shows a message when a page fails to render and clears it on navigation                                                    |
 
 A feature folder keeps its own layers: `api` is the only place that calls the client, `hooks` hold queries and mutations, `lib` is pure and tested, `components` are presentational.
+
+A feature may import from `src/lib`, `src/components` and `src/hooks`, and from another feature only in one direction: `boards` may use `tasks` and `ai`, `workspace` may use `boards` and `tasks`, and `tasks` and `ai` import no other feature. Something two features need goes to `src/lib` or `src/components`.
 
 ### `packages`
 
