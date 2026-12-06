@@ -34,7 +34,10 @@
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "husky": "catalog:",
+    "jscpd": "5.4.3",
+    "knip": "6.51.1",
     "lint-staged": "catalog:",
+    "madge": "8.0.0",
     "prettier": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:"
