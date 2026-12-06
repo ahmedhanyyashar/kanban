@@ -72,10 +72,36 @@ jobs:
     permissions:
       contents: read
       security-events: write
+    services:
+      database:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kanban
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # the web app ships as static files, so the API is the only image
       - run: docker build -f apps/backend/Dockerfile -t scan-backend:scan .
+      # the image starts, applies its migrations to a real database and answers both health routes
+      - name: Run the image
+        run: |
+          docker run -d --name backend --network host             -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/kanban             -e BETTER_AUTH_SECRET=ci-only-secret-0123456789abcdefghijkl             -e BETTER_AUTH_URL=http://localhost:3001             scan-backend:scan
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3001/health/ready && break
+            sleep 2
+          done
+          curl -fsS http://localhost:3001/health/live
+          curl -fsS http://localhost:3001/health/ready
+      - name: Show the image log on failure
+        if: failure()
+        run: docker logs backend
+      - name: Stop the image
+        if: always()
+        run: docker rm -f backend
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: scan-backend:scan
