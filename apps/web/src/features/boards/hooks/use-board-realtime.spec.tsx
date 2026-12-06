@@ -19,6 +19,9 @@ vi.mock("socket.io-client", () => ({
     return socket;
   },
 }));
+const navigate = vi.fn();
+vi.mock("react-router", () => ({ useNavigate: () => navigate }));
+vi.mock("sonner", () => ({ toast: { info: vi.fn() } }));
 vi.mock("@/env", () => ({ env: { VITE_API_URL: "http://api.test" } }));
 vi.mock("@/lib/auth-client", () => ({
   authClient: { $store: { notify: vi.fn() } },
@@ -44,6 +47,7 @@ function setup() {
 describe("useBoardRealtime", () => {
   beforeEach(() => {
     sockets.length = 0;
+    navigate.mockClear();
   });
 
   it("reports the connection as down after a drop, and fetches the board again on return", () => {
@@ -66,5 +70,13 @@ describe("useBoardRealtime", () => {
     const { hook, fire } = setup();
     fire("connect_error", new Error("down"));
     expect(hook.result.current.online).toBe(false);
+  });
+
+  it("sends the person away at once when the board is deleted", () => {
+    const { fire } = setup();
+    fire("board:deleted", { id: "other" });
+    expect(navigate).not.toHaveBeenCalled();
+    fire("board:deleted", { id: "b1" });
+    expect(navigate).toHaveBeenCalledWith("/dashboard");
   });
 });

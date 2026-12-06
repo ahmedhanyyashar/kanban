@@ -1,6 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { io } from "socket.io-client";
+import { toast } from "sonner";
 import { z } from "zod";
 
 import { env } from "@/env";
@@ -10,9 +12,11 @@ import {
   applyBoardEvent,
 } from "@/features/boards/lib/board-events";
 import { authClient } from "@/lib/auth-client";
+import { APP_HOME } from "@/lib/routes";
 
 import { useBoardCache } from "./use-board-cache";
 
+const boardRemoved = z.object({ id: z.string() });
 const presenceUser = z.object({ id: z.string(), name: z.string() });
 const presenceSync = z.object({ users: z.array(presenceUser) });
 const presenceChange = z.object({ user: presenceUser });
@@ -31,6 +35,7 @@ export type BoardRealtime = {
  */
 export function useBoardRealtime(boardId: string): BoardRealtime {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { patch } = useBoardCache(boardId);
   const [others, setOthers] = useState<PresenceUser[]>([]);
   const [online, setOnline] = useState(true);
@@ -61,6 +66,15 @@ export function useBoardRealtime(boardId: string): BoardRealtime {
       setOnline(false);
       if (reason === "io server disconnect")
         authClient.$store.notify("$sessionSignal");
+    });
+    // the board is gone for everyone looking at it: leave at once rather than fail on the next request
+    socket.on("board:deleted", (payload: unknown) => {
+      const gone = boardRemoved.safeParse(payload);
+      if (!gone.success || gone.data.id !== boardId) return;
+      queryClient.removeQueries({ queryKey: boardKeys.detail(boardId) });
+      void queryClient.invalidateQueries({ queryKey: boardKeys.list() });
+      toast.info("This board was deleted.");
+      void navigate(APP_HOME);
     });
     socket.on("activity:new", () =>
       queryClient.invalidateQueries({
@@ -97,7 +111,7 @@ export function useBoardRealtime(boardId: string): BoardRealtime {
       socket.disconnect();
       setOthers([]);
     };
-  }, [boardId, patch, queryClient]);
+  }, [boardId, navigate, patch, queryClient]);
 
   return { others, online };
 }
