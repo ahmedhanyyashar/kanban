@@ -74,3 +74,19 @@ test.describe("Landing keyboard use", () => {
     await expect(page.locator("main :focus")).toHaveCount(1);
   });
 });
+
+test.describe("with JavaScript turned off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the page says the app needs JavaScript instead of staying blank", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Flowboard needs JavaScript",
+      }),
+    ).toBeVisible();
+  });
+});
