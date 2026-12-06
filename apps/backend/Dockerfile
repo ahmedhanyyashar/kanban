@@ -15,7 +15,10 @@ COPY packages/api-client/package.json packages/api-client/
 COPY packages/ui/package.json packages/ui/
 COPY apps/backend/package.json apps/backend/
 COPY apps/web/package.json apps/web/
-RUN pnpm install --frozen-lockfile
+# the backend's install step runs `prisma generate`, which needs the schema, its config and a URL it never connects to
+COPY apps/backend/prisma.config.ts apps/backend/
+COPY apps/backend/prisma apps/backend/prisma
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm install --frozen-lockfile
 
 FROM base AS builder
 WORKDIR /app
