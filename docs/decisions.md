@@ -169,10 +169,19 @@ Each is a choice with the default as the other candidate.
 ## 21. Test strategy: what each layer covers
 
 - **Decision:** four layers, each with a job.
-  - **Unit tests** (`*.spec.ts` beside the code, Vitest): rules, pure functions, hooks and components, with the database and the model provider stubbed. They run on every commit.
-  - **API tests** (`apps/backend/test`): boot the real app against a real PostgreSQL and call the routes, to prove the routes, guards and the contract agree.
+  - **Unit tests** (`*.spec.ts` beside the code, Vitest; the backend config `vitest.config.mts` also takes `apps/backend/test/*.test.ts`): rules, pure functions, hooks and components, with the database and the model provider stubbed. `health.test.ts` boots the whole app with the database ping stubbed and checks the health routes, the request id and the error envelope; it runs in this config, with no database. They run in CI on every push (the `test` job); the commit hook runs only Prettier and ESLint on the staged files.
+  - **API tests** (`apps/backend/test/e2e/*.e2e-spec.ts`, config `vitest.config.e2e.mts`): boot the real app against a real PostgreSQL and call the routes, to prove the routes, guards and the contract agree. They run in their own CI job.
   - **Browser tests** (`apps/web/e2e`, Playwright): a person's journeys and every signed-in page against the real API ([decision 3](#3-browsers-and-screens-under-test)), the accessibility scan ([decision 8](#8-accessibility-is-checked-at-four-levels)) and the no-script message.
-  - **Build checks**: types, lint, the committed API description and the bundle budget ([decision 4](#4-review-and-quality-gates-from-the-first-pull-request)).
+  - **Build checks**: types, lint, the committed API description and the bundle budget ([decision 4](#4-review-and-quality-gates-from-the-first-pull-request)). `apps/backend/test/contract.test.ts` belongs here: it reads the committed `docs/openapi.json` and fails when a route has no declared answer, so it needs no app and no database and runs in the unit config.
+- **One level per rule:** a rule is tested once, at the lowest level that can show it. A pure rule has a unit test, a guard or route code has an API test, and the browser layer holds only what needs a real page.
+- **Release-blocking paths:** a failure in any of these stops a release.
+  - Sign-up, sign-in, sign-out and the session limits (`auth.e2e-spec.ts`, `auth.spec.ts`).
+  - Who may open and who may manage a board, and ids from another board refused (`boards.e2e-spec.ts`, `other-board.e2e-spec.ts`).
+  - Board, column and task create, change, move and delete, with the codes of each answer (`boards.e2e-spec.ts`, `journey.spec.ts`, `rb5.spec.ts`).
+  - Migrations: the lint, a clean deploy, no drift from `schema.prisma`, and the run-time database role that cannot change the schema (`runtime-role.e2e-spec.ts`, the migrations job).
+  - Error and empty states on every signed-in page (`errors.e2e-spec.ts`, `signed-in.spec.ts`, `rb5.spec.ts`).
+  - Health and readiness (`health.test.ts`).
+  - Accessibility of every signed-in page (`a11y.spec.ts`).
 - **Not covered:** property tests for ordering and permissions, load and soak tests, visual regression, and a run with the network down are absent, and the real model provider is tried by hand ([known limitations](known-limitations.md)).
 - **A bug fix starts with a test** that fails for the bug and passes with the fix, in the layer that sees the bug first.
 - **A flaky test is not retried into a pass.** It is fixed or deleted in the same pull request that finds it. The browser run retries once in CI only so that one infrastructure hiccup does not hide a real failure; a test that passes only on retry is flaky.

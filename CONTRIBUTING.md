@@ -29,7 +29,7 @@ The git hooks are part of the workflow; do not bypass them with `--no-verify`.
 
 ## Tests
 
-What each layer covers, what is absent and the rules for a bug fix, a flaky test and test order are in [decision 21](docs/decisions.md#21-test-strategy-what-each-layer-covers). In short: a bug fix comes with a test that failed before it, a flaky test is fixed or removed in the pull request that finds it, and `pnpm --filter backend exec vitest run --sequence.shuffle` (and the same for `web`) runs a package's unit tests in random order.
+What each layer covers, what is absent and the rules for a bug fix, a flaky test and test order are in [decision 21](docs/decisions.md#21-test-strategy-what-each-layer-covers). In short: unit tests run in CI on every push, not on each commit (the hook runs Prettier and ESLint on the staged files); a rule is tested once, at the lowest level that can show it; a bug fix comes with a test that failed before it, a flaky test is fixed or removed in the pull request that finds it, and `pnpm --filter backend exec vitest run --sequence.shuffle` (and the same for `web`) runs a package's unit tests in random order.
 
 ## Repository settings
 
