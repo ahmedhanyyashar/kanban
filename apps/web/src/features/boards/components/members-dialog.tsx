@@ -20,6 +20,8 @@ type MembersDialogProps = {
   onInvite: (email: string, role: InvitableRole) => Promise<{ email: string }>;
   onRemove: (userId: string) => void;
   onChangeRole: (email: string, role: InvitableRole) => void;
+  /** Set for the owner: hands the board to another member. */
+  onTransfer?: (userId: string) => void;
 };
 
 export function MembersDialog({
@@ -30,6 +32,7 @@ export function MembersDialog({
   onInvite,
   onRemove,
   onChangeRole,
+  onTransfer,
 }: MembersDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -46,6 +49,7 @@ export function MembersDialog({
           canManage={canManage}
           onRemove={onRemove}
           onChangeRole={onChangeRole}
+          {...(onTransfer && { onTransfer })}
         />
       </DialogContent>
     </Dialog>

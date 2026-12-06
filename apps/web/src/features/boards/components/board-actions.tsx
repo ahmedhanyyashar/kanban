@@ -1,4 +1,11 @@
-import { Activity, FileText, Pencil, Trash2, Users } from "lucide-react";
+import {
+  Activity,
+  FileText,
+  LogOut,
+  Pencil,
+  Trash2,
+  Users,
+} from "lucide-react";
 
 import { Button } from "@repo/ui/components/button";
 
@@ -14,6 +21,8 @@ type BoardActionsProps = {
   onEdit?: () => void;
   /** Set when the viewer owns the board. */
   onDelete?: () => void;
+  /** Set when the viewer is on the board but does not own it. */
+  onLeave?: () => void;
 };
 
 /** What can be done with the board as a whole, and who else is here. */
@@ -24,6 +33,7 @@ export function BoardActions({
   onActivity,
   onEdit,
   onDelete,
+  onLeave,
 }: BoardActionsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -51,6 +61,11 @@ export function BoardActions({
       {onEdit && (
         <Button variant="outline" onClick={onEdit}>
           <Pencil /> Edit board
+        </Button>
+      )}
+      {onLeave && (
+        <Button variant="outline" onClick={onLeave}>
+          <LogOut /> Leave board
         </Button>
       )}
       {onDelete && (

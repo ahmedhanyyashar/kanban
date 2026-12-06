@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { Crown, X } from "lucide-react";
 import { useState } from "react";
 
 import { ConfirmDeleteDialog } from "@repo/ui/blocks/confirm-delete-dialog";
@@ -26,6 +26,8 @@ type MemberListProps = {
   canManage: boolean;
   onRemove: (userId: string) => void;
   onChangeRole: (email: string, role: InvitableRole) => void;
+  /** Set for the owner: hands the board to a member, who becomes its owner. */
+  onTransfer?: (userId: string) => void;
 };
 
 export function MemberList({
@@ -33,8 +35,10 @@ export function MemberList({
   canManage,
   onRemove,
   onChangeRole,
+  onTransfer,
 }: MemberListProps) {
   const [removing, setRemoving] = useState<BoardMember | null>(null);
+  const [transferring, setTransferring] = useState<BoardMember | null>(null);
 
   return (
     <>
@@ -68,6 +72,17 @@ export function MemberList({
                 {member.role}
               </Badge>
             )}
+            {onTransfer && member.role !== "owner" && (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                title={`Make ${member.name} the owner`}
+                aria-label={`Make ${member.name} the owner`}
+                onClick={() => setTransferring(member)}
+              >
+                <Crown />
+              </Button>
+            )}
             {canManage && member.role !== "owner" && (
               <Button
                 variant="ghost"
@@ -83,6 +98,18 @@ export function MemberList({
         ))}
       </ul>
 
+      <ConfirmDeleteDialog
+        open={transferring !== null}
+        onOpenChange={(open) => {
+          if (!open) setTransferring(null);
+        }}
+        title="Transfer ownership?"
+        description={`${transferring?.name ?? "They"} will become the owner of this board and you will become an admin.`}
+        confirmLabel="Transfer"
+        onConfirm={() => {
+          if (transferring) onTransfer?.(transferring.id);
+        }}
+      />
       <ConfirmDeleteDialog
         open={removing !== null}
         onOpenChange={(open) => {

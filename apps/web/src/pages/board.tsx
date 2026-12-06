@@ -70,9 +70,9 @@ function BoardContent({ boardId }: { boardId: string }) {
             {...(canManageMembers(role) && {
               onEdit: () => page.setDialog({ kind: "edit" }),
             })}
-            {...(role === "owner" && {
-              onDelete: () => page.setDialog({ kind: "deleteBoard" }),
-            })}
+            {...(role === "owner"
+              ? { onDelete: () => page.setDialog({ kind: "deleteBoard" }) }
+              : { onLeave: () => page.setDialog({ kind: "leaveBoard" }) })}
           />
         }
       />
@@ -159,6 +159,9 @@ function BoardContent({ boardId }: { boardId: string }) {
         onInvite={page.invite}
         onRemove={page.removeMember}
         onChangeRole={page.changeRole}
+        {...(role === "owner" && {
+          onTransfer: (userId: string) => void page.transferBoard(userId),
+        })}
       />
       <ActivitySheet
         open={dialog?.kind === "activity"}
@@ -182,6 +185,18 @@ function BoardContent({ boardId }: { boardId: string }) {
         onConfirm={() =>
           void page.removeBoard().then((deleted) => {
             if (deleted) void navigate(APP_HOME, { replace: true });
+          })
+        }
+      />
+      <ConfirmDeleteDialog
+        open={dialog?.kind === "leaveBoard"}
+        onOpenChange={onOpenChange}
+        title="Leave this board?"
+        description={`You will lose access to "${board.title}" until someone invites you again.`}
+        confirmLabel="Leave board"
+        onConfirm={() =>
+          void page.leaveBoard().then((left) => {
+            if (left) void navigate(APP_HOME, { replace: true });
           })
         }
       />

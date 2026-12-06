@@ -4,7 +4,9 @@ import {
   createBoard,
   deleteBoard,
   getBoard,
+  leaveBoard,
   listBoards,
+  transferBoard,
   updateBoard,
   type CreateBoardBody,
   type UpdateBoardBody,
@@ -52,5 +54,28 @@ export function useDeleteBoard(boardId: string) {
     mutationFn: () => deleteBoard(boardId),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: boardKeys.list() }),
+  });
+}
+
+/** A member leaves; the owner cannot, they hand the board over first. */
+export function useLeaveBoard(boardId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => leaveBoard(boardId),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: boardKeys.list() }),
+  });
+}
+
+/** The owner hands the board to another member, who becomes the owner. */
+export function useTransferBoard(boardId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => transferBoard(boardId, userId),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: boardKeys.detail(boardId) }),
+        queryClient.invalidateQueries({ queryKey: boardKeys.list() }),
+      ]),
   });
 }
