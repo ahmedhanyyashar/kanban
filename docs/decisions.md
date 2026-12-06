@@ -14,6 +14,14 @@ Short records of the choices that shaped the code: what was chosen, why, and wha
 8. [Accessibility is checked at four levels](#8-accessibility-is-checked-at-four-levels)
 9. [A session that ends is noticed everywhere it was in use](#9-a-session-that-ends-is-noticed-everywhere-it-was-in-use)
 10. [Errors use the product's own envelope; answers are not cached and bodies are bounded](#10-errors-use-the-products-own-envelope-answers-are-not-cached-and-bodies-are-bounded)
+11. [A new password is checked against a public breach list, failing open](#11-a-new-password-is-checked-against-a-public-breach-list-failing-open)
+12. [Sign-up has a bot check by Cloudflare Turnstile, off unless keyed](#12-sign-up-has-a-bot-check-by-cloudflare-turnstile-off-unless-keyed)
+13. [A session ends after 2 idle days, and a person has at most 5 sessions](#13-a-session-ends-after-2-idle-days-and-a-person-has-at-most-5-sessions)
+14. [Every page renders in the browser; with scripts off a message says so](#14-every-page-renders-in-the-browser-with-scripts-off-a-message-says-so)
+15. [A modular monolith: one API, one database, one container](#15-a-modular-monolith-one-api-one-database-one-container)
+16. [The web app is a single-page app and the API is NestJS, not Next.js](#16-the-web-app-is-a-single-page-app-and-the-api-is-nestjs-not-nextjs)
+17. [Prisma, not Drizzle, with migrations written as SQL](#17-prisma-not-drizzle-with-migrations-written-as-sql)
+18. [The service runs as one instance](#18-the-service-runs-as-one-instance)
 
 ## 1. Where it runs
 
@@ -106,3 +114,33 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Why:** the app is behind a sign-in apart from the landing, sign-in and sign-up pages, so there is nothing to index but those three; a server or build-time render for them would add a second runtime for little gain. Search engines that run scripts read the landing page, and its title and description sit in `index.html`.
 - **Alternatives:** prerendering the landing page at build time (revisit if the landing page needs to be found by crawlers that do not run scripts).
 - **Checks:** a Playwright test with JavaScript off reads the message; a script fails the build when the bundle or a chunk passes its budget.
+
+## 15. A modular monolith: one API, one database, one container
+
+- **Decision:** the API is one NestJS application split into modules (`apps/backend/src/modules`), each with its controller, service and request schemas. There is one PostgreSQL database and one container image that serves the API and the built web app. Modules call each other through their services, never through the database tables of another module.
+- **Why:** the team is one person and the load is a few boards; a split into services would add network calls, versioning and deploys for no gain. Modules keep the seams, so one can move out later.
+- **Alternatives:** separate services for the live updates and for the AI calls (a second deploy and a shared session for no measured need); a serverless API (the live updates need a long-lived socket).
+- **Where state lives:** everything durable, sessions included, is in PostgreSQL. The browser holds the session cookie and a query cache that can be thrown away. Three things live in the memory of the API process and reset on restart: the rate-limit counters, the daily AI counters and the socket rooms with their presence. That is why the service runs as one instance ([decision 18](#18-the-service-runs-as-one-instance); [known limitations](known-limitations.md)).
+- **No multi-tenancy:** there are no organisations or workspaces. A board belongs to the person who made it and is shared by invitation, and access is checked per board and role. An organisation layer is added when a group needs to own boards, not before.
+- **Consequences:** one deploy and one place to look; a heavy module can slow the others; the schema is shared by all modules.
+
+## 16. The web app is a single-page app and the API is NestJS, not Next.js
+
+- **Decision:** the web app is a React single-page app built with Vite and served by the API; the API is a separate NestJS application. The stack default is a Next.js full-stack app.
+- **Why:** the live board needs a long-lived socket server, which a Next.js deployment on a container host does not give without a custom server; the API also has to serve a typed contract to the web app from one declaration ([decision 6](#6-the-api-contract-is-declared-once-and-typed-end-to-end)), and a separate API keeps that contract explicit. The pages sit behind a sign-in, so server rendering has little to offer ([decision 14](#14-every-page-renders-in-the-browser-with-scripts-off-a-message-says-so)).
+- **Alternatives:** Next.js with route handlers (one runtime, but the socket and the contract would be workarounds); a Next.js front end over the NestJS API (two runtimes to deploy for one address).
+- **Consequences:** no server rendering; the web app and the API deploy together; the contract is generated, not shared by importing types across a framework.
+
+## 17. Prisma, not Drizzle, with migrations written as SQL
+
+- **Decision:** the database is reached through Prisma. The migrations in `apps/backend/prisma/migrations` are SQL files written and reviewed by hand, applied with `prisma migrate deploy` when the container starts. The stack default is Drizzle with generated migrations.
+- **Why:** the auth library's database adapter and the generated client types are first-class for Prisma, and the schema file is one readable place for the model. A migration that changes data or a closed set needs statements a generator does not write, so each is written and read before it is merged.
+- **Alternatives:** Drizzle (closer to SQL, but its adapter for the auth library was less used when the work started); generated migrations only (they miss data steps and constraint names).
+- **Consequences:** a schema change needs a hand-written migration and a check that it matches `schema.prisma`; the Prisma client is generated on install.
+
+## 18. The service runs as one instance
+
+- **Decision:** the API runs as exactly one instance, so rate-limit counters, the daily AI counters and the socket rooms stay in process memory.
+- **Why:** the load is small, and shared counters and a socket adapter would need a second store (Redis) for no present benefit.
+- **Revisit when:** a second instance is needed for load or for a zero-downtime release. Then the counters move to the database or a shared store, and the socket server gets an adapter.
+- **Consequences:** a release restarts the service and resets the counters; live connections reconnect by themselves.
