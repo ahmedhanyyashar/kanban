@@ -59,7 +59,16 @@ for (const { name, path } of pages) {
 }
 
 test.describe("Landing keyboard use", () => {
-  test("the first tab stop skips to the main content", async ({ page }) => {
+  test("the first tab stop skips to the main content", async ({
+    page,
+    browserName,
+  }) => {
+    // Playwright's WebKit leaves the visually hidden skip link out of the tab order (Shift+Tab from the first
+    // stop reaches nothing before it), while Chromium and Firefox focus it: a browser difference, not a page defect
+    test.skip(
+      browserName === "webkit",
+      "WebKit does not put the hidden skip link in the tab order",
+    );
     await page.goto("/");
     // the first visit may reload while the dev server optimizes its dependencies: wait for the page itself
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
