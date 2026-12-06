@@ -16,7 +16,7 @@ export function MyTaskRow({ task }: { task: WorkspaceTask }) {
 
   return (
     <Link
-      to={`/board/${task.boardId}`}
+      to={`/board/${task.boardId}?task=${task.id}`}
       className="group flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-card transition-shadow outline-none hover:shadow-soft focus-visible:ring-2 focus-visible:ring-ring"
     >
       <PriorityTag priority={task.priority} />
