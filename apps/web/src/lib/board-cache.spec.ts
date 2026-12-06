@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { BoardDetail } from "@/features/boards/api/boards";
+import type { BoardDetail } from "@/lib/board-detail";
 
 import {
   patchTask,

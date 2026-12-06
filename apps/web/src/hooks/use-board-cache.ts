@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
-import type { BoardDetail } from "@/features/boards/api/boards";
+import type { BoardDetail } from "@/lib/board-detail";
 import { boardKeys } from "@/lib/query-keys";
 
 /** Edits one board's cached detail, optimistically or from a live event. */

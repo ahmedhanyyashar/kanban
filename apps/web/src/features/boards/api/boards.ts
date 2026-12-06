@@ -6,7 +6,7 @@ type Schemas = components["schemas"];
 
 export type BoardListItem =
   Schemas["BoardListResponseDto"]["data"]["boards"][number];
-export type BoardDetail = Schemas["BoardDetailResponseDto"]["data"];
+export type { BoardDetail } from "@/lib/board-detail";
 
 export type CreateBoardBody = Schemas["CreateBoardDto"];
 export type UpdateBoardBody = Schemas["UpdateBoardDto"];
