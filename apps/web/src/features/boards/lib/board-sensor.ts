@@ -16,7 +16,10 @@ export class BoardKeyboardSensor extends KeyboardSensor {
     const handle: unknown = Reflect.get(this, "handleKeyDown");
     const listeners: unknown = Reflect.get(this, "listeners");
     const add: unknown = Reflect.get(Object(listeners), "add");
-    if (typeof handle !== "function" || typeof add !== "function") return;
+    if (typeof handle !== "function" || typeof add !== "function")
+      throw new Error(
+        "BoardKeyboardSensor: @dnd-kit/core no longer has handleKeyDown or listeners.add",
+      );
     const guarded = (event: Event) => {
       if (event !== start) Reflect.apply(handle, this, [event]);
     };
