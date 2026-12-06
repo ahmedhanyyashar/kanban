@@ -41,6 +41,8 @@ type AiGenerateFormProps = {
   onGenerate: (input: GenerateInput) => Promise<TaskSuggestion[]>;
   /** Saves the tasks that were shown. */
   onAdd: (tasks: TaskSuggestion[], columnId: string) => Promise<void>;
+  /** Called once no suggestion is left to add. */
+  onFinished: () => void;
 };
 
 export function AiGenerateForm({
@@ -48,6 +50,7 @@ export function AiGenerateForm({
   defaultColumnId,
   onGenerate,
   onAdd,
+  onFinished,
 }: AiGenerateFormProps) {
   const form = useForm<GenerateFormValues>({
     resolver: zodResolver(generateFormSchema),
@@ -68,12 +71,18 @@ export function AiGenerateForm({
     }
   }
 
-  async function addAll() {
-    if (!suggestions) return;
+  /** Adds the chosen suggestions; the rest stay for the person to add, or to leave. */
+  async function add(chosen: TaskSuggestion[]) {
+    if (!suggestions || chosen.length === 0) return;
     setAdding(true);
     try {
-      await onAdd(suggestions, columnId);
-      toast.success(`Added ${suggestions.length} tasks`);
+      await onAdd(chosen, columnId);
+      toast.success(
+        chosen.length === 1 ? "Added 1 task" : `Added ${chosen.length} tasks`,
+      );
+      const left = suggestions.filter((task) => !chosen.includes(task));
+      setSuggestions(left);
+      if (left.length === 0) onFinished();
     } catch (error) {
       toast.error(errorMessage(error, "Could not add the tasks. Try again."));
     } finally {
@@ -156,10 +165,19 @@ export function AiGenerateForm({
 
       {suggestions && !generating && (
         <>
-          <SuggestionList tasks={suggestions} />
+          <SuggestionList
+            tasks={suggestions}
+            columnTitle={columnTitle}
+            disabled={adding}
+            onAdd={(task) => void add([task])}
+          />
           <div className="flex justify-end">
-            <Button onClick={() => void addAll()} disabled={adding}>
-              <Check /> Add all to {columnTitle}
+            <Button
+              onClick={() => void add(suggestions)}
+              disabled={adding || suggestions.length === 0}
+            >
+              <Check /> {suggestions.length === 1 ? "Add" : "Add all"} to{" "}
+              {columnTitle}
             </Button>
           </div>
         </>
