@@ -42,6 +42,7 @@ export function typescript({ root }) {
     globalIgnores([
       "dist/**",
       "dist-e2e/**",
+      ".reports/**",
       "build/**",
       "coverage/**",
       ".turbo/**",
