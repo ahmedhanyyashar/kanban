@@ -1,7 +1,7 @@
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 
 import type { TaskFilters } from "@/features/boards/lib/filter-tasks";
-import { PRIORITIES } from "@/features/tasks/lib/priority";
+import { PRIORITIES } from "@/lib/priority";
 
 /** The board's filters, kept in the address so a filtered board can be shared and survives a reload. */
 export function useTaskFilters() {

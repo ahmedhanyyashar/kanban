@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { LIMITS } from "@repo/shared/limits";
 
-import { PRIORITIES, type Priority } from "@/features/tasks/lib/priority";
+import { PRIORITIES, type Priority } from "@/lib/priority";
 
 /** What the form holds: every field is text, as the inputs are. Empty means "not set". */
 export const taskFormSchema = z.object({

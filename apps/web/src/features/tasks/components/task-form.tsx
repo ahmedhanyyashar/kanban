@@ -23,7 +23,6 @@ import {
 } from "@repo/ui/components/select";
 import { Textarea } from "@repo/ui/components/textarea";
 
-import { PRIORITIES, priorityMeta } from "@/features/tasks/lib/priority";
 import {
   taskFormSchema,
   toFormValues,
@@ -33,6 +32,7 @@ import {
   type TaskToEdit,
 } from "@/features/tasks/lib/task-form";
 import { errorMessage } from "@/lib/error-message";
+import { PRIORITIES, priorityMeta } from "@/lib/priority";
 
 type Option = { value: string; label: string };
 

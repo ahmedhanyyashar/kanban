@@ -1,4 +1,4 @@
-import type { Priority } from "@/features/tasks/lib/priority";
+import type { Priority } from "@/lib/priority";
 
 export type TaskFilters = {
   /** Matched against the title and the description, ignoring case. */
