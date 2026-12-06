@@ -76,6 +76,8 @@ Deploy the previous image reference again (`aws lightsail get-container-service-
 
 A Nano service costs about $7 a month, charged to the AWS account (promotional credits apply). Neon's free plan has no card and no expiry, and its compute pauses when idle. **AI cost ceiling.** Every AI request counts against a per-person daily quota (`AI_DAILY_LIMIT_PER_USER`, default 30) and a daily total for the whole service (`AI_DAILY_LIMIT_TOTAL`, default 300, so at most about 9,000 model calls a month); past either the API answers 429 until the next UTC day. Set the total so that calls times the model's price per call stays inside the monthly budget, and set a billing cap on the provider key as a second stop. The counters are in memory, so a restart resets them.
 
+**Connections.** The service holds at most 10 database connections (the pool, `POOL_MAX` in `apps/backend/src/lib/database/prisma.service.ts`) and a request waits up to 5 seconds for one. Neon's free compute allows about a hundred connections in all, migrations and the seed included, so one instance is far below it; before running several, keep instances times 10 under the ceiling shown in the Neon console. The web app gives up on a request after 15 seconds.
+
 To stop paying, delete the service with `aws lightsail delete-container-service --service-name kanban`.
 
 ## Resetting the demo

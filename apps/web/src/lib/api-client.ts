@@ -8,6 +8,16 @@ export const api = createApiClient({
   credentials: "include",
 });
 
+/** A request that has not been answered by then is given up, so a screen is not left waiting. */
+export const REQUEST_TIMEOUT_MS = 15_000;
+
+/** The same request, cancelled when `ms` pass (or when the caller cancels it, whichever comes first). */
+export function withTimeout(request: Request, ms: number): Request {
+  return new Request(request, {
+    signal: AbortSignal.any([request.signal, AbortSignal.timeout(ms)]),
+  });
+}
+
 /** What a person is told when the server no longer knows their session. */
 export const SESSION_ENDED = "Your session has ended. Sign in again.";
 
@@ -15,6 +25,9 @@ export const SESSION_ENDED = "Your session has ended. Sign in again.";
 // device, expiry, a revoke): ask the session store to look again, and the layout around signed-in
 // pages sends the person to sign in. One place, so no screen has to know.
 api.use({
+  onRequest({ request }) {
+    return withTimeout(request, REQUEST_TIMEOUT_MS);
+  },
   onResponse({ response }) {
     if (response.status === 401) authClient.$store.notify("$sessionSignal");
   },
