@@ -7,9 +7,28 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { toast } from "sonner";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 
-const mocks = vi.hoisted(() => ({ signUpEmail: vi.fn() }));
+const mocks = vi.hoisted((): { signUpEmail: Mock; key: string | null } => ({
+  signUpEmail: vi.fn(),
+  key: null,
+}));
+
+vi.mock("@/env", () => ({
+  env: {
+    get turnstileSiteKey() {
+      return mocks.key;
+    },
+  },
+}));
+vi.mock("@/components/turnstile", () => ({
+  Turnstile: ({ onToken }: { onToken: (token: string | null) => void }) =>
+    mocks.key ? (
+      <button type="button" onClick={() => onToken("token-1")}>
+        Solve check
+      </button>
+    ) : null,
+}));
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/lib/auth-client", () => ({
@@ -41,6 +60,7 @@ const fill = () => {
 };
 
 afterEach(() => {
+  mocks.key = null;
   cleanup();
   vi.clearAllMocks();
 });
@@ -77,5 +97,31 @@ describe("the sign-up form", () => {
     expect(
       screen.getByRole("button", { name: "Create account" }),
     ).toHaveProperty("disabled", false);
+  });
+
+  it("sends no token and has no check when no site key is set", async () => {
+    mocks.signUpEmail.mockResolvedValue({ error: null });
+    open();
+    expect(screen.queryByText("Solve check")).toBeNull();
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    await waitFor(() => expect(mocks.signUpEmail).toHaveBeenCalledTimes(1));
+    expect(mocks.signUpEmail.mock.calls[0]?.[1]).toBeUndefined();
+  });
+
+  it("holds the button until the check is solved, then sends its token", async () => {
+    mocks.key = "site-key-1";
+    mocks.signUpEmail.mockResolvedValue({ error: null });
+    open();
+    fill();
+    expect(
+      screen.getByRole("button", { name: "Create account" }),
+    ).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByText("Solve check"));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    await waitFor(() => expect(mocks.signUpEmail).toHaveBeenCalledTimes(1));
+    expect(mocks.signUpEmail.mock.calls[0]?.[1]).toEqual({
+      headers: { "x-captcha-response": "token-1" },
+    });
   });
 });
