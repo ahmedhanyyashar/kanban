@@ -22,6 +22,7 @@ Short records of the choices that shaped the code: what was chosen, why, and wha
 16. [The web app is a single-page app and the API is NestJS, not Next.js](#16-the-web-app-is-a-single-page-app-and-the-api-is-nestjs-not-nextjs)
 17. [Prisma, not Drizzle, with migrations written as SQL](#17-prisma-not-drizzle-with-migrations-written-as-sql)
 18. [The service runs as one instance](#18-the-service-runs-as-one-instance)
+19. [Smaller deviations from the stack defaults](#19-smaller-deviations-from-the-stack-defaults)
 
 ## 1. Where it runs
 
@@ -144,3 +145,13 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Why:** the load is small, and shared counters and a socket adapter would need a second store (Redis) for no present benefit.
 - **Revisit when:** a second instance is needed for load or for a zero-downtime release. Then the counters move to the database or a shared store, and the socket server gets an adapter.
 - **Consequences:** a release restarts the service and resets the counters; live connections reconnect by themselves.
+
+## 19. Smaller deviations from the stack defaults
+
+Each is a choice with the default as the other candidate.
+
+- **Two-way Socket.IO, not server-sent events.** The board sends cursor and presence events from the browser as well as receiving updates, which server-sent events cannot carry. Cost: a socket server and its own session check ([decision 9](#9-a-session-that-ends-is-noticed-everywhere-it-was-in-use)).
+- **Controller and service, not four layers.** A module has a controller (routes) and a service (rules and database calls). A repository layer would wrap Prisma, which is already the repository. Revisit when one service grows past what one person can read.
+- **Rate counters in the process, not in PostgreSQL.** The throttler keeps its counts in memory (`rate-limit.module.ts`), which costs no query per request. Cost: counts reset on restart and are per instance ([decision 18](#18-the-service-runs-as-one-instance)).
+- **Dependabot, not Renovate.** The repository is on GitHub, where Dependabot needs no extra app or token (`.github/dependabot.yml`). Cost: fewer grouping options.
+- **Hand-written SQL migrations, not generated ones.** See [decision 17](#17-prisma-not-drizzle-with-migrations-written-as-sql).
