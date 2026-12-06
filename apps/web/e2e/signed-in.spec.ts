@@ -13,6 +13,23 @@ async function shown(page: Page) {
   await expect(page.getByText(/^Loading/)).toHaveCount(0);
 }
 
+/** Every button, link and field that is drawn smaller than 24 px on a side (the skip link is hidden until focused). */
+async function smallTargets(page: Page) {
+  return page
+    .locator("button, a[href], [role=button], input, select")
+    .evaluateAll((all) =>
+      all
+        .map((el) => ({ el, box: el.getBoundingClientRect() }))
+        .filter(
+          ({ el, box }) =>
+            box.width > 1 &&
+            !el.matches(".sr-only") &&
+            (box.width < 24 || box.height < 24),
+        )
+        .map(({ el }) => el.outerHTML.slice(0, 80)),
+    );
+}
+
 const pages = [
   { name: "Dashboard", path: "/dashboard" },
   { name: "My tasks", path: "/my-tasks" },
@@ -92,20 +109,7 @@ isolated(
         expect(level - Math.max(...levels.slice(0, i))).toBeLessThan(2);
     });
     await checkA11y(page);
-    const small = await page
-      .locator("button, a[href], [role=button], input, select")
-      .evaluateAll((all) =>
-        all
-          .map((el) => ({ el, box: el.getBoundingClientRect() }))
-          .filter(
-            ({ el, box }) =>
-              box.width > 1 &&
-              !el.matches(".sr-only") &&
-              (box.width < 24 || box.height < 24),
-          )
-          .map(({ el }) => el.outerHTML.slice(0, 80)),
-      );
-    expect(small, "targets under 24 px").toEqual([]);
+    expect(await smallTargets(page), "targets under 24 px").toEqual([]);
   },
 );
 
@@ -147,4 +151,42 @@ test("a signed-in page works with the keyboard alone and reflows at 320 px", asy
       0,
     );
   }
+});
+
+test("a board with cards has no target under 24 px: sidebar, card menu and column headers", async ({
+  page,
+}) => {
+  const api = "http://localhost:3001";
+  const headers = { Origin: "http://localhost:3100" };
+  const created = await page.request.post(`${api}/boards`, {
+    headers,
+    data: { title: "Targets" },
+  });
+  const boardId = z
+    .object({ data: z.object({ board: z.object({ id: z.string() }) }) })
+    .parse(await created.json()).data.board.id;
+  const detail = await page.request.get(`${api}/boards/${boardId}`, {
+    headers,
+  });
+  const column = z
+    .object({
+      data: z.object({ columns: z.array(z.object({ id: z.string() })) }),
+    })
+    .parse(await detail.json()).data.columns[0];
+  if (!column) throw new Error("the new board has no columns");
+  for (const title of ["First card", "Second card"]) {
+    const task = await page.request.post(`${api}/boards/${boardId}/tasks`, {
+      headers,
+      data: { columnId: column.id, title },
+    });
+    expect(task.ok()).toBe(true);
+  }
+
+  await page.goto(`/board/${boardId}`);
+  await shown(page);
+  await expect(page.getByText("First card")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Move to another column/ }).first(),
+  ).toBeVisible();
+  expect(await smallTargets(page), "targets under 24 px").toEqual([]);
 });
