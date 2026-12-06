@@ -160,7 +160,7 @@ A failed move rolls A's cache back and shows a toast.
 - **Order** inside a column is a decimal position; appending adds 1000.
 - **A column with tasks cannot be deleted;** the UI explains why and the API refuses.
 - **Configuration** is read only through the two validated env modules, and a new variable goes in the schema and in `.env.example`.
-- **Live events:** `task:created`, `task:updated`, `task:moved`, `task:deleted`, `column:created`, `column:updated`, `column:deleted`, `board:updated` carry the full updated object; the web app patches its cache with them.
+- **Live events:** `task:created`, `task:updated`, `task:moved`, `task:deleted`, `column:created`, `column:updated`, `column:deleted`, `board:updated` carry the full updated object; the web app patches its cache with them. `board:deleted` carries only the id: a viewer of that board is sent to the dashboard.
 
 ## Where to look
 
