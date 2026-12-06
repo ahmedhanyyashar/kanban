@@ -30,7 +30,7 @@ import { Column } from "./column";
 import { SortableTaskCard, TaskCard, type TaskCardData } from "./task-card";
 
 export type BoardTask = TaskCardData & PositionedTask;
-export type BoardColumn = { id: string; title: string };
+export type BoardColumn = { id: string; title: string; isDone: boolean };
 
 type KanbanBoardProps = {
   columns: BoardColumn[];
@@ -42,6 +42,7 @@ type KanbanBoardProps = {
   onAddColumn: () => void;
   onRenameColumn: (columnId: string, title: string) => void;
   onDeleteColumn: (columnId: string) => void;
+  onToggleColumnDone: (columnId: string, isDone: boolean) => void;
   /** A filter is on, so an empty column may only be hiding its tasks. */
   filtering?: boolean;
   /** Tasks on the board before any filter; defaults to the ones shown. */
@@ -58,6 +59,7 @@ export function KanbanBoard({
   onAddColumn,
   onRenameColumn,
   onDeleteColumn,
+  onToggleColumnDone,
   filtering = false,
   totalTasks = tasks.length,
 }: KanbanBoardProps) {
@@ -132,6 +134,7 @@ export function KanbanBoard({
               onAiGenerate={onAiGenerate}
               onRename={onRenameColumn}
               onDelete={onDeleteColumn}
+              onToggleDone={onToggleColumnDone}
               emptyMessage={
                 filtering && totalTasks > 0
                   ? "No tasks here match the filters."

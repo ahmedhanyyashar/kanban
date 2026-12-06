@@ -186,6 +186,8 @@ export function useBoardPage(boardId: string) {
     },
     renameColumn: (columnId: string, title: string) =>
       columnMutations.rename.mutate({ columnId, title }),
+    setColumnDone: (columnId: string, isDone: boolean) =>
+      columnMutations.setDone.mutate({ columnId, isDone }),
     deleteColumn: (columnId: string) => columnMutations.remove.mutate(columnId),
     invite: async (email: string, role: InvitableRole) => {
       const member = await memberMutations.invite.mutateAsync({ email, role });
