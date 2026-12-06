@@ -155,19 +155,22 @@ export const Hero = () => (
             more.
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink to="/sign-up" size="lg" variant="secondary">
-              Get started <ArrowRight />
+            <ButtonLink to="/sign-in?demo=1" size="lg" variant="secondary">
+              Open the live demo <ArrowRight />
             </ButtonLink>
             <ButtonLink
-              to="/sign-in?demo=1"
+              to="/sign-up"
               size="lg"
               variant="outline"
               className="text-foreground"
             >
-              Live demo
+              Create an account
             </ButtonLink>
           </div>
-          <p className="mt-5 text-xs text-white/65">No credit card required</p>
+          <p className="mt-5 text-xs text-white/65">
+            One click opens a shared sample workspace: no sign-up, nothing to
+            install.
+          </p>
         </motion.div>
       </div>
 
