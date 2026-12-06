@@ -1,0 +1,24 @@
+{
+  "path": [
+    "apps/backend/src",
+    "apps/web/src",
+    "packages/shared/src",
+    "packages/ui/src"
+  ],
+  "format": ["typescript", "tsx"],
+  "ignore": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/*.e2e-spec.ts",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/generated/**"
+  ],
+  "minLines": 8,
+  "minTokens": 70,
+  "reporters": ["console"],
+  "output": ".reports/jscpd",
+  "silent": false
+}
