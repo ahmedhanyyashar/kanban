@@ -104,7 +104,7 @@ function checkDiagram(file, source, index) {
   }
   if ((source.match(/"/g) ?? []).length % 2 !== 0)
     fail(`${label} has an unclosed quote`);
-  if (!/^(flowchart|graph)/.test(body[0].trim())) return; // other types use brackets in text
+  if (!/^(flowchart|graph)\b/.test(body[0].trim())) return; // other types use brackets in text
   const stack = [];
   const pairs = { ")": "(", "]": "[", "}": "{" };
   let inQuote = false;
