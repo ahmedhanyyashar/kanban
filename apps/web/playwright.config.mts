@@ -13,6 +13,8 @@ const withApi = process.env["E2E_API"] !== "off";
 
 export default defineConfig({
   testDir: "./e2e",
+  // a signed-in session made once through the API, for the specs that are not about signing in
+  ...(withApi ? { globalSetup: "./e2e/global-setup.ts" } : {}),
   // One worker on purpose: the specs share one account and one database with no isolation between them, and
   // sign-up is rate limited (five a minute), so a single worker keeps the count and the data known.
   workers: 1,
@@ -44,6 +46,8 @@ export default defineConfig({
             // DATABASE_URL and the auth settings in its environment. A server already running on the port is reused.
             command: "pnpm --filter backend start",
             url: "http://localhost:3001/health/live",
+            // sign-up and sign-in stay limited; the run raises the limit, so the specs that sign up do not trip it
+            env: { AUTH_ATTEMPTS_PER_MINUTE: "1000" },
             reuseExistingServer: !process.env["CI"],
             timeout: 120_000,
           },
