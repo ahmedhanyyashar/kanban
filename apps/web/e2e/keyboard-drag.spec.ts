@@ -22,8 +22,6 @@ test("a card is picked up, moved across columns and dropped with the keyboard al
   await card.focus();
   await page.keyboard.press("Space");
   await expect(page.getByText("Picked up Move me.")).toBeAttached();
-  // the board measures its columns just after the pick-up; an arrow pressed in that moment is lost
-  await page.waitForTimeout(300);
   await page.keyboard.press("ArrowRight");
   await expect(page.getByText(/Move me is over .*In Progress/)).toBeAttached();
   await page.keyboard.press("Space");

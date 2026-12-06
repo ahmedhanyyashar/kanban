@@ -3,7 +3,6 @@ import {
   DndContext,
   DragOverlay,
   KeyboardCode,
-  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -25,6 +24,7 @@ import {
   resolveMove,
   type PositionedTask,
 } from "@/features/boards/lib/board-order";
+import { BoardKeyboardSensor } from "@/features/boards/lib/board-sensor";
 
 import { Column } from "./column";
 import { SortableTaskCard, TaskCard, type TaskCardData } from "./task-card";
@@ -67,7 +67,7 @@ export function KanbanBoard({
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     // Space only: Enter is left free to open the focused task
-    useSensor(KeyboardSensor, {
+    useSensor(BoardKeyboardSensor, {
       coordinateGetter: boardKeyboardCoordinates(
         columns.map((c) => c.id),
         (id) => tasks.find((t) => t.id === id)?.columnId,
