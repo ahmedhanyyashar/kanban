@@ -26,13 +26,23 @@ describe("securityHeaders", () => {
       .find((part) => part.startsWith(`${name} `));
 
   it("runs scripts from the site itself only, and loads no objects", () => {
-    expect(directive("script-src")).toBe("script-src 'self'");
+    expect(directive("script-src")).toBe(
+      "script-src 'self' https://challenges.cloudflare.com",
+    );
     expect(policy()).not.toContain("unsafe-eval");
     expect(directive("object-src")).toBe("object-src 'none'");
   });
 
   it("lets the page talk to its own address (requests and sockets) and no other", () => {
-    expect(directive("connect-src")).toBe("connect-src 'self'");
+    expect(directive("connect-src")).toBe(
+      "connect-src 'self' https://challenges.cloudflare.com",
+    );
+  });
+
+  it("lets the Turnstile check load its script, frame and requests", () => {
+    for (const name of ["script-src", "frame-src", "connect-src"]) {
+      expect(directive(name)).toContain("https://challenges.cloudflare.com");
+    }
   });
 
   it("loads pictures from this site and the avatar hosts, not from any HTTPS address", () => {
