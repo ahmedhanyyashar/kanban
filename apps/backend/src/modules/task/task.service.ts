@@ -99,7 +99,7 @@ export class TaskService {
         }),
       },
       include: taskInclude,
-      orderBy: { position: "asc" },
+      orderBy: [{ position: "asc" }, { id: "asc" }],
     });
   }
 
@@ -133,7 +133,7 @@ export class TaskService {
       await lockColumn(tx, dto.columnId);
       const lastTask = await tx.task.findFirst({
         where: { columnId: dto.columnId },
-        orderBy: { position: "desc" },
+        orderBy: [{ position: "desc" }, { id: "asc" }],
         select: { position: true },
       });
       const position = (lastTask?.position.toNumber() ?? 0) + 1000;
@@ -340,7 +340,7 @@ export class TaskService {
       await lockColumn(tx, columnId);
       const lastTask = await tx.task.findFirst({
         where: { columnId },
-        orderBy: { position: "desc" },
+        orderBy: [{ position: "desc" }, { id: "asc" }],
         select: { position: true },
       });
 

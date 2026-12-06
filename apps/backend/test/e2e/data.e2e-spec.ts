@@ -221,6 +221,33 @@ describe("one action is all or nothing", () => {
     expect(new Set(positions).size).toBe(6);
   });
 
+  it("lists tasks with equal positions in the same order every time", async () => {
+    const { boardId, columns } = await newBoard("Ties");
+    const columnId = columns[0]?.id ?? "";
+    for (let i = 0; i < 4; i++)
+      await call("owner", "post", `/boards/${boardId}/tasks`, {
+        title: `Tie ${i}`,
+        columnId,
+      });
+    await prisma.task.updateMany({
+      where: { columnId },
+      data: { position: 1 },
+    });
+
+    const sorted = (await prisma.task.findMany({ where: { columnId } }))
+      .map((t) => t.id)
+      .sort();
+    for (let i = 0; i < 3; i++) {
+      const listed = await call("owner", "get", `/boards/${boardId}/tasks`);
+      expect(listed.status).toBe(200);
+      const found = z
+        .array(idOf)
+        .parse(listed.data)
+        .map((t) => t.id);
+      expect(found).toEqual(sorted);
+    }
+  });
+
   it("removes every child when a board is deleted", async () => {
     const { boardId, columns } = await newBoard("Delete me");
     await call("owner", "post", `/boards/${boardId}/members`, {

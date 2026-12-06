@@ -156,7 +156,7 @@ export async function seedDemo({
           })),
         },
       },
-      include: { columns: { orderBy: { position: "asc" } } },
+      include: { columns: { orderBy: [{ position: "asc" }, { id: "asc" }] } },
     });
 
     const nextPosition = new Map<string, number>();

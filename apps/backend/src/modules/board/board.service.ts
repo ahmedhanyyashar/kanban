@@ -57,7 +57,7 @@ export class BoardService {
           },
         },
       },
-      orderBy: { updatedAt: "desc" },
+      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
     });
 
     return {
@@ -111,10 +111,10 @@ export class BoardService {
       where: { id: board.id },
       include: {
         columns: {
-          orderBy: { position: "asc" },
+          orderBy: [{ position: "asc" }, { id: "asc" }],
         },
         tasks: {
-          orderBy: { position: "asc" },
+          orderBy: [{ position: "asc" }, { id: "asc" }],
           include: {
             assignee: {
               select: {
@@ -127,7 +127,7 @@ export class BoardService {
           },
         },
         members: {
-          orderBy: { joinedAt: "asc" },
+          orderBy: [{ joinedAt: "asc" }, { id: "asc" }],
           include: {
             user: {
               select: {

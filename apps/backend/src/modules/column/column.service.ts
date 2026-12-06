@@ -31,7 +31,7 @@ export class ColumnService {
       await tx.$queryRaw`SELECT 1 FROM "board" WHERE "id" = ${board.id}::uuid FOR UPDATE`;
       const lastColumn = await tx.column.findFirst({
         where: { boardId: board.id },
-        orderBy: { position: "desc" },
+        orderBy: [{ position: "desc" }, { id: "asc" }],
         select: { position: true },
       });
 
