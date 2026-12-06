@@ -42,6 +42,10 @@ type KanbanBoardProps = {
   onAddColumn: () => void;
   onRenameColumn: (columnId: string, title: string) => void;
   onDeleteColumn: (columnId: string) => void;
+  /** A filter is on, so an empty column may only be hiding its tasks. */
+  filtering?: boolean;
+  /** Tasks on the board before any filter; defaults to the ones shown. */
+  totalTasks?: number;
 };
 
 export function KanbanBoard({
@@ -54,6 +58,8 @@ export function KanbanBoard({
   onAddColumn,
   onRenameColumn,
   onDeleteColumn,
+  filtering = false,
+  totalTasks = tasks.length,
 }: KanbanBoardProps) {
   const [activeTask, setActiveTask] = useState<BoardTask | null>(null);
   const sensors = useSensors(
@@ -126,6 +132,13 @@ export function KanbanBoard({
               onAiGenerate={onAiGenerate}
               onRename={onRenameColumn}
               onDelete={onDeleteColumn}
+              emptyMessage={
+                filtering && totalTasks > 0
+                  ? "No tasks here match the filters."
+                  : totalTasks === 0 && index === 0
+                    ? "This board has no tasks yet. Add one, or draft some with AI."
+                    : "No tasks yet."
+              }
             >
               {columnTasks.map((task) => (
                 <SortableTaskCard

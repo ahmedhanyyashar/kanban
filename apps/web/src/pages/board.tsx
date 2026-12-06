@@ -50,6 +50,10 @@ function BoardContent({ boardId }: { boardId: string }) {
   const onOpenChange = (open: boolean) => {
     if (!open) closeDialog();
   };
+  const filtering =
+    page.filters.q !== "" ||
+    page.filters.priority !== null ||
+    page.filters.assigneeId !== null;
   const firstColumn = columns[0]?.id ?? "";
 
   return (
@@ -88,6 +92,13 @@ function BoardContent({ boardId }: { boardId: string }) {
         />
       </div>
 
+      {filtering && data.tasks.length > 0 && page.visibleTasks.length === 0 && (
+        <p role="status" className="px-6 pt-3 text-sm text-muted-foreground">
+          No tasks match these filters. Clear them to see all{" "}
+          {data.tasks.length} tasks.
+        </p>
+      )}
+
       <div className="min-h-0 flex-1">
         <KanbanBoard
           columns={columns}
@@ -107,6 +118,8 @@ function BoardContent({ boardId }: { boardId: string }) {
           onAddColumn={() => page.setDialog({ kind: "addColumn" })}
           onRenameColumn={page.renameColumn}
           onDeleteColumn={page.deleteColumn}
+          filtering={filtering}
+          totalTasks={data.tasks.length}
         />
       </div>
 
