@@ -90,6 +90,22 @@ describe("a request that is never answered", () => {
     }
   });
 
+  it("leaves no timer pending once the request is answered or has failed", async () => {
+    vi.useFakeTimers();
+    try {
+      await api.GET("/boards", {
+        fetch: () => Promise.resolve(new Response("{}", { status: 200 })),
+      });
+      expect(vi.getTimerCount()).toBe(0);
+      await api
+        .GET("/boards", { fetch: () => Promise.reject(new Error("offline")) })
+        .catch(() => undefined);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("is given a time limit when it goes through the client", async () => {
     let aborts = false;
     await api.GET("/boards", {
