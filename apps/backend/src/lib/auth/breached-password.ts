@@ -43,7 +43,7 @@ export async function isBreachedPassword(
 }
 
 /** The sign-in library paths that set a password. */
-export const PASSWORD_PATHS = ["/sign-up/email", "/change-password"];
+const PASSWORD_PATHS = ["/sign-up/email", "/change-password"];
 
 /** Throws the refusal when a password set on one of those paths is in the breach list. */
 export async function assertNotBreached(

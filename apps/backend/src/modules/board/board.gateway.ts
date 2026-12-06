@@ -58,7 +58,7 @@ export const MAX_SOCKETS_PER_USER = 10;
 /** The most boards one connection may be in at once. */
 export const MAX_ROOMS_PER_SOCKET = 20;
 /** How often a connected person's session is checked again; the longest an ended session keeps its live updates. */
-export const SESSION_RECHECK_MS = 30_000;
+const SESSION_RECHECK_MS = 30_000;
 
 const TRUSTED_ORIGINS = env.TRUSTED_ORIGINS.split(",");
 
@@ -67,7 +67,7 @@ const TRUSTED_ORIGINS = env.TRUSTED_ORIGINS.split(",");
  * Origin header names a site outside the trusted list. A client that sends no Origin (not a browser)
  * goes on to the cookie check.
  */
-export function originAllowed(origin: string | undefined): boolean {
+function originAllowed(origin: string | undefined): boolean {
   return origin === undefined || TRUSTED_ORIGINS.includes(origin);
 }
 

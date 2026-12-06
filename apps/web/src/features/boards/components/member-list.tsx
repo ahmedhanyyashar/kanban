@@ -11,7 +11,7 @@ import {
   type InvitableRole,
 } from "@/features/boards/hooks/use-member-mutations";
 
-export type MemberRole = "owner" | "admin" | "member";
+type MemberRole = "owner" | "admin" | "member";
 export type BoardMember = {
   id: string;
   name: string;

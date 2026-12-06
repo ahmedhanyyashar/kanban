@@ -32,12 +32,12 @@ const boardSummarySchema = z.object({
  * Text a person wrote, made safe to place between the prompt's tags: a tag of ours inside it is removed, so
  * planted text cannot close the data block and speak as the prompt.
  */
-export function fence(text: string): string {
+function fence(text: string): string {
   return text.replace(/<\/?\s*(goal|task|board)\b[^>]*>/gi, "");
 }
 
 /** The longest a model call may take; a slow provider must not hold a request until the platform gives up. */
-export const MODEL_TIMEOUT_MS = 30_000;
+const MODEL_TIMEOUT_MS = 30_000;
 
 @Injectable()
 export class AiService {

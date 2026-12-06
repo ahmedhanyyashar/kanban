@@ -2,7 +2,6 @@ import type { BoardDetail } from "@/features/boards/api/boards";
 
 type Task = BoardDetail["tasks"][number];
 type Column = BoardDetail["columns"][number];
-type Member = BoardDetail["members"][number];
 
 // Pure edits of a board's cached detail. Optimistic updates and live events both go through them,
 // so the cache changes in one way however the news arrives.
@@ -73,16 +72,6 @@ export function removeColumn(
     ...detail,
     columns: detail.columns.filter((c) => c.id !== columnId),
     tasks: detail.tasks.filter((t) => t.columnId !== columnId),
-  };
-}
-
-export function upsertMember(detail: BoardDetail, member: Member): BoardDetail {
-  const known = detail.members.some((m) => m.id === member.id);
-  return {
-    ...detail,
-    members: known
-      ? detail.members.map((m) => (m.id === member.id ? member : m))
-      : [...detail.members, member],
   };
 }
 

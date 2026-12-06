@@ -1,12 +1,6 @@
-import type { components } from "@repo/api-client";
-
 import type { TaskSuggestion } from "@/features/ai/lib/generate-form";
 import type { BoardSummary } from "@/features/ai/lib/summary";
 import { api, unwrap } from "@/lib/api-client";
-
-type Schemas = components["schemas"];
-
-export type BreakdownBody = Schemas["BreakdownTaskDto"];
 
 /** Drafts tasks for a goal. Nothing is saved: the person adds what they were shown. */
 export async function generateTasks(

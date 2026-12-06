@@ -5,7 +5,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { keyed } from "@/lib/keyed";
 
 /** Whole class names, so Tailwind can see them; all from the theme's tested colours. */
-export const summaryTones = {
+const summaryTones = {
   done: { text: "text-primary", dot: "bg-primary" },
   progress: { text: "text-priority-medium", dot: "bg-priority-medium" },
   risk: { text: "text-destructive", dot: "bg-destructive" },

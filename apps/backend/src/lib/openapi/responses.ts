@@ -11,7 +11,7 @@ import { apiErrorSchema } from "@repo/shared/contracts/api-error";
 import { doneSchema, envelope } from "@repo/shared/contracts/board";
 
 /** The body of every failed request. */
-export class ApiErrorDto extends createZodDto(apiErrorSchema) {}
+class ApiErrorDto extends createZodDto(apiErrorSchema) {}
 
 /** `{ success: true }`, for routes that only confirm. */
 export class DoneResponseDto extends createZodDto(envelope(doneSchema)) {}
