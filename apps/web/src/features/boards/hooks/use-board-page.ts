@@ -10,12 +10,12 @@ import {
 } from "@/features/ai/hooks/use-ai";
 import type { TaskSuggestion } from "@/features/ai/lib/generate-form";
 import { getActivities } from "@/features/boards/api/boards";
-import { boardKeys } from "@/features/boards/api/keys";
 import { useTaskFilters } from "@/features/boards/hooks/use-task-filters";
 import { filterTasks } from "@/features/boards/lib/filter-tasks";
 import { useTaskMutations } from "@/features/tasks/hooks/use-task-mutations";
 import type { TaskInput } from "@/features/tasks/lib/task-form";
 import { errorMessage } from "@/lib/error-message";
+import { boardKeys } from "@/lib/query-keys";
 
 import { useBoardRealtime } from "./use-board-realtime";
 import {

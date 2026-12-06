@@ -11,7 +11,7 @@ import {
   type CreateBoardBody,
   type UpdateBoardBody,
 } from "@/features/boards/api/boards";
-import { boardKeys } from "@/features/boards/api/keys";
+import { boardKeys } from "@/lib/query-keys";
 
 export function useBoards() {
   return useQuery({ queryKey: boardKeys.list(), queryFn: listBoards });

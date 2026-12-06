@@ -6,7 +6,7 @@ import {
   summarizeBoard,
 } from "@/features/ai/api/ai";
 import type { GenerateInput } from "@/features/ai/lib/generate-form";
-import { boardKeys } from "@/features/boards/api/keys";
+import { boardKeys } from "@/lib/query-keys";
 
 /** Drafts tasks for a goal; the dialog shows the failure. */
 export function useGenerateTasks(boardId: string) {
