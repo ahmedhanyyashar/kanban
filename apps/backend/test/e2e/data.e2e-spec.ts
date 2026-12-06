@@ -241,9 +241,9 @@ describe("one action is all or nothing", () => {
       const listed = await call("owner", "get", `/boards/${boardId}/tasks`);
       expect(listed.status).toBe(200);
       const found = z
-        .array(idOf)
+        .object({ tasks: z.array(idOf) })
         .parse(listed.data)
-        .map((t) => t.id);
+        .tasks.map((t) => t.id);
       expect(found).toEqual(sorted);
     }
   });
