@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Toaster } from "@repo/ui/components/sonner";
 
-import { QueryProvider } from "@/providers/query";
+import { QueryProvider } from "./query";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
