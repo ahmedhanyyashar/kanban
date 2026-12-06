@@ -17,7 +17,7 @@ import type { TaskInput } from "@/features/tasks/lib/task-form";
 import { errorMessage } from "@/lib/error-message";
 
 import { useBoardRealtime } from "./use-board-realtime";
-import { useBoard } from "./use-boards";
+import { useBoard, useDeleteBoard, useUpdateBoard } from "./use-boards";
 import { useColumnMutations } from "./use-column-mutations";
 import { useMemberMutations } from "./use-member-mutations";
 
@@ -28,7 +28,9 @@ export type BoardDialog =
   | { kind: "summary" }
   | { kind: "members" }
   | { kind: "activity" }
-  | { kind: "addColumn" };
+  | { kind: "addColumn" }
+  | { kind: "edit" }
+  | { kind: "deleteBoard" };
 
 /** Everything the board page shows and does: the board, its live updates, filters, dialogs and actions. */
 export function useBoardPage(boardId: string) {
@@ -37,6 +39,8 @@ export function useBoardPage(boardId: string) {
   const taskMutations = useTaskMutations(boardId);
   const columnMutations = useColumnMutations(boardId);
   const memberMutations = useMemberMutations(boardId);
+  const updateBoard = useUpdateBoard(boardId);
+  const deleteBoard = useDeleteBoard(boardId);
   const generate = useGenerateTasks(boardId);
   const breakdown = useBreakdownTask(boardId);
 
@@ -138,6 +142,27 @@ export function useBoardPage(boardId: string) {
     breakingDown: breakdown.isPending,
     generateTasks: generate.mutateAsync,
     addTasks,
+    saveBoard: async (input: {
+      title: string;
+      description?: string;
+      color: string;
+    }) => {
+      await updateBoard.mutateAsync({
+        title: input.title,
+        description: input.description ?? "",
+        color: input.color,
+      });
+    },
+    removeBoard: async () => {
+      try {
+        await deleteBoard.mutateAsync();
+        toast.success("Board deleted");
+        return true;
+      } catch (error) {
+        toast.error(errorMessage(error, "The board could not be deleted."));
+        return false;
+      }
+    },
     addColumn: async (title: string) => {
       await columnMutations.create.mutateAsync({ title });
     },
