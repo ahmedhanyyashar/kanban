@@ -70,9 +70,9 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 - **A failed read is retried twice, a refusal is not.** A network or server failure is asked again, a 4xx is not, and nothing shows the retry. A failed refetch shows a toast or leaves the previous data. A page that fails to render shows a message with a retry button, and moving to another page clears it.
 - **The development console shows a warning from the theme library.** `next-themes` renders a `<script>` that React 19 warns about in development builds; production builds do not log it, and the theme still applies before the first paint.
-- **No code splitting.** The app ships as one bundle, and the build warns about its size. There is no size budget.
+- **Code splitting is by page only.** Each page is its own chunk, and a script fails the build when the entry or a chunk passes its gzip budget; the largest shared chunks still load for every page that uses them.
 - **Browser and device support is not written down.** Signed-in pages are tested on Chromium; the engines and the phone profile cover the public pages.
-- **Accessibility was verified automatically and in a headless browser.** There has been no screen-reader pass, no keyboard-only pass of every flow in a real browser (the keyboard drag has not been exercised in one), no zoom and reflow review, and no published accessibility statement.
+- **Accessibility is verified automatically and by keyboard and reflow tests, not by a screen-reader pass.** See [accessibility.md](accessibility.md) for what was checked and the known gaps: no listening pass with a real screen reader, and the keyboard drag of a card is not driven in a browser (the "Move to" menu is the alternative).
 
 ## Tests and pipeline
 
