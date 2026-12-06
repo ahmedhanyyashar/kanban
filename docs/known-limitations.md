@@ -55,7 +55,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 ## Operations
 
-- **No error tracking, metrics, alerts or uptime check.** Traces go out only when an OpenTelemetry endpoint is configured; nothing receives browser errors, and nobody is paged.
+- **No error tracking, metrics or paging.** A scheduled workflow calls the live readiness route every six hours and a failed run is the only alert. Traces go out only when an OpenTelemetry endpoint is configured; nothing receives browser errors, and nobody is paged.
 - **No request id is shown to the person** when something fails, so a report cannot be matched to a log line.
 - **No service level objective, on-call, incident process, postmortem template or status page.**
 - **No capacity or cost budget,** and no service-level measurement on the liveness and readiness probes that exist.
