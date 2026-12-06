@@ -85,3 +85,10 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Decision:** at sign-up and password change the API asks the range API of Have I Been Pwned whether the password's SHA-1 hash is listed, sending only the first five characters of the hash; a listed password is refused with a 400. If the service is unreachable, slow (3 seconds) or answers badly, the password is accepted. `BREACHED_PASSWORD_CHECK=off` turns it off.
 - **Why:** the range API keeps the password and its full hash on the server; and a down third party must not stop sign-ups, which the length rule and the sign-up rate limit still guard.
 - **Checks:** `breached-password.spec.ts` with a stubbed client (listed, unlisted, padded entry, error, unreachable); end-to-end specs set the check off so they do not call out.
+
+## 12. Sign-up has a bot check by Cloudflare Turnstile, off unless keyed
+
+- **Decision:** when `TURNSTILE_SECRET_KEY` is set the API verifies a Turnstile token on `/sign-up/email` (the library's captcha plugin) and answers 400 without a token and 403 with a rejected one. Unset, the check is off.
+- **Why:** open sign-up is the cheap path to junk accounts; Turnstile is free and has no puzzle for most people; a key read from the environment keeps the secret out of the repository and local runs and tests need no account.
+- **Checks:** `auth.spec.ts` runs the plugin against a stub verify endpoint (no token, bad token, good token, no key set).
+- **Consequences:** the web form does not send a token yet, so the key stays unset until a widget is added.

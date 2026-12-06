@@ -17,6 +17,10 @@ export const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
   // a new password is checked against the public breach list (only a hash prefix is sent); "off" skips it
   BREACHED_PASSWORD_CHECK: z.enum(["on", "off"]).default("on"),
+  // Cloudflare Turnstile secret: when set, sign-up needs a valid bot-check token; unset leaves the check off
+  TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+  // only for tests: the address the token is checked at (the provider's own when unset)
+  TURNSTILE_VERIFY_URL: z.url().optional(),
   LLM_API_KEY: z.string().min(1).optional(),
   // model calls a person may make in a UTC day, and all people together (the ceiling on what the key can cost)
   AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(30),
