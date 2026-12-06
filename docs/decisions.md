@@ -24,6 +24,7 @@ Short records of the choices that shaped the code: what was chosen, why, and wha
 18. [The service runs as one instance](#18-the-service-runs-as-one-instance)
 19. [Smaller deviations from the stack defaults](#19-smaller-deviations-from-the-stack-defaults)
 20. [The model features are single calls that return a draft](#20-the-model-features-are-single-calls-that-return-a-draft)
+21. [Test strategy: what each layer covers](#21-test-strategy-what-each-layer-covers)
 
 ## 1. Where it runs
 
@@ -164,3 +165,16 @@ Each is a choice with the default as the other candidate.
 - **Knowledge:** the whole board (its columns, tasks, assignees and due dates) is put in the prompt on each call. There is no search, no embedding and no stored memory. A board is small enough to fit; a board that outgrows the model's window is a limit ([known limitations](known-limitations.md)).
 - **Alternatives:** a tool-using agent that reads and writes the board (more power, and a path for a wrong action to reach saved data); a nightly workflow that writes summaries (a second system for a feature opened on demand).
 - **Consequences:** quality depends on one provider; the output rules are in [decision 7](#7-ai-output-is-a-draft-validated-limited-and-previewed).
+
+## 21. Test strategy: what each layer covers
+
+- **Decision:** four layers, each with a job.
+  - **Unit tests** (`*.spec.ts` beside the code, Vitest): rules, pure functions, hooks and components, with the database and the model provider stubbed. They run on every commit.
+  - **API tests** (`apps/backend/test`): boot the real app against a real PostgreSQL and call the routes, to prove the routes, guards and the contract agree.
+  - **Browser tests** (`apps/web/e2e`, Playwright): a person's journeys and every signed-in page against the real API ([decision 3](#3-browsers-and-screens-under-test)), the accessibility scan ([decision 8](#8-accessibility-is-checked-at-four-levels)) and the no-script message.
+  - **Build checks**: types, lint, the committed API description and the bundle budget ([decision 4](#4-review-and-quality-gates-from-the-first-pull-request)).
+- **Not covered:** property tests for ordering and permissions, load and soak tests, visual regression, and a run with the network down are absent, and the real model provider is tried by hand ([known limitations](known-limitations.md)).
+- **A bug fix starts with a test** that fails for the bug and passes with the fix, in the layer that sees the bug first.
+- **A flaky test is not retried into a pass.** It is fixed or deleted in the same pull request that finds it. The browser run retries once in CI only so that one infrastructure hiccup does not hide a real failure; a test that passes only on retry is flaky.
+- **Order:** tests must not depend on each other. Run `pnpm --filter backend exec vitest run --sequence.shuffle` and the same for `web` before changing shared test setup; a failure that appears only in a random order is a test that leaks state.
+- **Consequences:** the cost of a run grows with the browser layer, which is why it runs in CI and on request, not on each commit.

@@ -27,6 +27,10 @@ pnpm lint && pnpm format:check && pnpm check-types && pnpm test && pnpm build
 
 The git hooks are part of the workflow; do not bypass them with `--no-verify`.
 
+## Tests
+
+What each layer covers, what is absent and the rules for a bug fix, a flaky test and test order are in [decision 21](docs/decisions.md#21-test-strategy-what-each-layer-covers). In short: a bug fix comes with a test that failed before it, a flaky test is fixed or removed in the pull request that finds it, and `pnpm --filter backend exec vitest run --sequence.shuffle` (and the same for `web`) runs a package's unit tests in random order.
+
 ## Repository settings
 
 The settings that live outside the code are in [`.github/settings.sh`](.github/settings.sh), and the branch rules are in [`.github/rulesets/main.json`](.github/rulesets/main.json). Run `.github/settings.sh <owner>/<repo>` after creating the repository and again after changing either file. What they enforce:
