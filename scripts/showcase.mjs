@@ -16,7 +16,9 @@ const api = "http://localhost:3001";
 const web = "http://localhost:3100";
 const headers = { Origin: web };
 const out = fileURLToPath(new URL("../docs/images/", import.meta.url));
-const publicDir = fileURLToPath(new URL("../apps/web/public/", import.meta.url));
+const publicDir = fileURLToPath(
+  new URL("../apps/web/public/", import.meta.url),
+);
 mkdirSync(out, { recursive: true });
 mkdirSync(publicDir, { recursive: true });
 
@@ -56,7 +58,9 @@ const created = await json(
   }),
 );
 const boardId = created.board.id;
-const detail = await json(await request.get(`${api}/boards/${boardId}`, { headers }));
+const detail = await json(
+  await request.get(`${api}/boards/${boardId}`, { headers }),
+);
 const columns = detail.columns;
 
 const tasks = [
