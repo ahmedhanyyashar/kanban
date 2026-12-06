@@ -81,6 +81,23 @@ describe("AiGenerateDialog", () => {
     expect(toast.success).toHaveBeenCalledWith("Added 2 tasks");
   });
 
+  it("adds one suggestion and keeps the rest to choose from", async () => {
+    const { onAdd, onOpenChange } = renderDialog();
+    generate("Build checkout");
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: `Add "${drafted[0]?.title}" to Done`,
+      }),
+    );
+
+    await waitFor(() => expect(onAdd).toHaveBeenCalledWith([drafted[0]], "c2"));
+    await waitFor(() =>
+      expect(screen.queryByText(drafted[0]?.title ?? "")).toBeNull(),
+    );
+    expect(screen.getByText(drafted[1]?.title ?? "")).toBeTruthy();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("reports a failed generation and shows no suggestions", async () => {
     const { onGenerate } = renderDialog();
     onGenerate.mockRejectedValueOnce(new Error("Model unavailable"));

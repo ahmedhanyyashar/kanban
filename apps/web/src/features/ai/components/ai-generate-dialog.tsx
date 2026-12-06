@@ -49,10 +49,8 @@ export function AiGenerateDialog({
           columns={columns}
           defaultColumnId={defaultColumnId}
           onGenerate={onGenerate}
-          onAdd={async (tasks, columnId) => {
-            await onAdd(tasks, columnId);
-            onOpenChange(false);
-          }}
+          onAdd={onAdd}
+          onFinished={() => onOpenChange(false)}
         />
       </DialogContent>
     </Dialog>
