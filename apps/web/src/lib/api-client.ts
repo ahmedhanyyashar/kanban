@@ -23,8 +23,19 @@ export function timeoutFor(request: Request): number {
 
 /** The same request, cancelled when `ms` pass (or when the caller cancels it, whichever comes first). */
 export function withTimeout(request: Request, ms: number): Request {
+  // a plain timer (not AbortSignal.timeout) so a test can move the clock
+  const timer = new AbortController();
+  const id = setTimeout(
+    () =>
+      timer.abort(new DOMException("The request timed out", "TimeoutError")),
+    ms,
+  );
+  timer.signal.addEventListener("abort", () => clearTimeout(id));
+  request.signal.addEventListener("abort", () =>
+    timer.abort(request.signal.reason),
+  );
   return new Request(request, {
-    signal: AbortSignal.any([request.signal, AbortSignal.timeout(ms)]),
+    signal: AbortSignal.any([request.signal, timer.signal]),
   });
 }
 
