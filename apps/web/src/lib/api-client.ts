@@ -11,6 +11,16 @@ export const api = createApiClient({
 /** A request that has not been answered by then is given up, so a screen is not left waiting. */
 export const REQUEST_TIMEOUT_MS = 15_000;
 
+/** A model call may itself take 30 seconds on the server, so these get longer. */
+export const AI_REQUEST_TIMEOUT_MS = 45_000;
+
+/** How long a request may take: AI calls have their own, longer limit. */
+export function timeoutFor(request: Request): number {
+  return new URL(request.url).pathname.includes("/ai/")
+    ? AI_REQUEST_TIMEOUT_MS
+    : REQUEST_TIMEOUT_MS;
+}
+
 /** The same request, cancelled when `ms` pass (or when the caller cancels it, whichever comes first). */
 export function withTimeout(request: Request, ms: number): Request {
   return new Request(request, {
@@ -26,7 +36,7 @@ export const SESSION_ENDED = "Your session has ended. Sign in again.";
 // pages sends the person to sign in. One place, so no screen has to know.
 api.use({
   onRequest({ request }) {
-    return withTimeout(request, REQUEST_TIMEOUT_MS);
+    return withTimeout(request, timeoutFor(request));
   },
   onResponse({ response }) {
     if (response.status === 401) authClient.$store.notify("$sessionSignal");
