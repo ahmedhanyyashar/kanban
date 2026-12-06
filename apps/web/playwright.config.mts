@@ -13,11 +13,13 @@ const withApi = process.env["E2E_API"] !== "off";
 
 export default defineConfig({
   testDir: "./e2e",
-  // Sign-up is rate limited (five a minute) and the specs sign up, so one worker keeps the count known.
+  // One worker on purpose: the specs share one account and one database with no isolation between them, and
+  // sign-up is rate limited (five a minute), so a single worker keeps the count and the data known.
   workers: 1,
+  retries: process.env["CI"] ? 1 : 0,
   reporter: [["html", { outputFolder: "./.reports/playwright/html" }]],
   outputDir: "./.reports/playwright/results",
-  use: { baseURL: "http://localhost:3100" },
+  use: { baseURL: "http://localhost:3100", trace: "on-first-retry" },
   // the engines people use, and a phone-sized screen. The signed-in specs run in one engine:
   // they need the API, and the engines differ little in what they check.
   projects: [
@@ -38,8 +40,9 @@ export default defineConfig({
     ...(withApi
       ? [
           {
-            // the API the signed-in specs talk to; it needs DATABASE_URL and the auth settings in its environment
-            command: "pnpm --filter backend dev",
+            // the built API the signed-in specs talk to (`pnpm --filter web test:e2e` builds it first); it needs
+            // DATABASE_URL and the auth settings in its environment. A server already running on the port is reused.
+            command: "pnpm --filter backend start",
             url: "http://localhost:3001/health/live",
             reuseExistingServer: !process.env["CI"],
             timeout: 120_000,
@@ -47,7 +50,8 @@ export default defineConfig({
         ]
       : []),
     {
-      command: "pnpm dev",
+      // the built app, served by vite preview
+      command: "pnpm start",
       url: "http://localhost:3100",
       reuseExistingServer: !process.env["CI"],
     },

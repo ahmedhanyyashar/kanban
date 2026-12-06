@@ -11,7 +11,7 @@
     "lint": "eslint . --max-warnings 0 --cache --cache-location node_modules/.cache/eslint",
     "check-types": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/tsbuildinfo",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm -w exec turbo run build --filter=web --filter=backend && playwright test",
     "test:e2e:report": "playwright show-report .reports/playwright/html",
     "test:changed": "vitest run --passWithNoTests --changed HEAD^"
   },
