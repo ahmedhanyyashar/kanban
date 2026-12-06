@@ -159,7 +159,7 @@ export const Hero = () => (
               Get started <ArrowRight />
             </ButtonLink>
             <ButtonLink
-              to="/sign-in"
+              to="/sign-in?demo=1"
               size="lg"
               variant="outline"
               className="text-foreground"

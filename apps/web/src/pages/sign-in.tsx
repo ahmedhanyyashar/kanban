@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -47,6 +47,18 @@ export function SignInPage() {
   // the demo button signs in without the form, so the form does not know it is busy
   const [demoPending, setDemoPending] = useState(false);
   const busy = form.formState.isSubmitting || demoPending;
+
+  // the landing page's "Live demo" arrives with ?demo=1: sign in as the demo account without a second press
+  const autoDemo = useRef(false);
+  const wantsDemo = params.get("demo") === "1";
+  useEffect(() => {
+    if (!wantsDemo || !env.demo || session || autoDemo.current) return;
+    autoDemo.current = true;
+    setDemoPending(true);
+    void signIn(env.demo).finally(() => setDemoPending(false));
+    // runs once on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // someone who is already signed in has no use for this page
   if (session) return <Navigate to={redirectTo} replace />;

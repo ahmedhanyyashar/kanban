@@ -15,7 +15,7 @@ const columns: { heading: string; links: [string, string][] }[] = [
     links: [
       ["Log in", "/sign-in"],
       ["Create account", "/sign-up"],
-      ["Live demo", "/sign-in"],
+      ["Live demo", "/sign-in?demo=1"],
     ],
   },
 ];
