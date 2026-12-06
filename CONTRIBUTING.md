@@ -27,6 +27,14 @@ pnpm lint && pnpm format:check && pnpm check-types && pnpm test && pnpm build
 
 The git hooks are part of the workflow; do not bypass them with `--no-verify`.
 
+## Code health tools
+
+Three tools report on the code and are run by hand; none is in CI or the hooks yet. Their versions are pinned in the root `package.json`.
+
+- `pnpm knip` lists unused files, dependencies and exports. Baseline: 4 unused files, 3 unused dependencies, 4 unused dev dependencies, 15 unused exports and 8 unused exported types (the command exits with 1 while findings remain).
+- `pnpm madge` lists circular imports in `apps/backend/src` (generated Prisma code excluded) and `apps/web/src`. Baseline: 0 cycles in each.
+- `pnpm jscpd` lists duplicated code of 8 lines or more in the `src` folders of both apps and of `shared` and `ui`, tests excluded (`.jscpd.json`). Baseline: 3 clones, 54 duplicated lines (0.35%) in 178 files.
+
 ## Tests
 
 What each layer covers, what is absent and the rules for a bug fix, a flaky test and test order are in [decision 21](docs/decisions.md#21-test-strategy-what-each-layer-covers). In short: unit tests run in CI on every push, not on each commit (the hook runs Prettier and ESLint on the staged files); a rule is tested once, at the lowest level that can show it; a bug fix comes with a test that failed before it, a flaky test is fixed or removed in the pull request that finds it, and `pnpm --filter backend exec vitest run --sequence.shuffle` (and the same for `web`) runs a package's unit tests in random order.
