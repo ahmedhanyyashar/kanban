@@ -51,6 +51,16 @@ The settings that live outside the code are in [`.github/settings.sh`](.github/s
 
 When a pull request adds a job to a workflow, add its name to the required checks in the ruleset file in the same pull request.
 
+## Adding a feature end to end
+
+1. Shared rules (limits, roles, response shapes) go in `packages/shared` first, so both apps use one definition.
+2. In `apps/backend/src/modules/<module>`: the DTOs, the service (the rules and database access of that module), the controller and the module file, registered in `app.module.ts`. A schema change comes with its migration.
+3. Tests with it: a unit test for the service rules and an end-to-end spec in `apps/backend/test/e2e` for the route and its answer codes.
+4. Run `pnpm api:generate` to rebuild `docs/openapi.json` and the typed client, and commit what it changes.
+5. In `apps/web/src/features/<feature>`: `api` (typed calls), `hooks` (queries and mutations), `lib` (pure logic and its tests) and `components`; the route goes in `src/router.tsx` and its page in `src/pages`. Something two features share goes in `src/lib` or `src/components`.
+6. Add the module or feature to the codemap in `docs/architecture.md`, run `pnpm docs:check`, and record a design decision in `docs/decisions.md`.
+7. Run `pnpm check:changed` before each commit and the full check under "Before pushing" before pushing.
+
 ## Conventions
 
 Rules for code, the API contract, the database and the UI are in [AGENTS.md](AGENTS.md); the reasons behind the larger choices are in [docs/decisions.md](docs/decisions.md).
