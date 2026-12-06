@@ -4,6 +4,7 @@ import { Button } from "@repo/ui/components/button";
 
 import type { TaskSuggestion } from "@/features/ai/lib/generate-form";
 import { PriorityTag } from "@/features/tasks/components/priority-tag";
+import { keyed } from "@/lib/keyed";
 
 type SuggestionListProps = {
   tasks: TaskSuggestion[];
@@ -25,11 +26,8 @@ export function SuggestionList({
         {tasks.length} suggested tasks
       </h3>
       <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto">
-        {tasks.map((task, index) => (
-          <li
-            key={`${index}-${task.title}`}
-            className="rounded-xl border bg-card p-3.5"
-          >
+        {keyed(tasks, (t) => t.title).map(({ key, item: task }) => (
+          <li key={key} className="rounded-xl border bg-card p-3.5">
             <div className="flex items-start justify-between gap-2">
               <p className="text-sm font-medium">{task.title}</p>
               <div className="flex items-center gap-2">
