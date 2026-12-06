@@ -20,7 +20,7 @@
     "db:runtime-role": "tsx --env-file=.env scripts/create-runtime-role.ts",
     "export:openapi": "node --env-file=.env.example dist/export-openapi",
     "test:changed": "vitest run --passWithNoTests --changed HEAD~1",
-    "generate": "node scripts/generate.mjs",
+    "generate": "prisma generate",
     "postinstall": "prisma generate"
   },
   "dependencies": {
