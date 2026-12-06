@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link, Navigate, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -21,6 +22,8 @@ import {
 } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
 
+import { Turnstile } from "@/components/turnstile";
+import { env } from "@/env";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { authClient } from "@/lib/auth-client";
 import { APP_HOME } from "@/lib/routes";
@@ -40,6 +43,7 @@ type Schema = z.infer<typeof schema>;
 export function SignUpPage() {
   usePageTitle("Create account");
   const navigate = useNavigate();
+  const [token, setToken] = useState<string | null>(null);
   const { data: session } = authClient.useSession();
   const form = useForm<Schema>({
     resolver: zodResolver(schema),
@@ -50,7 +54,10 @@ export function SignUpPage() {
   if (session) return <Navigate to={APP_HOME} replace />;
 
   async function onSubmit(data: Schema) {
-    const { error } = await authClient.signUp.email(data);
+    const { error } = await authClient.signUp.email(
+      data,
+      token ? { headers: { "x-captcha-response": token } } : undefined,
+    );
     if (error) {
       toast.error(error.message ?? "Sign up failed");
       return;
@@ -130,7 +137,14 @@ export function SignUpPage() {
                   </Field>
                 )}
               />
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Turnstile onToken={setToken} />
+              <Button
+                type="submit"
+                disabled={
+                  form.formState.isSubmitting ||
+                  (env.turnstileSiteKey !== null && token === null)
+                }
+              >
                 {form.formState.isSubmitting
                   ? "Creating account..."
                   : "Create account"}
