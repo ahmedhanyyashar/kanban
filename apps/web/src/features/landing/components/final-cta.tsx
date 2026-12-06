@@ -39,7 +39,7 @@ export const FinalCTA = () => (
           <ButtonLink to="/sign-up" size="lg">
             Get started <ArrowRight />
           </ButtonLink>
-          <ButtonLink to="/sign-in" size="lg" variant="outline">
+          <ButtonLink to="/sign-in?demo=1" size="lg" variant="outline">
             Live demo
           </ButtonLink>
         </div>
