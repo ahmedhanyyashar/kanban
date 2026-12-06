@@ -17,7 +17,7 @@ type Values = z.infer<typeof schema>;
 
 type MemberInviteFormProps = {
   /** Resolves with the person added; rejects with the reason it failed. */
-  onInvite: (email: string) => Promise<{ name: string }>;
+  onInvite: (email: string) => Promise<{ email: string }>;
 };
 
 export function MemberInviteForm({ onInvite }: MemberInviteFormProps) {
@@ -29,7 +29,7 @@ export function MemberInviteForm({ onInvite }: MemberInviteFormProps) {
   async function submit({ email }: Values) {
     try {
       const member = await onInvite(email);
-      toast.success(`${member.name} added`);
+      toast.success(`${member.email} invited`);
       form.reset();
     } catch (error) {
       toast.error(errorMessage(error, "Could not add that person. Try again."));

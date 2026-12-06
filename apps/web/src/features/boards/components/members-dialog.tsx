@@ -15,7 +15,7 @@ type MembersDialogProps = {
   members: BoardMember[];
   /** Owners and admins can invite and remove; everyone else only sees the list. */
   canManage: boolean;
-  onInvite: (email: string) => Promise<{ name: string }>;
+  onInvite: (email: string) => Promise<{ email: string }>;
   onRemove: (userId: string) => void;
 };
 

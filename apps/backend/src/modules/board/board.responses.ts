@@ -37,6 +37,12 @@ export class ActivityListResponseDto extends createZodDto(
   envelope(z.object({ activities: z.array(activitySchema) })),
 ) {}
 
-export class MemberResponseDto extends createZodDto(
-  envelope(z.object({ member: memberSchema })),
+/** What an invite answers: only what the manager typed, the same for an address with an account and one without. */
+export const invitedSchema = z.object({
+  email: z.string(),
+  role: boardRoleSchema,
+});
+
+export class InviteResponseDto extends createZodDto(
+  envelope(z.object({ member: invitedSchema })),
 ) {}

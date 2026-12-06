@@ -94,11 +94,24 @@ describe("inviting people", () => {
 
   it("answers an email with no account as it answers one with an account, and adds nobody", async () => {
     const before = (await membersOf()).length;
-    const res = await api.call("alice", "post", members(), {
+    const unknown = await api.call("alice", "post", members(), {
       email: "nobody-here@example.com",
     });
-    expect(res.status).toBe(201);
+    expect(unknown.status).toBe(201);
     expect(await membersOf()).toHaveLength(before);
+    const known = await api.call("alice", "post", members(), {
+      email: api.emailOf("bob"),
+    });
+    expect(known.status).toBe(201);
+    const keys = (body: unknown) =>
+      Object.keys(
+        z.object({ member: z.record(z.string(), z.unknown()) }).parse(body)
+          .member,
+      );
+    expect(keys(unknown.data)).toEqual(keys(known.data));
+    expect(unknown.data).toEqual({
+      member: { email: "nobody-here@example.com", role: "member" },
+    });
   });
 
   it("adds once, takes a repeat invite without a second entry, and changes the role", async () => {

@@ -443,19 +443,14 @@ export interface components {
              */
             role: "admin" | "member";
         };
-        MemberResponseDto: {
+        InviteResponseDto: {
             /** @enum {boolean} */
             success: true;
             data: {
                 member: {
-                    id: string;
-                    name: string;
                     email: string;
-                    image: string | null;
                     /** @enum {string} */
                     role: "owner" | "admin" | "member";
-                    /** Format: date-time */
-                    joinedAt?: string;
                 };
             };
         };
@@ -1071,7 +1066,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MemberResponseDto"];
+                    "application/json": components["schemas"]["InviteResponseDto"];
                 };
             };
             /** @description Invalid input */
