@@ -14,7 +14,7 @@
     "build:e2e": "vite build --mode e2e --outDir dist-e2e",
     "test:e2e": "pnpm -w exec turbo run build --filter=backend --filter=web^... && pnpm build:e2e && playwright test",
     "test:e2e:report": "playwright show-report .reports/playwright/html",
-    "test:changed": "vitest run --passWithNoTests --changed HEAD^"
+    "test:changed": "vitest run --passWithNoTests --changed HEAD~1"
   },
   "dependencies": {
     "react": "catalog:",
