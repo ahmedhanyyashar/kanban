@@ -12,12 +12,10 @@ import { AppModule } from "@/app.module";
 import { PrismaService } from "@/lib/database/prisma.service";
 import { TaskService } from "@/modules/task/task.service";
 
+import { idOf, ORIGIN, PASSWORD, run } from "./helpers";
+
 // Real HTTP and a real (throwaway) database: what a mock cannot prove is that the database itself
 // refuses a wrong pair, that a failed last write leaves nothing behind, and that a delete is complete.
-
-const ORIGIN = "http://localhost:3100";
-const PASSWORD = "password1234";
-const run = Date.now();
 
 let app: INestApplication;
 let prisma: PrismaService;
@@ -25,7 +23,6 @@ const cookies: Record<string, string> = {};
 const ids: Record<string, string> = {};
 
 const data = z.object({ success: z.literal(true), data: z.unknown() });
-const idOf = z.object({ id: z.string() });
 
 async function call(
   who: string,

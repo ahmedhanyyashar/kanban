@@ -72,3 +72,28 @@ export class Api {
 }
 
 export const idOf = z.object({ id: z.string() });
+
+/** A board's detail answer: its columns, in order. */
+export const boardDetail = z.object({
+  board: z.object({
+    id: z.string(),
+    title: z.string(),
+    description: z.string().nullable().optional(),
+    color: z.string().nullable().optional(),
+    columns: z.array(
+      z.object({ id: z.string(), title: z.string(), position: z.number() }),
+    ),
+  }),
+});
+
+/** Creates a board as `who` and returns its id and the ids of its first columns. */
+export async function createBoard(api: Api, who: string, title: string) {
+  const made = await api.call(who, "post", "/boards", { title });
+  expect(made.status).toBe(201);
+  const id = z.object({ board: idOf }).parse(made.data).board.id;
+  const detail = await api.call(who, "get", `/boards/${id}`);
+  const columnIds = boardDetail
+    .parse(detail.data)
+    .board.columns.map((c) => c.id);
+  return { id, columnIds };
+}
