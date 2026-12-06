@@ -27,6 +27,8 @@ type ColumnProps = {
   onRename: (columnId: string, title: string) => void;
   onDelete: (columnId: string) => void;
   onAiGenerate: (columnId: string) => void;
+  /** Said inside the column while it has no task. */
+  emptyMessage: string;
 };
 
 export function Column({
@@ -38,6 +40,7 @@ export function Column({
   onRename,
   onDelete,
   onAiGenerate,
+  emptyMessage,
 }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
   const accent = columnAccent(index);
@@ -90,6 +93,11 @@ export function Column({
       >
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           <ul className="flex flex-col gap-2.5">{children}</ul>
+          {taskIds.length === 0 && (
+            <p className="px-2 py-3 text-center text-sm text-muted-foreground">
+              {emptyMessage}
+            </p>
+          )}
         </SortableContext>
         <Button variant="ghost" size="sm" onClick={() => onAddTask(column.id)}>
           <Plus /> Add task

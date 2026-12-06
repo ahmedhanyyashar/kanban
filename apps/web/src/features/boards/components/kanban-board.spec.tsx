@@ -24,12 +24,21 @@ const task = (id: string, columnId: string, title: string): BoardTask => ({
 
 const tasks = [task("t1", "c1", "Write docs"), task("t2", "c2", "Ship it")];
 
-function renderBoard(onTaskClick = vi.fn()) {
+function renderBoard(
+  onTaskClick = vi.fn(),
+  extra: {
+    tasks?: typeof tasks;
+    filtering?: boolean;
+    totalTasks?: number;
+  } = {},
+) {
   const noop = vi.fn();
   const view = render(
     <KanbanBoard
       columns={columns}
-      tasks={tasks}
+      tasks={extra.tasks ?? tasks}
+      {...(extra.filtering !== undefined && { filtering: extra.filtering })}
+      {...(extra.totalTasks !== undefined && { totalTasks: extra.totalTasks })}
       onTaskClick={onTaskClick}
       onMoveTask={noop}
       onAddTask={noop}
@@ -58,5 +67,24 @@ describe("KanbanBoard accessibility", () => {
       key: "Enter",
     });
     expect(onTaskClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("KanbanBoard empty states", () => {
+  it("says an empty column has no tasks", () => {
+    renderBoard(vi.fn(), { tasks: tasks.slice(0, 1) });
+    expect(screen.getAllByText("No tasks yet.").length).toBeGreaterThan(0);
+  });
+
+  it("says a filter hides tasks rather than that there are none", () => {
+    renderBoard(vi.fn(), { tasks: [], filtering: true, totalTasks: 2 });
+    expect(
+      screen.getAllByText("No tasks here match the filters.").length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("greets a board with no tasks at all", () => {
+    renderBoard(vi.fn(), { tasks: [], totalTasks: 0 });
+    expect(screen.getByText(/This board has no tasks yet/)).toBeTruthy();
   });
 });
