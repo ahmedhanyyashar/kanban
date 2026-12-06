@@ -41,6 +41,7 @@ export function typescript({ root }) {
   return defineConfig(
     globalIgnores([
       "dist/**",
+      "dist-e2e/**",
       "build/**",
       "coverage/**",
       ".turbo/**",

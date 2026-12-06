@@ -50,8 +50,9 @@ export default defineConfig({
         ]
       : []),
     {
-      // the built app, served by vite preview
-      command: "pnpm start",
+      // the app built for these specs (`pnpm build:e2e`, which points it at the API on 3001), served by vite preview
+      command:
+        "pnpm exec vite preview --port 3100 --strictPort --outDir dist-e2e",
       url: "http://localhost:3100",
       reuseExistingServer: !process.env["CI"],
     },
