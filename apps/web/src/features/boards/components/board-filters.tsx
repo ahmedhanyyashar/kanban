@@ -11,7 +11,7 @@ import {
 } from "@repo/ui/components/select";
 
 import type { TaskFilters } from "@/features/boards/lib/filter-tasks";
-import { PRIORITIES, priorityMeta } from "@/features/tasks/lib/priority";
+import { PRIORITIES, priorityMeta } from "@/lib/priority";
 
 type BoardFiltersProps = {
   filters: TaskFilters;

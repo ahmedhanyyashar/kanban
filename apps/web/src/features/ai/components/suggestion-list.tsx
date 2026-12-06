@@ -2,8 +2,8 @@ import { Plus } from "lucide-react";
 
 import { Button } from "@repo/ui/components/button";
 
+import { PriorityTag } from "@/components/priority-tag";
 import type { TaskSuggestion } from "@/features/ai/lib/generate-form";
-import { PriorityTag } from "@/features/tasks/components/priority-tag";
 import { keyed } from "@/lib/keyed";
 
 type SuggestionListProps = {

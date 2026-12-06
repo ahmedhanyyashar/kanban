@@ -1,7 +1,7 @@
 import { Badge } from "@repo/ui/components/badge";
 import { cn } from "@repo/ui/lib/utils";
 
-import { priorityMeta, type Priority } from "@/features/tasks/lib/priority";
+import { priorityMeta, type Priority } from "@/lib/priority";
 
 export function PriorityTag({ priority }: { priority: Priority }) {
   const meta = priorityMeta[priority];

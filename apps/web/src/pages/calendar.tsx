@@ -7,7 +7,6 @@ import { Skeleton } from "@repo/ui/components/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 
 import { LoadError } from "@/components/load-error";
-import { PRIORITIES, priorityMeta } from "@/features/tasks/lib/priority";
 import { CalendarGrid } from "@/features/workspace/components/calendar-grid";
 import { useWorkspace } from "@/features/workspace/hooks/use-workspace";
 import {
@@ -20,6 +19,7 @@ import {
   todayKey,
 } from "@/features/workspace/lib/calendar";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { PRIORITIES, priorityMeta } from "@/lib/priority";
 
 export function CalendarPage() {
   usePageTitle("Calendar");

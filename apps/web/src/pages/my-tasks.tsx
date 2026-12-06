@@ -22,7 +22,6 @@ import { Skeleton } from "@repo/ui/components/skeleton";
 
 import { LoadError } from "@/components/load-error";
 import { filterTasks } from "@/features/boards/lib/filter-tasks";
-import { PRIORITIES, priorityMeta } from "@/features/tasks/lib/priority";
 import { MyTaskRow } from "@/features/workspace/components/my-task-row";
 import { StatCard } from "@/features/workspace/components/stat-card";
 import { useWorkspace } from "@/features/workspace/hooks/use-workspace";
@@ -33,6 +32,7 @@ import {
 } from "@/features/workspace/lib/my-tasks";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { authClient } from "@/lib/auth-client";
+import { PRIORITIES, priorityMeta } from "@/lib/priority";
 
 const ANY = "";
 

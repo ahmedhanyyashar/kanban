@@ -7,10 +7,10 @@ import { Badge } from "@repo/ui/components/badge";
 import { Card, CardContent } from "@repo/ui/components/card";
 import { cn } from "@repo/ui/lib/utils";
 
-import { PriorityTag } from "@/features/tasks/components/priority-tag";
+import { PriorityTag } from "@/components/priority-tag";
 import { formatDueDate } from "@/features/tasks/lib/due-date";
-import type { Priority } from "@/features/tasks/lib/priority";
 import { UserAvatar } from "@/features/users/components/user-avatar";
+import type { Priority } from "@/lib/priority";
 
 import { TaskMoveMenu } from "./task-move-menu";
 

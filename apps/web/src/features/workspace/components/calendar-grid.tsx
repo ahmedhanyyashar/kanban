@@ -2,9 +2,9 @@ import { Link } from "react-router";
 
 import { cn } from "@repo/ui/lib/utils";
 
-import { priorityMeta } from "@/features/tasks/lib/priority";
 import type { CalendarDay } from "@/features/workspace/lib/calendar";
 import type { WorkspaceTask } from "@/features/workspace/lib/workspace";
+import { priorityMeta } from "@/lib/priority";
 
 const WEEKDAYS = [
   { short: "S", long: "Sunday" },

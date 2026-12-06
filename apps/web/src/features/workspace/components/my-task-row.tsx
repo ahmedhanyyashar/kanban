@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { Badge } from "@repo/ui/components/badge";
 import { cn } from "@repo/ui/lib/utils";
 
-import { PriorityTag } from "@/features/tasks/components/priority-tag";
+import { PriorityTag } from "@/components/priority-tag";
 import { formatDueDate } from "@/features/tasks/lib/due-date";
 import { isDone } from "@/features/workspace/lib/my-tasks";
 import type { WorkspaceTask } from "@/features/workspace/lib/workspace";
