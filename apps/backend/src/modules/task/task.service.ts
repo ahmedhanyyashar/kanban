@@ -251,6 +251,16 @@ export class TaskService {
     let entry: ActivityEntryRow | null = null;
 
     const task = await this.prisma.$transaction(async (tx) => {
+      // hold the column so a delete of it waits, and recheck it once held
+      await lockColumn(tx, dto.columnId);
+      const target = await tx.column.findFirst({
+        where: { id: dto.columnId, boardId },
+        select: { id: true },
+      });
+      if (!target) {
+        throw new BadRequestException("Column does not belong to this board");
+      }
+
       const updated = await tx.task.update({
         where: { id: taskId },
         data: {

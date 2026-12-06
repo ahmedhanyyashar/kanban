@@ -273,27 +273,43 @@ describe("one action is all or nothing", () => {
     expect(task.columnId).toBe(from?.id);
   });
 
-  it("never fails with a server error when a move and the delete of its column are sent together", async () => {
-    const { boardId, columns } = await newBoard("Move while deleting");
-    const [from, target] = columns;
-    const created = await call("owner", "post", `/boards/${boardId}/tasks`, {
-      title: "Racer",
-      columnId: from?.id,
-    });
-    const taskId = z.object({ task: idOf }).parse(created.data).task.id;
-    const [moved, removed] = await Promise.all([
-      call("owner", "patch", `/boards/${boardId}/tasks/${taskId}/move`, {
-        columnId: target?.id,
-        position: 0,
-      }),
-      call("owner", "delete", `/boards/${boardId}/columns/${target?.id}`),
-    ]);
-    expect(removed.status).toBe(200);
-    // the move landed before the delete, was refused as an unknown column (400), or met the
-    // deleted column between the check and the write (409 from the foreign key); never a 5xx
-    expect([200, 400, 409]).toContain(moved.status);
-    const left = await prisma.task.findUnique({ where: { id: taskId } });
-    if (moved.status !== 200) expect(left?.columnId).toBe(from?.id);
+  it("answers 400 to the move or to the delete, never 409 or 5xx, when they are sent together", async () => {
+    for (let round = 0; round < 5; round += 1) {
+      const { boardId, columns } = await newBoard(
+        `Move while deleting ${round}`,
+      );
+      const [from, target] = columns;
+      const created = await call("owner", "post", `/boards/${boardId}/tasks`, {
+        title: "Racer",
+        columnId: from?.id,
+      });
+      const taskId = z.object({ task: idOf }).parse(created.data).task.id;
+      const [moved, removed] = await Promise.all([
+        call("owner", "patch", `/boards/${boardId}/tasks/${taskId}/move`, {
+          columnId: target?.id,
+          position: 0,
+        }),
+        call("owner", "delete", `/boards/${boardId}/columns/${target?.id}`),
+      ]);
+      const left = await prisma.task.findUniqueOrThrow({
+        where: { id: taskId },
+      });
+      const column = await prisma.column.findUnique({
+        where: { id: target?.id ?? "" },
+      });
+      if (moved.status === 200) {
+        // the move came first: the column keeps the task and the delete is refused
+        expect(removed.status).toBe(400);
+        expect(left.columnId).toBe(target?.id);
+        expect(column).not.toBeNull();
+      } else {
+        // the delete came first: the move is refused and the task stays
+        expect(moved.status).toBe(400);
+        expect(removed.status).toBe(200);
+        expect(left.columnId).toBe(from?.id);
+        expect(column).toBeNull();
+      }
+    }
   });
 
   it("removes every child when a board is deleted", async () => {
