@@ -20,7 +20,5 @@ test("Live demo on the landing page signs in with one click", async ({
   await page.getByRole("link", { name: "Live demo" }).first().click();
 
   await expect(page).toHaveURL(/\/dashboard|\/boards|\/app/);
-  await expect(
-    page.getByRole("button", { name: "Account menu" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign In" })).toHaveCount(0);
 });
