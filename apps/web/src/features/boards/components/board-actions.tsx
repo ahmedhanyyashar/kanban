@@ -1,4 +1,4 @@
-import { Activity, FileText, Users } from "lucide-react";
+import { Activity, FileText, Pencil, Trash2, Users } from "lucide-react";
 
 import { Button } from "@repo/ui/components/button";
 
@@ -10,6 +10,10 @@ type BoardActionsProps = {
   onSummary: () => void;
   onMembers: () => void;
   onActivity: () => void;
+  /** Set when the viewer may change the board's name and colour. */
+  onEdit?: () => void;
+  /** Set when the viewer owns the board. */
+  onDelete?: () => void;
 };
 
 /** What can be done with the board as a whole, and who else is here. */
@@ -18,6 +22,8 @@ export function BoardActions({
   onSummary,
   onMembers,
   onActivity,
+  onEdit,
+  onDelete,
 }: BoardActionsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -42,6 +48,16 @@ export function BoardActions({
       <Button variant="outline" onClick={onActivity}>
         <Activity /> Activity
       </Button>
+      {onEdit && (
+        <Button variant="outline" onClick={onEdit}>
+          <Pencil /> Edit board
+        </Button>
+      )}
+      {onDelete && (
+        <Button variant="outline" onClick={onDelete}>
+          <Trash2 /> Delete board
+        </Button>
+      )}
     </div>
   );
 }

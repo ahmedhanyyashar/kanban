@@ -28,20 +28,31 @@ import { errorMessage } from "@/lib/error-message";
 type CreateBoardFormProps = {
   /** Rejects with the reason when the board could not be created. */
   onCreate: (input: BoardInput) => Promise<void>;
+  /** What the fields start with; empty for a new board. */
+  initial?: BoardFormValues;
+  submitLabel?: string;
+  successMessage?: string;
+  failureMessage?: string;
 };
 
-export function CreateBoardForm({ onCreate }: CreateBoardFormProps) {
+export function CreateBoardForm({
+  onCreate,
+  initial = emptyBoardForm,
+  submitLabel = "Create board",
+  successMessage = "Board created",
+  failureMessage = "The board could not be created.",
+}: CreateBoardFormProps) {
   const form = useForm<BoardFormValues>({
     resolver: zodResolver(boardFormSchema),
-    defaultValues: emptyBoardForm,
+    defaultValues: initial,
   });
 
   async function submit(values: BoardFormValues) {
     try {
       await onCreate(toBoardInput(values));
-      toast.success("Board created");
+      toast.success(successMessage);
     } catch (error) {
-      toast.error(errorMessage(error, "The board could not be created."));
+      toast.error(errorMessage(error, failureMessage));
     }
   }
 
@@ -124,7 +135,7 @@ export function CreateBoardForm({ onCreate }: CreateBoardFormProps) {
             Cancel
           </DialogClose>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            Create board
+            {submitLabel}
           </Button>
         </DialogFooter>
       </FieldGroup>

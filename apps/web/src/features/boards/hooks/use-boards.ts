@@ -2,9 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   createBoard,
+  deleteBoard,
   getBoard,
   listBoards,
+  updateBoard,
   type CreateBoardBody,
+  type UpdateBoardBody,
 } from "@/features/boards/api/boards";
 import { boardKeys } from "@/features/boards/api/keys";
 
@@ -24,6 +27,29 @@ export function useCreateBoard() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CreateBoardBody) => createBoard(body),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: boardKeys.list() }),
+  });
+}
+
+/** Rename, recolour or re-describe a board; rejects with the reason for the form to report. */
+export function useUpdateBoard(boardId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: UpdateBoardBody) => updateBoard(boardId, body),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: boardKeys.detail(boardId) }),
+        queryClient.invalidateQueries({ queryKey: boardKeys.list() }),
+      ]),
+  });
+}
+
+/** Deletes the board for good; the caller leaves the page, so the board's own cache is left alone. */
+export function useDeleteBoard(boardId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => deleteBoard(boardId),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: boardKeys.list() }),
   });

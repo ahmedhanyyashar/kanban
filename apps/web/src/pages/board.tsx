@@ -1,6 +1,7 @@
-import { Navigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 
 import { canManageMembers } from "@repo/shared/board-role";
+import { ConfirmDeleteDialog } from "@repo/ui/blocks/confirm-delete-dialog";
 import { PageHeader } from "@repo/ui/blocks/page-header";
 import { Skeleton } from "@repo/ui/components/skeleton";
 
@@ -11,6 +12,7 @@ import { AddColumnDialog } from "@/features/boards/components/add-column-dialog"
 import { BoardActions } from "@/features/boards/components/board-actions";
 import { BoardFilters } from "@/features/boards/components/board-filters";
 import { BoardUnavailable } from "@/features/boards/components/board-unavailable";
+import { EditBoardDialog } from "@/features/boards/components/edit-board-dialog";
 import { KanbanBoard } from "@/features/boards/components/kanban-board";
 import { MembersDialog } from "@/features/boards/components/members-dialog";
 import { useBoardPage } from "@/features/boards/hooks/use-board-page";
@@ -26,6 +28,7 @@ export function BoardPage() {
 
 function BoardContent({ boardId }: { boardId: string }) {
   const page = useBoardPage(boardId);
+  const navigate = useNavigate();
   usePageTitle(page.board.data?.board.title ?? "Board");
   const { data, isPending, isError, error, refetch } = page.board;
 
@@ -60,6 +63,12 @@ function BoardContent({ boardId }: { boardId: string }) {
             onSummary={() => page.setDialog({ kind: "summary" })}
             onMembers={() => page.setDialog({ kind: "members" })}
             onActivity={() => page.setDialog({ kind: "activity" })}
+            {...(canManageMembers(role) && {
+              onEdit: () => page.setDialog({ kind: "edit" }),
+            })}
+            {...(role === "owner" && {
+              onDelete: () => page.setDialog({ kind: "deleteBoard" }),
+            })}
           />
         }
       />
@@ -142,6 +151,24 @@ function BoardContent({ boardId }: { boardId: string }) {
         activities={page.activities}
         failed={page.activitiesFailed}
         onRetry={page.retryActivities}
+      />
+      <EditBoardDialog
+        open={dialog?.kind === "edit"}
+        onOpenChange={onOpenChange}
+        board={board}
+        onSave={page.saveBoard}
+      />
+      <ConfirmDeleteDialog
+        open={dialog?.kind === "deleteBoard"}
+        onOpenChange={onOpenChange}
+        title="Delete this board?"
+        description={`"${board.title}", its columns and its tasks will be deleted for good.`}
+        confirmLabel="Delete board"
+        onConfirm={() =>
+          void page.removeBoard().then((deleted) => {
+            if (deleted) void navigate(APP_HOME, { replace: true });
+          })
+        }
       />
       <AddColumnDialog
         open={dialog?.kind === "addColumn"}
