@@ -25,6 +25,7 @@ Short records of the choices that shaped the code: what was chosen, why, and wha
 19. [Smaller deviations from the stack defaults](#19-smaller-deviations-from-the-stack-defaults)
 20. [The model features are single calls that return a draft](#20-the-model-features-are-single-calls-that-return-a-draft)
 21. [Test strategy: what each layer covers](#21-test-strategy-what-each-layer-covers)
+22. [Backend modules reach each other only through services](#22-backend-modules-reach-each-other-only-through-services)
 
 ## 1. Where it runs
 
@@ -187,3 +188,10 @@ Each is a choice with the default as the other candidate.
 - **A flaky test is not retried into a pass.** It is fixed or deleted in the same pull request that finds it. The browser run retries once in CI only so that one infrastructure hiccup does not hide a real failure; a test that passes only on retry is flaky.
 - **Order:** tests must not depend on each other. Run `pnpm --filter backend exec vitest run --sequence.shuffle` and the same for `web` before changing shared test setup; a failure that appears only in a random order is a test that leaks state.
 - **Consequences:** the cost of a run grows with the browser layer, which is why it runs in CI and on request, not on each commit.
+
+## 22. Backend modules reach each other only through services
+
+- **Decision:** a backend module reads and writes the tables it owns and nothing else. When it needs another module's data it calls that module's service, which exposes narrow methods such as "does this column exist" or "how many tasks does it hold". The activity module already works this way. Today the column, task and board services also read each other's tables inside a transaction (`tx.task`, `tx.column`), and some import the board gateway and guard directly; these are known and are to be removed in a separate change, not by the next feature.
+- **Why:** the owning module can then change its table and its rules in one place, and a test of a module needs only that module's service. The cost of leaving it is that a column or task rule has two homes.
+- **Alternatives:** one shared repository for every table (a single place to look, and no ownership); leaving reads open and writes closed (the rule is hard to state and to check).
+- **Consequences:** until this is changed, a change to the column, task or board tables is checked in all three services. New code follows the rule and does not add cross-table access.
