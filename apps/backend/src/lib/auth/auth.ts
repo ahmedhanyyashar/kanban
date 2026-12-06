@@ -11,6 +11,11 @@ import type { PrismaClient } from "@/generated/prisma/client";
 
 import { avatarAllowed } from "./avatar";
 import { assertNotBreached } from "./breached-password";
+import {
+  SESSION_IDLE_SECONDS,
+  SESSION_RENEW_SECONDS,
+  makeRoomForSession,
+} from "./session-policy";
 
 function checkAvatar<T extends { image?: string | null | undefined }>(user: T) {
   if (!avatarAllowed(user.image))
@@ -29,8 +34,8 @@ export function createAuth(db: PrismaClient) {
     baseURL: env.BETTER_AUTH_URL,
     database: prismaAdapter(db, { provider: "postgresql" }),
     // Decided, not defaulted: passwords are hashed with scrypt (the library's), at least 10 characters
-    // (the longest a person may choose is the library's 128), and a session lasts 7 days, renewed at most once
-    // a day while it is used. The cookie is first-party, HttpOnly, Secure over HTTPS and SameSite=Lax, and a
+    // (the longest a person may choose is the library's 128), and a session unused for 2 days ends (each use renews
+    // it, at most once an hour) and a person has at most 5 live sessions (session-policy.ts). The cookie is first-party, HttpOnly, Secure over HTTPS and SameSite=Lax, and a
     // write from an origin outside the trusted list is refused (the library's origin check).
     emailAndPassword: {
       enabled: true,
@@ -38,8 +43,8 @@ export function createAuth(db: PrismaClient) {
       maxPasswordLength: PASSWORD_LENGTH.max,
     },
     session: {
-      expiresIn: 60 * 60 * 24 * 7,
-      updateAge: 60 * 60 * 24,
+      expiresIn: SESSION_IDLE_SECONDS,
+      updateAge: SESSION_RENEW_SECONDS,
     },
     // Better Auth limits only in production unless told to; guessing a password is slowed in every environment (SR-06)
     rateLimit: {
@@ -73,6 +78,14 @@ export function createAuth(db: PrismaClient) {
     },
     // An avatar address is shown to other members' browsers, so it cannot point at a server the member runs.
     databaseHooks: {
+      session: {
+        create: {
+          before: async (session) => {
+            await makeRoomForSession(db, session.userId);
+            return { data: session };
+          },
+        },
+      },
       user: {
         create: { before: (user) => Promise.resolve(checkAvatar(user)) },
         update: { before: (user) => Promise.resolve(checkAvatar(user)) },
