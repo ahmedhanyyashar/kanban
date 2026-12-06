@@ -4,17 +4,9 @@ import { toast } from "sonner";
 
 import { Button } from "@repo/ui/components/button";
 import { DialogClose, DialogFooter } from "@repo/ui/components/dialog";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@repo/ui/components/field";
-import { Input } from "@repo/ui/components/input";
-import { Textarea } from "@repo/ui/components/textarea";
+import { FieldGroup, FieldLegend, FieldSet } from "@repo/ui/components/field";
 
+import { TextField } from "@/components/text-field";
 import {
   BOARD_COLORS,
   boardFormSchema,
@@ -62,41 +54,19 @@ export function CreateBoardForm({
       noValidate
     >
       <FieldGroup>
-        <Controller
+        <TextField
+          control={form.control}
           name="title"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Board name</FieldLabel>
-              <Input
-                {...field}
-                id={field.name}
-                placeholder="Product Roadmap"
-                aria-invalid={fieldState.invalid}
-                aria-required
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          label="Board name"
+          placeholder="Product Roadmap"
+          required={true}
         />
-        <Controller
-          name="description"
+        <TextField
           control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>
-                Description (optional)
-              </FieldLabel>
-              <Textarea
-                {...field}
-                id={field.name}
-                rows={3}
-                placeholder="What is this board about?"
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
+          name="description"
+          label="Description (optional)"
+          rows={3}
+          placeholder="What is this board about?"
         />
         <Controller
           name="color"

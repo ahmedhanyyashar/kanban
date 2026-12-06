@@ -13,7 +13,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@repo/ui/components/field";
-import { Input } from "@repo/ui/components/input";
 import {
   Select,
   SelectContent,
@@ -21,8 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@repo/ui/components/select";
-import { Textarea } from "@repo/ui/components/textarea";
 
+import { TextField } from "@/components/text-field";
 import {
   taskFormSchema,
   toFormValues,
@@ -101,39 +100,19 @@ export function TaskForm({
         noValidate
       >
         <FieldGroup>
-          <Controller
+          <TextField
+            control={form.control}
             name="title"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Title</FieldLabel>
-                <Input
-                  {...field}
-                  id={field.name}
-                  placeholder="What needs to be done?"
-                  aria-invalid={fieldState.invalid}
-                  aria-required
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
+            label="Title"
+            placeholder="What needs to be done?"
+            required={true}
           />
-          <Controller
-            name="description"
+          <TextField
             control={form.control}
-            render={({ field }) => (
-              <Field>
-                <FieldLabel htmlFor={field.name}>Description</FieldLabel>
-                <Textarea
-                  {...field}
-                  id={field.name}
-                  rows={4}
-                  placeholder="Add more detail…"
-                />
-              </Field>
-            )}
+            name="description"
+            label="Description"
+            rows={4}
+            placeholder="Add more detail…"
           />
 
           <div className="grid grid-cols-2 gap-4">
@@ -143,15 +122,11 @@ export function TaskForm({
               label="Priority"
               options={priorities}
             />
-            <Controller
-              name="dueDate"
+            <TextField
               control={form.control}
-              render={({ field }) => (
-                <Field>
-                  <FieldLabel htmlFor={field.name}>Due date</FieldLabel>
-                  <Input {...field} id={field.name} type="date" />
-                </Field>
-              )}
+              name="dueDate"
+              label="Due date"
+              type="date"
             />
           </div>
 

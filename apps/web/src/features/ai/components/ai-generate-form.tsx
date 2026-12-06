@@ -5,13 +5,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@repo/ui/components/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@repo/ui/components/field";
-import { Input } from "@repo/ui/components/input";
+import { Field, FieldGroup, FieldLabel } from "@repo/ui/components/field";
 import {
   Select,
   SelectContent,
@@ -20,6 +14,7 @@ import {
   SelectValue,
 } from "@repo/ui/components/select";
 
+import { TextField } from "@/components/text-field";
 import {
   generateFormSchema,
   TASK_COUNTS,
@@ -106,24 +101,12 @@ export function AiGenerateForm({
         noValidate
       >
         <FieldGroup>
-          <Controller
-            name="goal"
+          <TextField
             control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Project goal</FieldLabel>
-                <Input
-                  {...field}
-                  id={field.name}
-                  placeholder="e.g. Build an e-commerce checkout flow"
-                  aria-invalid={fieldState.invalid}
-                  aria-required
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
-            )}
+            name="goal"
+            label="Project goal"
+            placeholder="e.g. Build an e-commerce checkout flow"
+            required={true}
           />
           <div className="grid grid-cols-2 gap-4">
             <OptionField
