@@ -12,7 +12,7 @@ A collaborative kanban board with AI task planning, built as one full-stack Type
 | Limits    | [What it does not do, each with the point at which it would](docs/known-limitations.md); the [vendors it depends on](docs/known-limitations.md#vendors)                                 |
 | Release   | [Changelog](CHANGELOG.md), [release checklist](docs/release-checklist.md), [deploying and rolling back](docs/deploying.md)                                                              |
 
-![Sign in, move a card, draft tasks with AI and watch a teammate's change arrive live](docs/images/demo.gif)
+[![The board; select it to watch a short recording](docs/images/board.png)](docs/images/demo.webm)
 
 ## Screenshots
 
