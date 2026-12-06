@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   ApiError,
+  AI_REQUEST_TIMEOUT_MS,
+  REQUEST_TIMEOUT_MS,
   SESSION_ENDED,
   api,
   unwrap,
+  timeoutFor,
   withTimeout,
 } from "./api-client";
 import { authClient } from "./auth-client";
@@ -92,5 +95,14 @@ describe("a request that is never answered", () => {
       },
     });
     expect(aborts).toBe(true);
+  });
+});
+
+describe("the time a request may take", () => {
+  it("is longer for the AI calls, which wait on a model", () => {
+    const at = (path: string) => new Request(`http://api.test${path}`);
+    expect(timeoutFor(at("/boards/b1"))).toBe(REQUEST_TIMEOUT_MS);
+    expect(timeoutFor(at("/boards/b1/ai/summary"))).toBe(AI_REQUEST_TIMEOUT_MS);
+    expect(AI_REQUEST_TIMEOUT_MS).toBeGreaterThan(30_000);
   });
 });
