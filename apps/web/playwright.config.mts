@@ -4,6 +4,7 @@ const signedIn = [
   "**/ai.spec.ts",
   "**/auth.spec.ts",
   "**/journey.spec.ts",
+  "**/rb5.spec.ts",
   "**/signed-in.spec.ts",
 ];
 

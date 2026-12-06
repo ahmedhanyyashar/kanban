@@ -10,7 +10,7 @@ visitor(
     await page.goto("/sign-up");
     await page.getByLabel("Full name").fill("Ada Lovelace");
     await page.getByLabel("Email").fill(`ada-${Date.now()}@example.com`);
-    await page.getByLabel("Password").fill("password1234");
+    await page.getByLabel("Password").fill("Qv7-lantern-orbit-52");
     await page.getByRole("button", { name: "Create account" }).click();
 
     await page.getByRole("button", { name: "Account menu" }).click();
