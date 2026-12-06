@@ -1,14 +1,29 @@
-# kanban
+# Flowboard
 
-**Flowboard** is a collaborative kanban board with AI task planning. A team organises work in boards of columns and tasks, sees each other's changes the moment they happen, and can describe a goal in a sentence to get a drafted backlog that it reviews before anything is saved.
+A collaborative kanban board with AI task planning, built as one full-stack TypeScript project: a React app and a NestJS API on PostgreSQL, sharing typed contracts.
 
-It is a full-stack TypeScript project: a React single-page app and a NestJS API on PostgreSQL, sharing typed contracts, in one pnpm and Turborepo workspace. Built to be maintained, not only to run: tested at every level, checked for accessibility, and gated by a CI pipeline.
+**[Open the live demo](https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com/sign-in?demo=1)**: one click, no sign-up, a shared sample workspace.
 
-**Live demo: <https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com>** (press **Try the demo** on the sign-in page).
+| Evidence  | Where to look                                                                                                                                                                           |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI        | [Lint, types, tests and build gate every change](.github/workflows/ci.yml), with [security scans](.github/workflows/security.yml) and [accessibility scans](.github/workflows/a11y.yml) |
+| Tests     | Unit tests, API tests on a real PostgreSQL, browser tests in Chromium, Firefox and WebKit, axe scans in both themes, Lighthouse thresholds                                              |
+| Decisions | [Why each main choice was made](docs/decisions.md) and the [system map](docs/architecture.md)                                                                                           |
+| Limits    | [What it does not do, each with the point at which it would](docs/known-limitations.md); the [vendors it depends on](docs/known-limitations.md#vendors)                                 |
+| Release   | [Changelog](CHANGELOG.md), [release checklist](docs/release-checklist.md), [deploying and rolling back](docs/deploying.md)                                                              |
 
 ![Sign in, move a card, draft tasks with AI and watch a teammate's change arrive live](docs/images/demo.gif)
 
-Screenshots are in [docs/images](docs/images): the landing page, the dashboard, the board in both themes and on a phone, and the AI step.
+## Screenshots
+
+|                                                        |                                                            |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| ![Landing page](docs/images/landing.png)               | ![Dashboard](docs/images/dashboard.png)                    |
+| ![The board](docs/images/board.png)                    | ![The board in the dark theme](docs/images/board-dark.png) |
+| ![A task opened from the board](docs/images/task.png)  | ![My tasks](docs/images/my-tasks.png)                      |
+| ![The calendar of due dates](docs/images/calendar.png) | ![The board on a phone](docs/images/board-mobile.png)      |
+
+A short recording of the app is in [docs/images/demo.webm](docs/images/demo.webm). `node scripts/showcase.mjs` retakes the screenshots against a running stack (see the script's header).
 
 ## Features
 
