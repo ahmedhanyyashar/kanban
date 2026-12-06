@@ -4,6 +4,9 @@ packages:
 
 managePackageManagerVersions: false
 
+# every project links the files in the one store instead of copying them (it falls back to a copy across drives)
+packageImportMethod: hardlink
+
 catalog:
   "@ai-sdk/google": ^4.0.121
   "@axe-core/playwright": ^4.14.0
