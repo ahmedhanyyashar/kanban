@@ -12,6 +12,7 @@
     "test": "turbo run test",
     "check-types": "turbo run check-types",
     "docs:check": "node scripts/check-docs.mjs",
+    "bundle:check": "node scripts/check-bundle.mjs",
     "licenses:check": "node scripts/check-licenses.mjs",
     "migrations:lint": "node scripts/lint-migrations.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
