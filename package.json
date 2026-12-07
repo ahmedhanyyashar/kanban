@@ -35,7 +35,7 @@
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
-    "@lhci/cli": "0.16.0",
+    "@lhci/cli": "0.16.1",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "husky": "catalog:",
