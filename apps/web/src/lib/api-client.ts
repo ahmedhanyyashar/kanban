@@ -71,6 +71,10 @@ api.use({
   },
 });
 
+/** What a person is told when the server answers with something the app cannot read. */
+export const MALFORMED_RESPONSE =
+  "The server sent an answer this app cannot read. Try again.";
+
 /** A failed call: the message to show a person, and the HTTP status when the server answered at all. */
 export class ApiError extends Error {
   constructor(
@@ -94,6 +98,7 @@ type ApiResult<Data> = {
  */
 export async function unwrap<Data>(
   request: Promise<ApiResult<Data>>,
+  schema?: { safeParse(input: unknown): { success: boolean } },
 ): Promise<Data> {
   let result: ApiResult<Data>;
   try {
@@ -108,6 +113,10 @@ export async function unwrap<Data>(
       apiErrorMessage(result.error, "Something went wrong. Try again."),
       status,
     );
+  }
+  // an answer that is not the shape the screens read is a failure with a retry, not data
+  if (schema && !schema.safeParse(result.data.data).success) {
+    throw new ApiError(MALFORMED_RESPONSE, result.response?.status);
   }
   return result.data.data;
 }

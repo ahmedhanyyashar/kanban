@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import {
   ApiError,
   AI_REQUEST_TIMEOUT_MS,
   REQUEST_TIMEOUT_MS,
   SESSION_ENDED,
+  MALFORMED_RESPONSE,
   api,
   unwrap,
   timeoutFor,
@@ -124,5 +126,26 @@ describe("the time a request may take", () => {
     expect(timeoutFor(at("/boards/b1"))).toBe(REQUEST_TIMEOUT_MS);
     expect(timeoutFor(at("/boards/b1/ai/summary"))).toBe(AI_REQUEST_TIMEOUT_MS);
     expect(AI_REQUEST_TIMEOUT_MS).toBeGreaterThan(30_000);
+  });
+});
+
+describe("unwrap against a schema", () => {
+  const schema = z.object({ boards: z.array(z.object({ id: z.string() })) });
+  const answered = (data: unknown) =>
+    Promise.resolve({ data: { data }, response: { status: 200 } });
+
+  it("returns an answer that has the expected shape", async () => {
+    await expect(
+      unwrap(answered({ boards: [{ id: "b1" }] }), schema),
+    ).resolves.toEqual({ boards: [{ id: "b1" }] });
+  });
+
+  it("throws an error, not data, for an answer that does not", async () => {
+    await expect(unwrap(answered({ boards: "none" }), schema)).rejects.toThrow(
+      MALFORMED_RESPONSE,
+    );
+    await expect(unwrap(answered("<html>"), schema)).rejects.toBeInstanceOf(
+      ApiError,
+    );
   });
 });
