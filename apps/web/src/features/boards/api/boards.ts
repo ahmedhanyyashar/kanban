@@ -1,6 +1,11 @@
 import type { components } from "@repo/api-client";
 
 import { api, unwrap } from "@/lib/api-client";
+import {
+  activityListSchema,
+  boardDetailSchema,
+  boardListSchema,
+} from "@/lib/api-schemas";
 
 type Schemas = components["schemas"];
 
@@ -13,10 +18,13 @@ export type UpdateBoardBody = Schemas["UpdateBoardDto"];
 export type InviteBody = Schemas["AddBoardMemberDto"];
 
 export const listBoards = () =>
-  unwrap(api.GET("/boards")).then((data) => data.boards);
+  unwrap(api.GET("/boards"), boardListSchema).then((data) => data.boards);
 
 export const getBoard = (boardId: string) =>
-  unwrap(api.GET("/boards/{boardId}", { params: { path: { boardId } } }));
+  unwrap(
+    api.GET("/boards/{boardId}", { params: { path: { boardId } } }),
+    boardDetailSchema,
+  );
 
 export const createBoard = (body: CreateBoardBody) =>
   unwrap(api.POST("/boards", { body })).then((data) => data.board);
@@ -47,6 +55,7 @@ export const getActivities = (boardId: string, limit = 50) =>
     api.GET("/boards/{boardId}/activities", {
       params: { path: { boardId }, query: { limit } },
     }),
+    activityListSchema,
   ).then((data) => data.activities);
 
 export const inviteMember = (boardId: string, body: InviteBody) =>
