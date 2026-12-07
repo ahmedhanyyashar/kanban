@@ -30,18 +30,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
+      # the same check gates a11y.yml and security.yml
       - id: diff
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          # when the range cannot be read (a new branch, a force push), assume code
-          if git diff --name-only "$BASE...$HEAD" > changed.txt 2>/dev/null; then
-            if grep -qvE '\.md$|^docs/' changed.txt; then code=true; else code=false; fi
-          else
-            code=true
-          fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/changes
 
   lint:
     runs-on: ubuntu-latest
