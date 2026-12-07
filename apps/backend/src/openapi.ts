@@ -9,7 +9,7 @@ export function createDocument(app: INestApplication) {
     SwaggerModule.createDocument(
       app,
       new DocumentBuilder()
-        .setTitle("kanban")
+        .setTitle("Flowboard")
         .setVersion("1.0")
         .addCookieAuth(
           "better-auth.session_token",

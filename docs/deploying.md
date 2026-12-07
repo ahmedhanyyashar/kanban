@@ -2,22 +2,23 @@
 
 One container service on [AWS Lightsail](https://aws.amazon.com/lightsail/containers/) runs the API, which also serves the built web app, so both share one address. The database is [Neon](https://neon.com) Postgres. The image is [`apps/backend/Dockerfile`](../apps/backend/Dockerfile).
 
-Live: https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com (sign in with **Try the demo**).
+Live: https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com (sign in with **Try the demo**). This address is the value of `VITE_SITE_URL`; the only other place to update is the **Try the demo** link in the README.
 
 ## Configuration
 
-| Variable                                | Value                                                                                                                                               |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                          | Neon's **direct** connection string (host without `-pooler`) for the role that owns the tables; used to apply migrations at start and to serve      |
-| `MIGRATION_DATABASE_URL`                | Optional. A separate owner-role string for migrations; then `DATABASE_URL` can be a limited run-time role (`pnpm --filter backend db:runtime-role`) |
-| `BETTER_AUTH_SECRET`                    | A random string of 32 characters or more                                                                                                            |
-| `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`    | The service's public address, without a trailing slash                                                                                              |
-| `NODE_ENV`, `TRUST_PROXY`               | `production`, `1`                                                                                                                                   |
-| `LLM_API_KEY`                           | A Google AI Studio key. Without it the AI actions answer "AI is not configured"                                                                     |
-| `LLM_MODEL`                             | Optional. Live runs `gemini-flash-lite-latest`: the default alias is often overloaded, and retired models (`gemini-2.5-*`) are refused for new keys |
-| `VITE_DEMO_EMAIL`, `VITE_DEMO_PASSWORD` | Build arguments, not run-time variables: they add **Try the demo** to sign-in                                                                       |
+| Variable                                | Value                                                                                                                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                          | Neon's **direct** connection string (host without `-pooler`) for the role that owns the tables; used to apply migrations at start and to serve                          |
+| `MIGRATION_DATABASE_URL`                | Optional. A separate owner-role string for migrations; then `DATABASE_URL` can be a limited run-time role (`pnpm --filter backend db:runtime-role`)                     |
+| `BETTER_AUTH_SECRET`                    | A random string of 32 characters or more                                                                                                                                |
+| `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`    | The service's public address, without a trailing slash                                                                                                                  |
+| `NODE_ENV`, `TRUST_PROXY`               | `production`, `1`                                                                                                                                                       |
+| `LLM_API_KEY`                           | A Google AI Studio key. Without it the AI actions answer "AI is not configured"                                                                                         |
+| `LLM_MODEL`                             | Optional. Live runs `gemini-flash-lite-latest`: the default alias is often overloaded, and retired models (`gemini-2.5-*`) are refused for new keys                     |
+| `VITE_DEMO_EMAIL`, `VITE_DEMO_PASSWORD` | Build arguments, not run-time variables: they add **Try the demo** to sign-in                                                                                           |
+| `VITE_SITE_URL`                         | Build argument: the public address without a trailing slash, used by the canonical link, preview cards, `robots.txt` and `sitemap.xml`. Default `http://localhost:3001` |
 
-The container applies pending migrations when it starts, with `MIGRATION_DATABASE_URL` or, when that is unset, `DATABASE_URL`, which is why the direct connection is required. Live runs one owner role. Run-time variables are listed in the service's deployment; the demo arguments are baked into the web build.
+The container applies pending migrations when it starts, with `MIGRATION_DATABASE_URL` or, when that is unset, `DATABASE_URL`, which is why the direct connection is required. Live runs one owner role. Run-time variables are listed in the service's deployment; the demo arguments and `VITE_SITE_URL` are baked into the web build.
 
 ## First time
 
@@ -32,7 +33,7 @@ Needs the AWS CLI (logged in, in the region the account allows), the Lightsail p
 
 ```sh
 docker build -f apps/backend/Dockerfile -t kanban:latest \
-  --build-arg VITE_DEMO_EMAIL=alex@example.com --build-arg VITE_DEMO_PASSWORD=password1234 .
+  --build-arg VITE_DEMO_EMAIL=alex@example.com --build-arg VITE_DEMO_PASSWORD=password1234 \n  --build-arg VITE_SITE_URL=https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com .
 aws lightsail push-container-image --service-name kanban --label app --image kanban:latest
 # the push prints the image reference, for example ":kanban.app.2"
 aws lightsail create-container-service-deployment --service-name kanban \

@@ -31,6 +31,8 @@ ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
 # web bundle and the image layers by design: never pass a real credential here.
 ARG VITE_DEMO_EMAIL
 ARG VITE_DEMO_PASSWORD
+# The public address of the site (no trailing slash): canonical link, preview cards, robots.txt, sitemap.xml.
+ARG VITE_SITE_URL
 RUN pnpm turbo run build --filter=backend --filter=web
 # What the API needs to run and nothing else: its production dependencies, the built workspace
 # packages copied in (no symlinks), and the files listed in its package.json.
