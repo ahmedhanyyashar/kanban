@@ -12,8 +12,26 @@ permissions:
   contents: read
 
 jobs:
+  # Pull requests that change only Markdown or docs/ skip the heavy scans; push and scheduled runs
+  # always run them. None of these scans is a required check, and the diff-reading jobs
+  # (dependency review, secret scan) stay on every pull request.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        uses: ./.github/actions/changes
+
   audit:
     name: Dependency audit
+    needs: [changes]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,6 +42,8 @@ jobs:
 
   licenses:
     name: Licenses and SBOM
+    needs: [changes]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -49,6 +69,8 @@ jobs:
 
   codeql:
     name: CodeQL
+    needs: [changes]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -67,6 +89,8 @@ jobs:
 
   trivy:
     name: Container scan
+    needs: [changes]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
