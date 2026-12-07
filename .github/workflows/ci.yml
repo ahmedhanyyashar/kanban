@@ -96,12 +96,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # the global setup signs up in chromium, so every leg installs it besides its own browser
           - project: chromium
             browser: chromium
           - project: firefox
-            browser: firefox
+            browser: chromium firefox
           - project: webkit
-            browser: webkit
+            browser: chromium webkit
           - project: mobile
             browser: chromium
     # the signed-in specs talk to the real API, which Playwright starts against this database
@@ -134,7 +135,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.project }}
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
         working-directory: apps/web
