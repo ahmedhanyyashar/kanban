@@ -12,18 +12,15 @@ A collaborative kanban board with AI task planning, built as one full-stack Type
 | Limits    | [What it does not do, each with the point at which it would](docs/known-limitations.md); the [vendors it depends on](docs/known-limitations.md#vendors)                                 |
 | Release   | [Changelog](CHANGELOG.md), [release checklist](docs/release-checklist.md), [deploying and rolling back](docs/deploying.md)                                                              |
 
-[![The board; select it to watch a short recording](docs/images/board.png)](docs/images/demo.webm)
+![A walk through the app: sign in with one click, add a task and drag it to another column, plan with AI and see a teammate's change arrive live](docs/images/demo.gif)
 
-## Screenshots
+The same walk-through as [an MP4](docs/images/demo.mp4); all the images are in [docs/images/](docs/images/). `node scripts/record-demo.mjs` records it again and `node scripts/showcase.mjs` retakes the screenshots, each against a running stack (see the script's header).
 
-|                                                        |                                                            |
-| ------------------------------------------------------ | ---------------------------------------------------------- |
-| ![Landing page](docs/images/landing.png)               | ![Dashboard](docs/images/dashboard.png)                    |
-| ![The board](docs/images/board.png)                    | ![The board in the dark theme](docs/images/board-dark.png) |
-| ![A task opened from the board](docs/images/task.png)  | ![My tasks](docs/images/my-tasks.png)                      |
-| ![The calendar of due dates](docs/images/calendar.png) | ![The board on a phone](docs/images/board-mobile.png)      |
+![The board](docs/images/board.png)
 
-A short recording of the app is in [docs/images/demo.webm](docs/images/demo.webm). `node scripts/showcase.mjs` retakes the screenshots against a running stack (see the script's header).
+![A task opened from the board](docs/images/task.png)
+
+![The calendar of due dates](docs/images/calendar.png)
 
 ## Features
 

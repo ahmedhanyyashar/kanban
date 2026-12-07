@@ -14,3 +14,5 @@
 Each app and package has its own README with its scripts and structure: [`apps/backend`](../apps/backend/README.md), [`apps/web`](../apps/web/README.md), [`packages/ui`](../packages/ui/README.md), [`packages/shared`](../packages/shared/README.md) and [`packages/api-client`](../packages/api-client/README.md).
 
 The documents are Markdown in the repository, so they change in the pull request that changes the code.
+
+**Re-recording the demo.** Build the web app with `pnpm --filter web build:e2e`, start the API and `vite preview` as the browser tests do, then run `pnpm demo:record <file.webm>`; set `DEMO_API` and `DEMO_WEB` when they are not on 3001 and 3100. Turn the recording into the files in `docs/images/` with `node <tools>/bin/tools.js video <file.webm> --gif-width 720 --fps 8 --at 3 --out docs/images --name demo` (the GIF must stay under 5 MB). `pnpm exec node scripts/showcase.mjs` retakes the three screenshots.
