@@ -68,3 +68,14 @@ Rules for code, the API contract, the database and the UI are in [AGENTS.md](AGE
 ## Dependency update branches
 
 The maintainer merges or closes each Dependabot branch within one quarter (90 days). A weekly workflow fails and names any branch that is older.
+
+## Delivering a change
+
+Every change reaches `main` through a pull request.
+
+- **Ruleset.** The `main` ruleset requires ten status checks (lint, check-types, test, build, api-contract, api-e2e, web-e2e, lighthouse, commits, a11y), linear history and a pull request. It has no bypass, not even for the owner.
+- **Rebase merges only.** Every commit is kept and gets a new hash. After a pull request merges, rebase the next branch onto the new `main`; its checks run again on the new head. Checks restart on every force-push, so wait for green after each rebase.
+- **End-to-end job.** The end-to-end job runs as four parallel legs plus an aggregate job named `web-e2e`. The aggregate job is the required check.
+- **Commit messages.** The `commits` job rejects body lines over 100 characters. Hooks do not run for commits made without them, so check the message yourself.
+- **Series of pull requests.** Each pull request of a series has to pass the required checks on its own. A stack cut from a history in time order leaves middle pull requests that fail: the sign-up rate limit in the end-to-end run, a stale generated API description, a commit body over 100 characters, or a package install step that needs a database address. Cut at points where each part passes, or put the enabling change first.
+- **Advisories.** Newly published advisories turn Dependency audit, dependency-review and Container scan red on every pull request without any change. Fix them with dependency updates or overrides in their own pull request.
