@@ -63,7 +63,7 @@ Needs the AWS CLI (logged in, in the region the account allows), the Lightsail p
 pnpm deploy:live
 ```
 
-The script builds the image with the demo arguments and the service address as `VITE_SITE_URL`, pushes it, and creates a deployment that copies the current one (containers, environment, ports and public endpoint) with only the image changed. It then waits up to 10 minutes for the service to be `RUNNING` and checks that `/health/ready` answers `ok` and that `/` returns the web app. The environment values only pass through a temporary file that is deleted afterwards; the script never prints them.
+The script builds the image with the demo arguments and the service address as `VITE_SITE_URL`, pushes it, and creates a deployment that copies the current one (containers, environment, ports and public endpoint) with only the image changed. It then waits up to 10 minutes for the service to be `RUNNING` and checks that `/health/ready` answers `ok` and that `/` returns the web app. The environment values only pass through a temporary file that is deleted afterwards; the script never prints them. If an earlier deployment is still activating, it waits for it (up to 10 minutes) before creating the new one, and when creation fails it prints the first line of the error only if that line holds no environment value.
 
 It needs `aws` (logged in), `lightsailctl` and `docker` on the path, and stops with a message when one is missing. Options: `--service` (default `kanban`), `--region` (`eu-north-1`), `--container` (`app`), `--label` (`app`); `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` in the environment replace the public demo values. A migration follows expand, then contract: the release that adds a column ships before the one that drops what it replaced.
 

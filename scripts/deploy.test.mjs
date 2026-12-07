@@ -2,11 +2,37 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  environmentValues,
+  isRollingOut,
   listImages,
   parseArgs,
   parseImageReference,
+  safeDetail,
   withNewImage,
 } from "./deploy.mjs";
+
+test("a service rolling out a deployment is told from an idle one", () => {
+  assert.equal(isRollingOut({ nextDeployment: { state: "ACTIVATING" } }), true);
+  assert.equal(isRollingOut({ nextDeployment: { state: "ACTIVE" } }), false);
+  assert.equal(isRollingOut({ nextDeployment: { state: "FAILED" } }), false);
+  assert.equal(isRollingOut({ nextDeployment: { state: "INACTIVE" } }), false);
+  assert.equal(isRollingOut({ state: "RUNNING" }), false);
+});
+
+test("collects the environment values of a deployment body", () => {
+  const body = {
+    containers: { app: { environment: { A: "secret-a", B: "", C: 3 } } },
+  };
+  assert.deepEqual(environmentValues(body), ["secret-a", "3"]);
+  assert.deepEqual(environmentValues({ containers: { app: {} } }), []);
+});
+
+test("the error detail is the first line, cut, and never holds a secret", () => {
+  assert.equal(safeDetail("Refused: busy\nmore", ["xyz"]), "Refused: busy");
+  assert.equal(safeDetail("a".repeat(300)).length, 200);
+  assert.equal(safeDetail("bad value hunter2 here", ["hunter2"]), "");
+  assert.equal(safeDetail(undefined), "");
+});
 
 test("parses the image reference from the push output", () => {
   const out =
