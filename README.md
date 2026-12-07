@@ -2,9 +2,9 @@
 
 A collaborative kanban board with AI task planning: a React app and a NestJS API on PostgreSQL, in one TypeScript repository.
 
-![A walk through the app, the first 45 seconds: sign in with one click, add a task and drag it to another column, open a task and break it down with AI](docs/images/demo.gif)
+![A walk through the app: sign in with one click, add a task and drag it to another column, break a task down with AI, add a column, work with a teammate live](docs/images/demo.gif)
 
-[Try the demo](https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com) (one click, no sign-up) · [Full 97-second demo as MP4](docs/images/demo.mp4) · [Screenshots](docs/images/) · [Docs](#docs)
+[Try the demo](https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com) (one click, no sign-up) · [Demo as MP4](docs/images/demo.mp4) · [Screenshots](docs/images/) · [Docs](#docs)
 
 ## What it does
 
