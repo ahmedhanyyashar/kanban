@@ -45,6 +45,33 @@ export function listImages(deployments) {
   }));
 }
 
+// True while Lightsail is still rolling out a deployment, which makes it refuse a second one.
+export function isRollingOut(service) {
+  const next = service?.nextDeployment;
+  return Boolean(
+    next && !["ACTIVE", "FAILED", "INACTIVE"].includes(next.state),
+  );
+}
+
+// The environment values of a deployment body, to keep out of anything printed.
+export function environmentValues(body) {
+  return Object.values(body?.containers ?? {}).flatMap((container) =>
+    Object.values(container.environment ?? {})
+      .map(String)
+      .filter(Boolean),
+  );
+}
+
+// The first line of the error output, cut to 200 characters, or "" when it holds a secret.
+export function safeDetail(stderr, secrets = []) {
+  const line = String(stderr ?? "")
+    .split("\n")[0]
+    .trim();
+  return secrets.some((secret) => line.includes(secret))
+    ? ""
+    : line.slice(0, 200);
+}
+
 export function parseArgs(argv, env = process.env) {
   const options = {
     service: "kanban",
@@ -106,7 +133,7 @@ function run(file, args, { quiet = false } = {}) {
   });
 }
 
-function aws(options, args, step) {
+function aws(options, args, step, secrets = []) {
   try {
     return JSON.parse(
       run("aws", [...args, "--region", options.region, "--output", "json"], {
@@ -114,10 +141,8 @@ function aws(options, args, step) {
       }) || "null",
     );
   } catch (error) {
-    // The message is the step only: the output may hold environment values.
-    const detail = String(error.stderr ?? "")
-      .split("\n")[0]
-      .slice(0, 200);
+    // The output may hold environment values: the first line is shown only when it holds none.
+    const detail = safeDetail(error.stderr, secrets);
     return fail(`${step} failed${detail ? `: ${detail}` : "."}`);
   }
 }
@@ -209,6 +234,19 @@ async function main() {
   }
   console.log(`deploy: image ${image}`);
 
+  // Lightsail refuses a second deployment while one is still activating: wait for it.
+  const waitEnd = Date.now() + TIMEOUT_MS;
+  for (let s = state(); isRollingOut(s); s = state()) {
+    console.log(
+      `deploy: deployment ${s.nextDeployment.version} is still ${s.nextDeployment.state.toLowerCase()}, waiting`,
+    );
+    if (Date.now() > waitEnd)
+      fail(
+        `deployment ${s.nextDeployment.version} is still activating after 10 minutes; run again when the service is RUNNING.`,
+      );
+    await sleep(POLL_INTERVAL_MS);
+  }
+
   const current = deployments()[0];
   if (!current)
     fail(
@@ -233,6 +271,7 @@ async function main() {
         `file://${file}`,
       ],
       "Creating the deployment",
+      environmentValues(body),
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
