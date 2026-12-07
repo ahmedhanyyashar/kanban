@@ -70,3 +70,25 @@ describe("the demo sign-in", () => {
     ).toHaveProperty("disabled", true);
   });
 });
+
+describe("the sign-in form", () => {
+  it("sends once however often it is submitted, and holds the button while it does", async () => {
+    mocks.signInEmail.mockReturnValue(new Promise(() => undefined));
+    open();
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ada@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "correct horse battery" },
+    });
+    const submit = screen.getByRole("button", { name: "Sign In" });
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Signing in..." }),
+      ).toHaveProperty("disabled", true),
+    );
+    expect(mocks.signInEmail).toHaveBeenCalledTimes(1);
+  });
+});
