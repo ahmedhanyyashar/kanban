@@ -8,8 +8,8 @@ Live: https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com (sign in wi
 
 | Variable                                | Value                                                                                                                                               |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MIGRATION_DATABASE_URL`                | Neon's **direct** connection string (host without `-pooler`) for the role that owns the tables; used only to apply migrations at start              |
-| `DATABASE_URL`                          | The same database as the limited run-time role (see _First time_, step 1): it can read and write rows and cannot change the schema                  |
+| `DATABASE_URL`                          | Neon's **direct** connection string (host without `-pooler`) for the role that owns the tables; used to apply migrations at start and to serve      |
+| `MIGRATION_DATABASE_URL`                | Optional. A separate owner-role string for migrations; then `DATABASE_URL` can be a limited run-time role (`pnpm --filter backend db:runtime-role`) |
 | `BETTER_AUTH_SECRET`                    | A random string of 32 characters or more                                                                                                            |
 | `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`    | The service's public address, without a trailing slash                                                                                              |
 | `NODE_ENV`, `TRUST_PROXY`               | `production`, `1`                                                                                                                                   |
@@ -17,13 +17,13 @@ Live: https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com (sign in wi
 | `LLM_MODEL`                             | Optional. Live runs `gemini-flash-lite-latest`: the default alias is often overloaded, and retired models (`gemini-2.5-*`) are refused for new keys |
 | `VITE_DEMO_EMAIL`, `VITE_DEMO_PASSWORD` | Build arguments, not run-time variables: they add **Try the demo** to sign-in                                                                       |
 
-The container applies pending migrations when it starts as the owner role (`MIGRATION_DATABASE_URL`, or `DATABASE_URL` when that is unset), then serves requests as the limited role in `DATABASE_URL`, which is why the direct connection is required for the first. Run-time variables are listed in the service's deployment; the demo arguments are baked into the web build.
+The container applies pending migrations when it starts, with `MIGRATION_DATABASE_URL` or, when that is unset, `DATABASE_URL`, which is why the direct connection is required. Live runs one owner role. Run-time variables are listed in the service's deployment; the demo arguments are baked into the web build.
 
 ## First time
 
 Needs the AWS CLI (logged in, in the region the account allows), the Lightsail plugin `lightsailctl` for pushing images, Docker, and the Neon CLI (`pnpm dlx neonctl`).
 
-1. **Database.** `neonctl projects create --name kanban --region-id aws-eu-central-1`, then `neonctl connection-string --project-id <id>` (the direct string; drop `channel_binding=require`). Apply the demo data with `DATABASE_URL=<string> pnpm auth:seed`. Then make the run-time role as the owner: `MIGRATION_DATABASE_URL=<string> RUNTIME_DB_PASSWORD=<16+ letters, digits, - or _> pnpm --filter backend db:runtime-role`, and give the service `DATABASE_URL` with that role (`kanban_app`) and password. Run it again after a migration that adds a table: new tables are reached by default, but the command is safe to repeat.
+1. **Database.** `neonctl projects create --name kanban --region-id aws-eu-central-1`, then `neonctl connection-string --project-id <id>` (the direct string; drop `channel_binding=require`). Apply the demo data with `DATABASE_URL=<string> pnpm auth:seed`. Give the service that string as `DATABASE_URL`.
 2. **Service.** `aws lightsail create-container-service --service-name kanban --power nano --scale 1`. Its `url` is the public address.
 3. **Image and deploy,** as under _Each release_ below, with `BETTER_AUTH_URL` and `TRUSTED_ORIGINS` set to the address from step 2.
 4. **Check.** `/health/ready` answers `ok` once the database is reachable. Sign in with **Try the demo**, open the board, move a task.
