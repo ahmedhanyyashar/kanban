@@ -56,3 +56,32 @@ export const activityListSchema = z.object({
     }),
   ),
 });
+
+export const taskResponseSchema = z.object({ task });
+
+export const columnResponseSchema = z.object({ column });
+
+const suggestion = z.object({
+  title: z.string(),
+  description: z.string(),
+  priority: z.enum(["low", "medium", "high", "urgent"]),
+});
+
+const stringList = z.array(z.string());
+
+export const generateTasksSchema = z.discriminatedUnion("persisted", [
+  z.object({ persisted: z.literal(false), tasks: z.array(suggestion) }),
+  z.object({ persisted: z.literal(true), tasks: z.array(task) }),
+]);
+
+export const subtasksSchema = z.object({ subtasks: z.array(suggestion) });
+
+export const summarySchema = z.object({
+  summary: z.object({
+    headline: z.string(),
+    completed: stringList,
+    inProgress: stringList,
+    risks: stringList,
+    recommendations: stringList,
+  }),
+});
