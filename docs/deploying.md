@@ -26,52 +26,50 @@ Needs the AWS CLI (logged in, in the region the account allows), the Lightsail p
 
 1. **Database.** `neonctl projects create --name kanban --region-id aws-eu-central-1`, then `neonctl connection-string --project-id <id>` (the direct string; drop `channel_binding=require`). Apply the demo data with `DATABASE_URL=<string> pnpm auth:seed`. Give the service that string as `DATABASE_URL`.
 2. **Service.** `aws lightsail create-container-service --service-name kanban --power nano --scale 1`. Its `url` is the public address.
-3. **Image and deploy,** as under _Each release_ below, with `BETTER_AUTH_URL` and `TRUSTED_ORIGINS` set to the address from step 2.
+3. **Image and deploy.** Build and push the image as `pnpm deploy:live` does (see _Each release_), then create the first deployment with `aws lightsail create-container-service-deployment --service-name kanban --containers file://containers.json --public-endpoint file://endpoint.json`, with `BETTER_AUTH_URL` and `TRUSTED_ORIGINS` set to the address from step 2. `containers.json` names the image (the reference the push prints, for example `:kanban.app.1`), its environment and port; `endpoint.json` names the container, port `3001` and the health check `/health/live`:
+
+   ```json
+   {
+     "app": {
+       "image": ":kanban.app.1",
+       "environment": {
+         "NODE_ENV": "production",
+         "TRUST_PROXY": "1",
+         "DATABASE_URL": "…",
+         "BETTER_AUTH_SECRET": "…",
+         "BETTER_AUTH_URL": "…",
+         "TRUSTED_ORIGINS": "…"
+       },
+       "ports": { "3001": "HTTP" }
+     }
+   }
+   ```
+
+   ```json
+   {
+     "containerName": "app",
+     "containerPort": 3001,
+     "healthCheck": { "path": "/health/live" }
+   }
+   ```
+
+   Keep both files out of the repository: they hold secrets.
+
 4. **Check.** `/health/ready` answers `ok` once the database is reachable. Sign in with **Try the demo**, open the board, move a task.
 
 ## Each release
 
 ```sh
-docker build -f apps/backend/Dockerfile -t kanban:latest \
-  --build-arg VITE_DEMO_EMAIL=alex@example.com --build-arg VITE_DEMO_PASSWORD=password1234 \n  --build-arg VITE_SITE_URL=https://kanban.x10w1hqvjn1e6.eu-north-1.cs.amazonlightsail.com .
-aws lightsail push-container-image --service-name kanban --label app --image kanban:latest
-# the push prints the image reference, for example ":kanban.app.2"
-aws lightsail create-container-service-deployment --service-name kanban \
-  --containers file://containers.json --public-endpoint file://endpoint.json
+pnpm deploy:live
 ```
 
-`containers.json` names the image, its environment and port; `endpoint.json` names the container, port `3001` and the health check `/health/live`:
+The script builds the image with the demo arguments and the service address as `VITE_SITE_URL`, pushes it, and creates a deployment that copies the current one (containers, environment, ports and public endpoint) with only the image changed. It then waits up to 10 minutes for the service to be `RUNNING` and checks that `/health/ready` answers `ok` and that `/` returns the web app. The environment values only pass through a temporary file that is deleted afterwards; the script never prints them.
 
-```json
-{
-  "app": {
-    "image": ":kanban.app.2",
-    "environment": {
-      "NODE_ENV": "production",
-      "TRUST_PROXY": "1",
-      "DATABASE_URL": "…",
-      "BETTER_AUTH_SECRET": "…",
-      "BETTER_AUTH_URL": "…",
-      "TRUSTED_ORIGINS": "…"
-    },
-    "ports": { "3001": "HTTP" }
-  }
-}
-```
-
-```json
-{
-  "containerName": "app",
-  "containerPort": 3001,
-  "healthCheck": { "path": "/health/live" }
-}
-```
-
-Keep both files out of the repository: they hold secrets. A migration follows expand, then contract: the release that adds a column ships before the one that drops what it replaced.
+It needs `aws` (logged in), `lightsailctl` and `docker` on the path, and stops with a message when one is missing. Options: `--service` (default `kanban`), `--region` (`eu-north-1`), `--container` (`app`), `--label` (`app`); `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` in the environment replace the public demo values. A migration follows expand, then contract: the release that adds a column ships before the one that drops what it replaced.
 
 ## Rolling back
 
-Deploy the previous image reference again (`aws lightsail get-container-service-deployments --service-name kanban` lists them). A migration that has run is not undone.
+`pnpm deploy:live -- --list` prints the image of each earlier deployment; `pnpm deploy:live -- --image <reference>` skips the build and push and deploys that image with the same settings. A migration that has run is not undone.
 
 ## Cost and limits
 
