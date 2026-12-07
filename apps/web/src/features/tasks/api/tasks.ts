@@ -1,6 +1,7 @@
 import type { components } from "@repo/api-client";
 
 import { api, unwrap } from "@/lib/api-client";
+import { taskResponseSchema } from "@/lib/api-schemas";
 
 type Schemas = components["schemas"];
 
@@ -15,6 +16,7 @@ export const createTask = (boardId: string, body: CreateTaskBody) =>
       params: { path: { boardId } },
       body,
     }),
+    taskResponseSchema,
   ).then((data) => data.task);
 
 export const updateTask = (
@@ -27,6 +29,7 @@ export const updateTask = (
       params: { path: { boardId, taskId } },
       body,
     }),
+    taskResponseSchema,
   ).then((data) => data.task);
 
 export const moveTask = (boardId: string, taskId: string, body: MoveTaskBody) =>
@@ -35,6 +38,7 @@ export const moveTask = (boardId: string, taskId: string, body: MoveTaskBody) =>
       params: { path: { boardId, taskId } },
       body,
     }),
+    taskResponseSchema,
   ).then((data) => data.task);
 
 export const deleteTask = (boardId: string, taskId: string) =>

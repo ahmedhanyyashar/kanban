@@ -1,6 +1,7 @@
 import type { components } from "@repo/api-client";
 
 import { api, unwrap } from "@/lib/api-client";
+import { columnResponseSchema } from "@/lib/api-schemas";
 
 type Schemas = components["schemas"];
 
@@ -14,6 +15,7 @@ export const createColumn = (boardId: string, body: CreateColumnBody) =>
       params: { path: { boardId } },
       body,
     }),
+    columnResponseSchema,
   ).then((data) => data.column);
 
 export const updateColumn = (
@@ -26,6 +28,7 @@ export const updateColumn = (
       params: { path: { boardId, columnId } },
       body,
     }),
+    columnResponseSchema,
   ).then((data) => data.column);
 
 export const deleteColumn = (boardId: string, columnId: string) =>
