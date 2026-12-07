@@ -84,11 +84,26 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm turbo run build
 
-  web-e2e:
+  # One job per Playwright project, so the four run side by side and each installs only its own browser.
+  # The required check is the aggregate job `web-e2e` below.
+  web-e2e-project:
+    name: web-e2e-${{ matrix.project }}
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            browser: chromium
+          - project: firefox
+            browser: firefox
+          - project: webkit
+            browser: webkit
+          - project: mobile
+            browser: chromium
     # the signed-in specs talk to the real API, which Playwright starts against this database
     services:
       database:
@@ -110,15 +125,45 @@ jobs:
       # the app and the API import the built workspace packages
       - run: pnpm build:libs
       - run: pnpm --filter backend db:deploy
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
         working-directory: apps/web
-      - run: pnpm --filter web test:e2e
+      # the downloaded browser is cached by Playwright version; the system libraries are not, so they are
+      # installed on every run
+      - id: browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.browser }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+        working-directory: apps/web
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps ${{ matrix.browser }}
+        working-directory: apps/web
+      - run: pnpm --filter web test:e2e --project ${{ matrix.project }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: playwright-web
+          name: playwright-web-${{ matrix.project }}
           path: apps/web/.reports/playwright/
           retention-days: 7
+
+  # The required status check: it passes when every project passed, or when the whole group was skipped
+  # because only text changed, and fails when anything it depends on failed or was cancelled.
+  web-e2e:
+    needs: [changes, build, web-e2e-project]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) exit 1 ;;
+          esac
 
   # Accessibility, best practices, SEO and performance fail the job below a score,
   # and so does a bundle larger than its budget.
