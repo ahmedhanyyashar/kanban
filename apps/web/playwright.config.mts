@@ -5,6 +5,7 @@ const signedIn = [
   "**/auth.spec.ts",
   "**/journey.spec.ts",
   "**/keyboard-drag.spec.ts",
+  "**/last-column.spec.ts",
   "**/screen-states.spec.ts",
   "**/signed-in.spec.ts",
 ];
