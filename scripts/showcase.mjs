@@ -1,9 +1,9 @@
-// Takes the screenshots in docs/images and the preview card image, and records a short demo video, with Playwright.
+// Takes the board, task and calendar screenshots in docs/images and the preview card image, with Playwright (the demo recording is scripts/record-demo.mjs).
 // Run once, against the stack of the browser tests: the API on 3001 and the web app built with
 // `pnpm --filter web build:e2e` on 3100 (`vite preview`), with a database up. It signs up its own account.
 //
 //   node scripts/showcase.mjs
-import { mkdirSync, renameSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -34,7 +34,6 @@ async function json(response) {
 const browser = await chromium.launch();
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
-  recordVideo: { dir: out, size: { width: 960, height: 600 } },
 });
 const page = await context.newPage();
 const request = context.request;
@@ -98,15 +97,11 @@ const shot = async (name, options = {}) => {
 // the landing page, and the card that previews the link
 await page.goto(web);
 await page.waitForLoadState("networkidle");
-await shot("landing");
+await page.waitForTimeout(700);
 await page.screenshot({
   path: `${publicDir}og.png`,
   clip: { x: 120, y: 135, width: 1200, height: 630 },
 });
-
-await page.goto(`${web}/dashboard`);
-await page.waitForLoadState("networkidle");
-await shot("dashboard");
 
 await page.goto(`${web}/board/${boardId}`);
 await page.getByText("Write the launch announcement").waitFor();
@@ -116,30 +111,9 @@ await page.goto(`${web}/board/${boardId}?task=${firstTaskId}`);
 await page.getByLabel("Title").waitFor();
 await shot("task");
 
-await page.goto(`${web}/my-tasks`);
-await page.waitForLoadState("networkidle");
-await shot("my-tasks");
-
 await page.goto(`${web}/calendar`);
 await page.waitForLoadState("networkidle");
 await shot("calendar");
 
-// the board in the dark theme
-await page.goto(`${web}/board/${boardId}`);
-await page.getByText("Write the launch announcement").waitFor();
-await page.emulateMedia({ colorScheme: "dark" });
-await page.evaluate(() => document.documentElement.classList.add("dark"));
-await shot("board-dark");
-await page.evaluate(() => document.documentElement.classList.remove("dark"));
-await page.emulateMedia({ colorScheme: "light" });
-
-// the board on a phone
-await page.setViewportSize({ width: 390, height: 844 });
-await page.goto(`${web}/board/${boardId}`);
-await page.getByText("Write the launch announcement").waitFor();
-await shot("board-mobile");
-
-const video = page.video();
 await context.close();
 await browser.close();
-if (video) renameSync(await video.path(), `${out}demo.webm`);
