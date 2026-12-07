@@ -4,8 +4,10 @@ import {
   DragOverlay,
   KeyboardCode,
   PointerSensor,
+  pointerWithin,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
@@ -28,6 +30,17 @@ import { BoardKeyboardSensor } from "@/features/boards/lib/board-sensor";
 
 import { Column } from "./column";
 import { SortableTaskCard, TaskCard, type TaskCardData } from "./task-card";
+
+/**
+ * What a drag is over. A pointer drag is over what the pointer is inside: closestCorners compares
+ * the corners of the dragged card with those of each box, so a column taller than the screen, with
+ * its bottom corners far below the card, loses to the small cards of the column beside it. A
+ * keyboard drag has no pointer and keeps the corner distance.
+ */
+const boardCollisions: CollisionDetection = (args) => {
+  const underPointer = pointerWithin(args);
+  return underPointer.length > 0 ? underPointer : closestCorners(args);
+};
 
 export type BoardTask = TaskCardData & PositionedTask;
 type BoardColumn = { id: string; title: string; isDone: boolean };
@@ -114,7 +127,7 @@ export function KanbanBoard({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={boardCollisions}
       accessibility={{
         screenReaderInstructions: { draggable: screenReaderInstructions },
         announcements: {
