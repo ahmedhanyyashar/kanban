@@ -103,7 +103,7 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 - **Decision:** when `TURNSTILE_SECRET_KEY` is set the API verifies a Turnstile token on `/sign-up/email` (the library's captcha plugin) and answers 400 without a token and 403 with a rejected one. Unset, the check is off.
 - **Why:** open sign-up is the cheap path to junk accounts; Turnstile is free and has no puzzle for most people; a key read from the environment keeps the secret out of the repository and local runs and tests need no account.
 - **Checks:** `auth.spec.ts` runs the plugin against a stub verify endpoint (no token, bad token, good token, no key set).
-- **Consequences:** the web form does not send a token yet, so the key stays unset until a widget is added.
+- **Consequences:** the web form sends no token, so the key stays unset.
 
 ## 13. A session ends after 2 idle days, and a person has at most 5 sessions
 
@@ -178,9 +178,9 @@ Each is a choice with the default as the other candidate.
 - **Release-blocking paths:** a failure in any of these stops a release.
   - Sign-up, sign-in, sign-out and the session limits (`auth.e2e-spec.ts`, `auth.spec.ts`).
   - Who may open and who may manage a board, and ids from another board refused (`boards.e2e-spec.ts`, `other-board.e2e-spec.ts`).
-  - Board, column and task create, change, move and delete, with the codes of each answer (`boards.e2e-spec.ts`, `journey.spec.ts`, `rb5.spec.ts`).
+  - Board, column and task create, change, move and delete, with the codes of each answer (`boards.e2e-spec.ts`, `journey.spec.ts`, `screen-states.spec.ts`).
   - Migrations: the lint, a clean deploy, no drift from `schema.prisma`, and the run-time database role that cannot change the schema (`runtime-role.e2e-spec.ts`, the migrations job).
-  - Error and empty states on every signed-in page (`errors.e2e-spec.ts`, `signed-in.spec.ts`, `rb5.spec.ts`).
+  - Error and empty states on every signed-in page (`errors.e2e-spec.ts`, `signed-in.spec.ts`, `screen-states.spec.ts`).
   - Health and readiness (`health.test.ts`).
   - Accessibility of every signed-in page (`a11y.spec.ts`).
 - **Not covered:** property tests for ordering and permissions, load and soak tests, visual regression, and a run with the network down are absent, and the real model provider is tried by hand ([known limitations](known-limitations.md)).
