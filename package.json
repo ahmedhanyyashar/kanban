@@ -28,6 +28,7 @@
     "madge": "madge --circular --extensions ts --ts-config apps/backend/tsconfig.json --exclude generated apps/backend/src && madge --circular --extensions ts,tsx --ts-config apps/web/tsconfig.json apps/web/src",
     "jscpd": "jscpd",
     "check:changed": "node scripts/check-changed.mjs",
+    "demo:record": "node scripts/record-demo.mjs",
     "test:scripts": "node --test scripts/check-changed.test.mjs"
   },
   "devDependencies": {
