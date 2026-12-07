@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { NuqsTestingAdapter } from "nuqs/adapters/testing";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,8 +16,15 @@ const mocks = vi.hoisted(() => ({
   getBoard: vi.fn(),
   deleteBoard: vi.fn(),
   leaveBoard: vi.fn(),
+  createTask: vi.fn(),
 }));
 
+vi.mock("@/features/tasks/api/tasks", () => ({
+  createTask: mocks.createTask,
+  updateTask: vi.fn(),
+  moveTask: vi.fn(),
+  deleteTask: vi.fn(),
+}));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/features/boards/api/boards", () => ({
   getBoard: mocks.getBoard,
@@ -140,6 +153,67 @@ describe("leaving the board", () => {
     open("owner");
     await screen.findByRole("button", { name: /Delete board/ });
     expect(screen.queryByRole("button", { name: /Leave board/ })).toBeNull();
+  });
+});
+
+describe("adding a task to the last column", () => {
+  it("creates it in that column and shows it there", async () => {
+    const base = detail("owner");
+    const [firstColumn] = base.columns;
+    const [firstTask] = base.tasks;
+    if (!firstColumn || !firstTask)
+      throw new Error("fixture has no column or task");
+    const column = (id: string, title: string, position: number) => ({
+      ...firstColumn,
+      id,
+      title,
+      position,
+    });
+    mocks.getBoard.mockResolvedValue({
+      ...base,
+      columns: [
+        column("c1", "To do", 1000),
+        column("c2", "Doing", 2000),
+        column("c3", "Done", 3000),
+      ],
+    });
+    mocks.createTask.mockImplementation((_board: string, body: object) =>
+      Promise.resolve({
+        ...firstTask,
+        id: "t2",
+        position: 2000,
+        ...body,
+      }),
+    );
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <NuqsTestingAdapter>
+          <MemoryRouter initialEntries={["/boards/b1"]}>
+            <Routes>
+              <Route path="/boards/:boardId" element={<BoardPage />} />
+            </Routes>
+          </MemoryRouter>
+        </NuqsTestingAdapter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add task to Done" }),
+    );
+    fireEvent.change(await screen.findByLabelText("Title"), {
+      target: { value: "Ship it" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create task" }));
+    await waitFor(() => expect(mocks.createTask).toHaveBeenCalled());
+    expect((mocks.createTask.mock.calls[0] ?? [])[1]).toMatchObject({
+      columnId: "c3",
+    });
+    const card = await screen.findByText("Ship it");
+    const done = screen.getByRole("region", { name: "Done" });
+    expect(done.contains(card)).toBe(true);
   });
 });
 

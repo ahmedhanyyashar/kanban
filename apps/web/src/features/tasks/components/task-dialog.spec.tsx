@@ -32,7 +32,9 @@ const task = {
   assignee: { id: "u1" },
 };
 
-function renderDialog(overrides: { task?: typeof task | null } = {}) {
+function renderDialog(
+  overrides: { task?: typeof task | null; defaultColumnId?: string } = {},
+) {
   const props = {
     onOpenChange: vi.fn(),
     onSubmit: vi.fn().mockResolvedValue(undefined),
@@ -43,7 +45,7 @@ function renderDialog(overrides: { task?: typeof task | null } = {}) {
     <TaskDialog
       open
       task={overrides.task ?? null}
-      defaultColumnId="c1"
+      defaultColumnId={overrides.defaultColumnId ?? "c1"}
       columns={columns}
       members={members}
       breakingDown={false}
@@ -54,6 +56,17 @@ function renderDialog(overrides: { task?: typeof task | null } = {}) {
 }
 
 describe("TaskDialog", () => {
+  it("adds the task to the last column when that column was chosen", async () => {
+    const { onSubmit } = renderDialog({ defaultColumnId: "c2" });
+    fireEvent.change(screen.getByLabelText("Title"), {
+      target: { value: "Ship it" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create task" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ columnId: "c2" });
+  });
+
   it("will not save without a title, and says why", async () => {
     const { onSubmit } = renderDialog();
     fireEvent.click(screen.getByRole("button", { name: "Create task" }));
