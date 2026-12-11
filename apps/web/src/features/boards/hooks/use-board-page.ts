@@ -27,6 +27,7 @@ import {
 } from "./use-boards";
 import { useColumnMutations } from "./use-column-mutations";
 import { useMemberMutations, type InvitableRole } from "./use-member-mutations";
+import { useTaskFocus } from "./use-task-focus";
 
 /** Which dialog is open, and for what. At most one is. */
 export type BoardDialog =
@@ -82,6 +83,8 @@ export function useBoardPage(boardId: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the filters are these three values
     [tasks, params.q, params.priority, params.assignee],
   );
+
+  const highlightedTaskId = useTaskFocus(tasks);
 
   const summary = useBoardSummary(boardId, dialog?.kind === "summary");
   const summaryOpen = dialog?.kind === "summary";
@@ -156,6 +159,7 @@ export function useBoardPage(boardId: string) {
     filters,
     changeFilters,
     visibleTasks,
+    highlightedTaskId,
     editing,
     summary: summary.data,
     activities: activities.data,

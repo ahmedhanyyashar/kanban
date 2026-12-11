@@ -48,6 +48,8 @@ type BoardColumn = { id: string; title: string; isDone: boolean };
 type KanbanBoardProps = {
   columns: BoardColumn[];
   tasks: BoardTask[];
+  /** A card a link pointed at: it is scrolled into view and marked for a moment. */
+  highlightedTaskId?: string | null;
   onTaskClick: (task: BoardTask) => void;
   onMoveTask: (taskId: string, columnId: string, position: number) => void;
   onAddTask: (columnId: string) => void;
@@ -65,6 +67,7 @@ type KanbanBoardProps = {
 export function KanbanBoard({
   columns,
   tasks,
+  highlightedTaskId,
   onTaskClick,
   onMoveTask,
   onAddTask,
@@ -171,6 +174,7 @@ export function KanbanBoard({
                   task={task}
                   columnId={column.id}
                   columns={columns}
+                  highlighted={task.id === highlightedTaskId}
                   onOpen={onTaskClick}
                   onMove={moveToColumn}
                 />
