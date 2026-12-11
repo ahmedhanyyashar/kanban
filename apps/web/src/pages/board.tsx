@@ -103,6 +103,7 @@ function BoardContent({ boardId }: { boardId: string }) {
         <KanbanBoard
           columns={columns}
           tasks={page.visibleTasks}
+          highlightedTaskId={page.highlightedTaskId}
           onTaskClick={(task) =>
             page.setDialog({
               kind: "task",

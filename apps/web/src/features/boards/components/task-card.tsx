@@ -1,7 +1,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Calendar } from "lucide-react";
-import type { ComponentProps } from "react";
+import { useEffect, type ComponentProps } from "react";
 
 import { Badge } from "@repo/ui/components/badge";
 import { Card, CardContent } from "@repo/ui/components/card";
@@ -103,6 +103,8 @@ type SortableTaskCardProps<T extends TaskCardData> = {
   /** The column the task is in, and all the columns it can be moved to. */
   columnId: string;
   columns: { id: string; title: string }[];
+  /** A link pointed here: scroll to the card and mark it. */
+  highlighted?: boolean;
   onOpen: (task: T) => void;
   onMove: (task: T, columnId: string) => void;
 };
@@ -115,17 +117,29 @@ export function SortableTaskCard<T extends TaskCardData>({
   task,
   columnId,
   columns,
+  highlighted,
   onOpen,
   onMove,
 }: SortableTaskCardProps<T>) {
   const {
     attributes,
     listeners,
+    node,
     setNodeRef,
     transform,
     transition,
     isDragging,
   } = useSortable({ id: task.id });
+
+  // after the card is drawn
+  useEffect(() => {
+    if (highlighted)
+      node.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+        inline: "center",
+      });
+  }, [highlighted, node]);
 
   return (
     <li
@@ -136,6 +150,8 @@ export function SortableTaskCard<T extends TaskCardData>({
       <TaskCard
         task={task}
         dragging={isDragging}
+        data-highlighted={highlighted ? "" : undefined}
+        className={cn(highlighted && "ring-2 ring-primary")}
         onClick={() => {
           if (!isDragging) onOpen(task);
         }}

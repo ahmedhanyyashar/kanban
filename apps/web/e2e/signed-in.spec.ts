@@ -190,3 +190,57 @@ test("a board with cards has no target under 24 px: sidebar, card menu and colum
   ).toBeVisible();
   expect(await smallTargets(page), "targets under 24 px").toEqual([]);
 });
+
+test("a calendar task opens the board with the card in view and no dialog", async ({
+  page,
+}) => {
+  const api = "http://localhost:3001";
+  const headers = { Origin: "http://localhost:3100" };
+  const created = await page.request.post(`${api}/boards`, {
+    headers,
+    data: { title: "Calendar link" },
+  });
+  const boardId = z
+    .object({ data: z.object({ board: z.object({ id: z.string() }) }) })
+    .parse(await created.json()).data.board.id;
+  const detail = await page.request.get(`${api}/boards/${boardId}`, {
+    headers,
+  });
+  const column = z
+    .object({
+      data: z.object({ columns: z.array(z.object({ id: z.string() })) }),
+    })
+    .parse(await detail.json()).data.columns[0];
+  if (!column) throw new Error("the new board has no columns");
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+  const task = await page.request.post(`${api}/boards/${boardId}/tasks`, {
+    headers,
+    data: {
+      columnId: column.id,
+      title: "Linked from the calendar",
+      dueDate: today,
+    },
+  });
+  expect(task.ok()).toBe(true);
+
+  await page.goto("/calendar");
+  await shown(page);
+  await page
+    .getByRole("link", { name: /Linked from the calendar/ })
+    .first()
+    .click();
+
+  await expect(page.locator("[data-highlighted]")).toContainText(
+    "Linked from the calendar",
+  );
+  await expect(page).toHaveURL(new RegExp(`/board/${boardId}$`));
+  await expect(
+    page.getByRole("button", { name: /Linked from the calendar/ }).first(),
+  ).toBeInViewport();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

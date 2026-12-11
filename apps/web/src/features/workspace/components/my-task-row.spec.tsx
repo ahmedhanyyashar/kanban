@@ -29,14 +29,14 @@ const task: WorkspaceTask = {
 };
 
 describe("MyTaskRow", () => {
-  it("links to the task on its board, not just the board", () => {
+  it("links to the task's card on its board, not just the board", () => {
     render(
       <MemoryRouter>
         <MyTaskRow task={task} />
       </MemoryRouter>,
     );
     expect(screen.getByRole("link").getAttribute("href")).toBe(
-      "/board/b1?task=t1",
+      "/board/b1?focus=t1",
     );
   });
 });
