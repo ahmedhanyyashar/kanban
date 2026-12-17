@@ -9,3 +9,5 @@ pnpm-lock.yaml
 generated
 .reports
 docs/openapi.json
+
+scripts/check-images.mjs
