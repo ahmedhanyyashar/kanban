@@ -43,6 +43,7 @@ jobs:
       - run: pnpm turbo run lint
       - run: pnpm format:check
       - run: pnpm docs:check
+      - run: pnpm images:check
 
   check-types:
     needs: [changes]

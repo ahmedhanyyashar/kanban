@@ -12,6 +12,7 @@
     "test": "turbo run test && pnpm test:scripts",
     "check-types": "turbo run check-types",
     "docs:check": "node scripts/check-docs.mjs",
+    "images:check": "node scripts/check-images.mjs",
     "bundle:check": "node scripts/check-bundle.mjs",
     "lhci": "lhci",
     "licenses:check": "node scripts/check-licenses.mjs",
@@ -44,6 +45,7 @@
     "lint-staged": "catalog:",
     "madge": "8.0.0",
     "prettier": "catalog:",
+    "sharp": "^0.35.6",
     "turbo": "catalog:",
     "typescript": "catalog:"
   }

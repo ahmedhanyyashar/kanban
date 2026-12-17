@@ -1,0 +1,7 @@
+{
+  "maxBytes": 250000,
+  "maxWidth": 1600,
+  "overrides": {
+    "docs/images": { "maxBytes": 250000, "maxWidth": 2400 }
+  }
+}
