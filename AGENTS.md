@@ -24,6 +24,7 @@ pnpm auth:seed          # demo accounts and a sample board (local only)
 pnpm --filter backend test:e2e   # API end to end on a throwaway PostgreSQL (Docker must run)
 pnpm --filter web test:e2e       # browser tests against the real API
 pnpm docs:check         # every app, package, feature and module is in the architecture map
+pnpm images:check       # every image within the byte and width budget of images.config.json
 ```
 
 Before each commit run `pnpm check:changed`; before declaring a change done run `pnpm lint`, `pnpm check-types` and `pnpm test`, and `pnpm build` when the change can break it. Add a dependency only when the platform and the existing dependencies do not cover the need; versions come from the `catalog:` in `pnpm-workspace.yaml`.
