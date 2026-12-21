@@ -2,7 +2,7 @@
 # Build context is the workspace root: `docker build -f apps/backend/Dockerfile .`
 # The same major as .nvmrc, so the image runs what CI tests. Pinned by digest so a rebuild runs the same base;
 # Dependabot (docker ecosystem) proposes the new digest.
-FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS base
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
 RUN corepack enable
 
 FROM base AS deps
@@ -44,7 +44,7 @@ RUN cd /out/node_modules/.pnpm && rm -rf vitest@* vite@* @vitest+* picomatch@* f
 
 # The runner does not start from `base`: it needs neither pnpm nor npm, whose bundled packages
 # would be scanned and patched with the image for nothing.
-FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS runner
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runner
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-*
 WORKDIR /app
 ENV NODE_ENV=production
