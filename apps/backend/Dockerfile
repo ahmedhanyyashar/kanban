@@ -45,6 +45,8 @@ RUN cd /out/node_modules/.pnpm && rm -rf vitest@* vite@* @vitest+* picomatch@* f
 # The runner does not start from `base`: it needs neither pnpm nor npm, whose bundled packages
 # would be scanned and patched with the image for nothing.
 FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runner
+# Alpine fixes land in its package index before the node image is rebuilt, so upgrade the OS packages here.
+RUN apk upgrade --no-cache
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-*
 WORKDIR /app
 ENV NODE_ENV=production
