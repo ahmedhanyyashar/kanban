@@ -138,6 +138,7 @@ overrides:
   "@typescript-eslint/typescript-estree>minimatch": "^11.0.8"
   "glob@<14.0.6": "^14.0.6"
   "basic-ftp@<6.2.1": "^6.2.1"
+  "mysql2@<3.25.0": "^3.25.0"
 
 minimumReleaseAgeExclude:
   - effect@3.22.5
