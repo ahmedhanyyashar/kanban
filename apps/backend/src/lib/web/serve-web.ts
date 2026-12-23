@@ -8,8 +8,9 @@ const API_PATHS = /^\/(api|docs|health|socket\.io)(\/|$)/;
 
 /**
  * Serves the built web app from `dir`, so the app and the API share one address: the session cookie stays
- * first-party and there is no cross-origin traffic. Files are served as they are, and a browser asking for any
- * other address of the app (a deep link, a reload) gets `index.html`, which routes on the client.
+ * first-party and there is no cross-origin traffic. Files are served as they are. The root answers every client
+ * with `index.html`, and so does any other address of the app (a deep link, a reload) when a browser asks for it;
+ * the app routes on the client.
  *
  * Call it before the API routes are registered (that is, before `listen`).
  */
@@ -27,7 +28,9 @@ export function serveWeb(app: NestExpressApplication, dir: string) {
     },
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
-    const wantsPage = req.headers.accept?.includes("text/html") ?? false;
+    // the root is the app's address: link checkers and preview bots send `Accept: */*` and get the page too
+    const wantsPage =
+      req.path === "/" || (req.headers.accept?.includes("text/html") ?? false);
     const reading = req.method === "GET" || req.method === "HEAD";
     if (!reading || !wantsPage || API_PATHS.test(req.path)) return next();
     res.setHeader("Cache-Control", "no-cache");
