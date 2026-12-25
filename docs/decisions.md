@@ -77,7 +77,7 @@ Lint (`jsx-a11y`) catches mistakes while typing; Vitest with axe-core checks a c
 
 - **Why:** each level sees what the others cannot (jsdom has no layout or colour, a page scan cannot reach a closed dialog, automated tools find about a third of the issues). Keyboard and screen-reader review stays manual.
 - **Conventions:** a link that looks like a button is a `ButtonLink` (a real anchor); every page has one `main` and a skip link; icon-only controls carry a name; motion follows the visitor's reduce-motion setting; drag and drop works from the keyboard and announces names, not ids.
-- **Consequences:** a theme change that breaks a contrast pair fails a unit test; the board's keyboard drag has no automated test until a page renders it in a browser.
+- **Consequences:** a theme change that breaks a contrast pair fails a unit test; the board's keyboard drag is tested only in the browser (`apps/web/e2e/keyboard-drag.spec.ts`), since jsdom has no layout.
 
 ## 9. A session that ends is noticed everywhere it was in use
 
