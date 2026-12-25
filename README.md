@@ -38,7 +38,7 @@ A collaborative kanban board with AI task planning: a React app and a NestJS API
 
 **AI.** Task ideas, task breakdown and board summary are each one call to Gemini with a schema for the answer. The model returns a draft; the web app previews it and the person saves what they want. The answer is validated before it leaves the server, a call has a 30 second limit, each route allows 10 requests a minute, and overdue marks are computed in code, not by the model.
 
-**Tests.** 106 backend unit tests and 262 web unit tests pass (counted by running `vitest` in each app). On top of them: API tests on a real PostgreSQL (17 files in `apps/backend/test/e2e`) and Playwright browser tests (11 files in `apps/web/e2e`) in Chromium, Firefox, WebKit and a phone-sized Chromium. The signed-in specs and the axe scan run in Chromium only. The strategy is in [decision 21](docs/decisions.md#21-test-strategy-what-each-layer-covers).
+**Tests.** 106 backend unit tests and 264 web unit tests pass (counted by running `vitest` in each app). On top of them: API tests on a real PostgreSQL (17 files in `apps/backend/test/e2e`) and Playwright browser tests (11 files in `apps/web/e2e`) in Chromium, Firefox, WebKit and a phone-sized Chromium. The signed-in specs and the axe scan run in Chromium only. The strategy is in [decision 21](docs/decisions.md#21-test-strategy-what-each-layer-covers).
 
 **Bundle budget.** `pnpm bundle:check` fails the build when the entry script passes 190 KB gzip or any other chunk passes 60 KB gzip. Every page is its own chunk.
 
