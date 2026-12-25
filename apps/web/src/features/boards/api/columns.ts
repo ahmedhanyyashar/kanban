@@ -1,7 +1,7 @@
 import type { components } from "@repo/api-client";
 
 import { api, unwrap } from "@/lib/api-client";
-import { columnResponseSchema } from "@/lib/api-schemas";
+import { columnResponseSchema, doneSchema } from "@/lib/api-schemas";
 
 type Schemas = components["schemas"];
 
@@ -36,4 +36,5 @@ export const deleteColumn = (boardId: string, columnId: string) =>
     api.DELETE("/boards/{boardId}/columns/{columnId}", {
       params: { path: { boardId, columnId } },
     }),
+    doneSchema,
   );

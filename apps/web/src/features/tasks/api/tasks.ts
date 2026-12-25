@@ -1,7 +1,7 @@
 import type { components } from "@repo/api-client";
 
 import { api, unwrap } from "@/lib/api-client";
-import { taskResponseSchema } from "@/lib/api-schemas";
+import { doneSchema, taskResponseSchema } from "@/lib/api-schemas";
 
 type Schemas = components["schemas"];
 
@@ -46,4 +46,5 @@ export const deleteTask = (boardId: string, taskId: string) =>
     api.DELETE("/boards/{boardId}/tasks/{taskId}", {
       params: { path: { boardId, taskId } },
     }),
+    doneSchema,
   );
