@@ -18,7 +18,7 @@ Flowboard aims at WCAG 2.2 level AA.
 ## Known gaps
 
 - No person has yet gone through the pages with a real screen reader (NVDA, VoiceOver or TalkBack). The screen-reader row above is a check of the names and roles a screen reader reads, not a listening pass.
-- The keyboard drag of a card (Space to pick up, arrows, Space to drop) is covered by the "Move to" menu as the alternative and has not been driven in a browser test.
+- The keyboard drag of a card (Space to pick up, arrows, Space to drop) is driven in a browser test (`apps/web/e2e/keyboard-drag.spec.ts`) in Chromium only; the "Move to" menu is the alternative.
 - Signed-in pages are tested in Chromium only.
 - Automated rules find only part of the problems, so the checks above do not prove the whole product conforms.
 
