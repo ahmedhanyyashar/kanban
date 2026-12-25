@@ -33,7 +33,7 @@ Three tools report on the code and are run by hand; none is in CI or the hooks y
 
 - `pnpm knip` lists unused files, dependencies and exports. Baseline: 4 unused files, 3 unused dependencies, 2 unused dev dependencies, 1 unlisted dependency (`scripts/record-demo.mjs` loads Playwright from `apps/web`), no unused exports and no unused exported types (the command exits with 1 while findings remain).
 - `pnpm madge` lists circular imports in `apps/backend/src` (generated Prisma code excluded) and `apps/web/src`. Baseline: 0 cycles in each.
-- `pnpm jscpd` lists duplicated code of 8 lines or more in the `src` folders of both apps and of `shared` and `ui`, tests excluded (`.jscpd.json`). Baseline: 2 clones, 23 duplicated lines (0.15%) in 181 files.
+- `pnpm jscpd` lists duplicated code of 8 lines or more in the `src` folders of both apps and of `shared` and `ui`, tests excluded (`.jscpd.json`). Baseline: 2 clones, 23 duplicated lines (0.15%) in 183 files.
 
 ## Tests
 
