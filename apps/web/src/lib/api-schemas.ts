@@ -61,6 +61,16 @@ export const taskResponseSchema = z.object({ task });
 
 export const columnResponseSchema = z.object({ column });
 
+export const boardResponseSchema = z.object({ board });
+
+/** What a route that only confirms answers: `{ success: true }` (the shared contract). */
+export { doneSchema } from "@repo/shared/contracts/board";
+
+/** What an invite answers: the address typed and the role given. */
+export const inviteResponseSchema = z.object({
+  member: z.looseObject({ email: z.string(), role: z.string() }),
+});
+
 const suggestion = z.object({
   title: z.string(),
   description: z.string(),
