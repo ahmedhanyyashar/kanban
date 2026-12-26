@@ -71,6 +71,34 @@ It needs `aws` (logged in), `lightsailctl` and `docker` on the path, and stops w
 
 `pnpm deploy:live -- --list` prints the image of each earlier deployment; `pnpm deploy:live -- --image <reference>` skips the build and push and deploys that image with the same settings. A migration that has run is not undone.
 
+## Release checklist
+
+Run it for every release, in order, and tick each step in the pull request.
+
+### Before the release
+
+1. `main` is green in CI (lint, types, tests, build, security and accessibility scans).
+2. The [changelog](../CHANGELOG.md) has a section for the version, and `version` in the root `package.json` matches.
+3. **Fresh-clone run of the README.** In an empty folder: clone, follow _Run it locally_ in the [README](../README.md) exactly, and open the app on http://localhost:3100. Sign up, create a board, add a task. Anything that differs from the README is fixed in the README first.
+4. Note the reference of the image now live (`aws lightsail get-container-service-deployments --service-name kanban`): it is the rollback target.
+
+### Release
+
+5. Build and push the image, and deploy it, as under [Each release](#each-release).
+6. **Post-deploy smoke call.** The host probes only `/health/live`. Call the readiness route, which also reaches the database, and expect `"status":"ok"`:
+
+   ```sh
+   curl -fsS https://<service address>/health/ready
+   ```
+
+   Then press **Open the live demo** (the first button on the landing page; the links further down read **Live demo**) and move a card.
+
+7. Tag the release (the command is in the changelog) and push the tag.
+
+### Rollback
+
+If step 6 fails, deploy the image noted in step 4 again (`aws lightsail create-container-service-deployment` with its reference), then repeat the readiness call. A migration that has run is not undone, which is why migrations expand before they contract.
+
 ## Cost and limits
 
 A Nano service costs about $7 a month, charged to the AWS account (promotional credits apply; their end date and the price after them are an open fact in [known-limitations.md](known-limitations.md#open-facts), with the plan for after them and a quarterly check; the ceiling is $10 a month excluding AI). Neon's free plan has no card and no expiry, and its compute pauses when idle. **AI cost ceiling.** Every AI request counts against a per-person daily quota (`AI_DAILY_LIMIT_PER_USER`, default 30) and a daily total for the whole service (`AI_DAILY_LIMIT_TOTAL`, default 300, so at most about 9,000 model calls a month); past either the API answers 429 until the next UTC day. Set the total so that calls times the model's price per call stays inside the monthly budget, and set a billing cap on the provider key as a second stop. The counters are in memory, so a restart resets them.

@@ -44,7 +44,7 @@ A collaborative kanban board with AI task planning: a React app and a NestJS API
 
 **Lighthouse.** CI fails below these scores on the landing and sign-in pages: accessibility 0.95, best practices 0.9, SEO 0.9, performance 0.7 ([lighthouserc.json](lighthouserc.json)). Measured scores are not recorded in the docs.
 
-**Accessibility.** The target is WCAG 2.2 level AA. axe scans every public and signed-in page in light and dark themes, target size and reflow at 320 px are tested, and the palette's contrast is computed from the theme. Drag and drop has a keyboard alternative. No one has yet tried it with a real screen reader. See [docs/accessibility.md](docs/accessibility.md).
+**Accessibility.** The target is WCAG 2.2 level AA. axe scans every public and signed-in page in light and dark themes, target size and reflow at 320 px are tested, and the palette's contrast is computed from the theme. Drag and drop has a keyboard alternative. No one has yet tried it with a real screen reader. To report a barrier, open an issue on the repository.
 
 **Security headers.** helmet on every response: a content security policy (scripts, requests and pictures from this origin only, plus Turnstile and the avatar hosts), no framing (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), HTTPS only and no content sniffing. API answers carry `Cache-Control: no-store`, and request bodies over 100 kB are refused.
 
@@ -101,9 +101,7 @@ One container on AWS Lightsail runs the API and the built web app, with the data
 | [docs/architecture.md](docs/architecture.md)           | What the pieces are, how they connect and where to look |
 | [docs/decisions.md](docs/decisions.md)                 | Why a larger choice was made and what it costs          |
 | [docs/deploying.md](docs/deploying.md)                 | How it is put live and how to roll back                 |
-| [docs/accessibility.md](docs/accessibility.md)         | What was checked for accessibility and the known gaps   |
 | [docs/known-limitations.md](docs/known-limitations.md) | What it deliberately does not do yet                    |
-| [docs/release-checklist.md](docs/release-checklist.md) | What to check before a release                          |
 | [docs/openapi.json](docs/openapi.json)                 | The API's description, generated                        |
 | [CHANGELOG.md](CHANGELOG.md)                           | What changed in each release                            |
 | [CONTRIBUTING.md](CONTRIBUTING.md)                     | The workflow, commit rules and repository settings      |
