@@ -4,7 +4,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ## Version policy
 
-- **Version numbers.** `MAJOR.MINOR.PATCH`, tagged on `main` as `vMAJOR.MINOR.PATCH`. A release is a tag on a commit that passed CI, put live by hand with [the release checklist](docs/release-checklist.md).
+- **Version numbers.** `MAJOR.MINOR.PATCH`, tagged on `main` as `vMAJOR.MINOR.PATCH`. A release is a tag on a commit that passed CI, put live by hand with [the release checklist](docs/deploying.md#release-checklist).
 - **Major** for a change that breaks the HTTP API or removes a feature; **minor** for a feature; **patch** for a fix, a dependency update or a documentation change.
 - **Before 1.0.0** a minor version may change the API; the changelog says so.
 - **Every release** adds a section here, written from the commit messages since the last tag: Added, Changed, Fixed, Removed.

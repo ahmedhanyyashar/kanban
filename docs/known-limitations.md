@@ -7,7 +7,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 - **The app sleeps when idle.** The database (Neon free) pauses after a quiet period, so the first request after one can take a few seconds. There is no CDN: every request goes to the one instance that serves the API and the web app. **Revisit when:** a visitor-facing first load over 5 seconds is reported twice, or the database moves to a paid plan that does not pause.
 - **One environment.** There is local and production, with no staging or preview deployments. **Revisit when:** a second person deploys, or a release breaks something a local run did not show.
 - **No documented backup or restore.** The database host's defaults apply; a restore has not been practised and no retention period is stated for any kind of data. **Revisit when:** the first data that matters beyond the demo, or the move off the free database plan.
-- **Rollback is a revert, and a migration is not undone.** [deploying.md](deploying.md) says how to roll back; migrations are written expand before contract so the previous version keeps working, but a rollback of the image (not of a migration) was rehearsed once locally, see the run log in [release-checklist.md](release-checklist.md). **Revisit when:** the first migration that drops or rewrites data, or the next release checklist run that touches a migration.
+- **Rollback is a revert, and a migration is not undone.** [deploying.md](deploying.md) says how to roll back; migrations are written expand before contract so the previous version keeps working, but a rollback of the image (not of a migration) was rehearsed once locally, the steps are in the [release checklist](deploying.md#release-checklist). **Revisit when:** the first migration that drops or rewrites data, or the next release checklist run that touches a migration.
 - **No feature flags.** A change goes live, or does not, with the deploy. **Revisit when:** a change needs to go live to some people before others.
 
 ## Authentication and sessions
@@ -71,7 +71,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 - **The development console shows a warning from the theme library.** `next-themes` renders a `<script>` that React 19 warns about in development builds; production builds do not log it, and the theme still applies before the first paint. **Revisit when:** next-themes or React ships a fix, or the warning hides a real one.
 - **Code splitting is by page only.** Each page is its own chunk, and a script fails the build when the entry or a chunk passes its gzip budget; the largest shared chunks still load for every page that uses them. **Revisit when:** a script fails the bundle budget.
 - **Browser and device support is not written down.** Signed-in pages are tested on Chromium; the engines and the phone profile cover the public pages. **Revisit when:** a user reports a browser that does not work.
-- **Accessibility is verified automatically and by keyboard and reflow tests, not by a screen-reader pass.** See [accessibility.md](accessibility.md) for what was checked and the known gaps: no listening pass with a real screen reader, and the keyboard drag of a card is driven in Chromium only (the "Move to" menu is the alternative). **Revisit when:** before the first launch beyond the demo, or when a screen-reader user reports a gap.
+- **Accessibility is verified automatically and by keyboard and reflow tests, not by a screen-reader pass.** axe, keyboard, contrast and reflow tests run in `apps/web/e2e`. The gaps: no listening pass with a real screen reader, and the keyboard drag of a card is driven in Chromium only (the "Move to" menu is the alternative). **Revisit when:** before the first launch beyond the demo, or when a screen-reader user reports a gap.
 
 ## Tests and pipeline
 
@@ -82,7 +82,7 @@ What the project does not do, stated as plain facts. Each is a deliberate bounda
 
 ## Process
 
-- **No CODEOWNERS.** The branch rules are committed (`.github/rulesets`), a release is a merge to `main` put live by hand, and the [changelog](../CHANGELOG.md) and [release checklist](release-checklist.md) say how it is versioned and checked. **Revisit when:** a second maintainer joins.
+- **No CODEOWNERS.** The branch rules are committed (`.github/rulesets`), a release is a merge to `main` put live by hand, and the [changelog](../CHANGELOG.md) and [release checklist](deploying.md#release-checklist) say how it is versioned and checked. **Revisit when:** a second maintainer joins.
 - **No on-call runbook.** The architecture map has diagrams, the README says how to run the project, and [deploying.md](deploying.md) covers a release and a rollback; what to do when an alert fires is not written down, because there are no alerts. **Revisit when:** alerts are added.
 - **One dependency advisory is ignored.** picomatch has a high-severity ReDoS (GHSA-fc5q-39xc-vjpf) with no patched release yet; it is reached only through dev tooling. The entry is in `pnpm-workspace.yaml` and is removed once 4.0.8 is published. **Revisit when:** picomatch 4.0.8 is published.
 - **No SBOM,** a license check exists (`pnpm licenses:check`), and build tooling versions are not pinned beyond the lockfile. **Revisit when:** the first customer or review asks for one.
