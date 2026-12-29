@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Loader2, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { Loader2, Sparkles } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -15,6 +14,7 @@ import {
 } from "@repo/ui/components/select";
 
 import { TextField } from "@/components/text-field";
+import { useSuggestions } from "@/features/ai/hooks/use-suggestions";
 import {
   generateFormSchema,
   TASK_COUNTS,
@@ -51,11 +51,14 @@ export function AiGenerateForm({
     resolver: zodResolver(generateFormSchema),
     defaultValues: { goal: "", count: "6", columnId: defaultColumnId },
   });
-  const [suggestions, setSuggestions] = useState<TaskSuggestion[] | null>(null);
-  const [adding, setAdding] = useState(false);
   const generating = form.formState.isSubmitting;
   const columnId = useWatch({ control: form.control, name: "columnId" });
   const columnTitle = columns.find((c) => c.id === columnId)?.title;
+  const { suggestions, setSuggestions, adding, add } = useSuggestions({
+    columnId,
+    onAdd,
+    onFinished,
+  });
 
   async function generate(values: GenerateFormValues) {
     setSuggestions(null);
@@ -63,25 +66,6 @@ export function AiGenerateForm({
       setSuggestions(await onGenerate(toGenerateInput(values)));
     } catch (error) {
       toast.error(errorMessage(error, "Could not generate tasks. Try again."));
-    }
-  }
-
-  /** Adds the chosen suggestions; the rest stay for the person to add, or to leave. */
-  async function add(chosen: TaskSuggestion[]) {
-    if (!suggestions || chosen.length === 0) return;
-    setAdding(true);
-    try {
-      await onAdd(chosen, columnId);
-      toast.success(
-        chosen.length === 1 ? "Added 1 task" : `Added ${chosen.length} tasks`,
-      );
-      const left = suggestions.filter((task) => !chosen.includes(task));
-      setSuggestions(left);
-      if (left.length === 0) onFinished();
-    } catch (error) {
-      toast.error(errorMessage(error, "Could not add the tasks. Try again."));
-    } finally {
-      setAdding(false);
     }
   }
 
@@ -147,23 +131,12 @@ export function AiGenerateForm({
       )}
 
       {suggestions && !generating && (
-        <>
-          <SuggestionList
-            tasks={suggestions}
-            columnTitle={columnTitle}
-            disabled={adding}
-            onAdd={(task) => void add([task])}
-          />
-          <div className="flex justify-end">
-            <Button
-              onClick={() => void add(suggestions)}
-              disabled={adding || suggestions.length === 0}
-            >
-              <Check /> {suggestions.length === 1 ? "Add" : "Add all"} to{" "}
-              {columnTitle}
-            </Button>
-          </div>
-        </>
+        <SuggestionList
+          tasks={suggestions}
+          columnTitle={columnTitle}
+          disabled={adding}
+          onAdd={(chosen) => void add(chosen)}
+        />
       )}
     </div>
   );

@@ -35,7 +35,7 @@ import { PRIORITIES, priorityMeta } from "@/lib/priority";
 
 type Option = { value: string; label: string };
 
-type TaskFormProps = {
+export type TaskFormProps = {
   /** The task being edited, or null to create one. */
   task: TaskToEdit | null;
   defaultColumnId: string;

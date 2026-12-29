@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 
 import { Button } from "@repo/ui/components/button";
 
@@ -10,8 +10,8 @@ type SuggestionListProps = {
   tasks: TaskSuggestion[];
   columnTitle: string | undefined;
   disabled: boolean;
-  /** Adds this one suggestion and leaves the others. */
-  onAdd: (task: TaskSuggestion) => void;
+  /** Adds the chosen suggestions (one, or all of them) and leaves the others. */
+  onAdd: (tasks: TaskSuggestion[]) => void;
 };
 
 export function SuggestionList({
@@ -37,7 +37,7 @@ export function SuggestionList({
                   size="xs"
                   disabled={disabled}
                   aria-label={`Add "${task.title}" to ${columnTitle ?? "the column"}`}
-                  onClick={() => onAdd(task)}
+                  onClick={() => onAdd([task])}
                 >
                   <Plus /> Add
                 </Button>
@@ -51,6 +51,13 @@ export function SuggestionList({
           </li>
         ))}
       </ul>
+      <Button
+        className="self-end"
+        onClick={() => onAdd(tasks)}
+        disabled={disabled || tasks.length === 0}
+      >
+        <Check /> {tasks.length === 1 ? "Add" : "Add all"} to {columnTitle}
+      </Button>
     </div>
   );
 }
