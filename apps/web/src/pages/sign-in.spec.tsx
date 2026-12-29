@@ -12,9 +12,11 @@ const mocks = vi.hoisted(
   (): {
     signInEmail: ReturnType<typeof vi.fn>;
     demo: { email: string; password: string } | null;
+    localDemoPassword: string | null;
   } => ({
     signInEmail: vi.fn(),
     demo: { email: "alex@example.com", password: "password1234" },
+    localDemoPassword: null,
   }),
 );
 
@@ -28,6 +30,9 @@ vi.mock("@/env", () => ({
   env: {
     get demo() {
       return mocks.demo;
+    },
+    get localDemoPassword() {
+      return mocks.localDemoPassword;
     },
   },
 }));
@@ -68,6 +73,27 @@ describe("the demo sign-in", () => {
     expect(
       screen.getByRole("button", { name: "Signing in..." }),
     ).toHaveProperty("disabled", true);
+  });
+});
+
+describe("the local demo sign-ins", () => {
+  it("offers none unless the local demo is running", () => {
+    open();
+    expect(screen.queryByRole("button", { name: /Sign in as/ })).toBeNull();
+  });
+
+  it("signs in as the role that was pressed", () => {
+    mocks.localDemoPassword = "password1234";
+    mocks.signInEmail.mockReturnValue(new Promise(() => undefined));
+    open();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sign in as the admin (Maya)" }),
+    );
+    expect(mocks.signInEmail).toHaveBeenCalledWith({
+      email: "maya@example.com",
+      password: "password1234",
+    });
+    mocks.localDemoPassword = null;
   });
 });
 

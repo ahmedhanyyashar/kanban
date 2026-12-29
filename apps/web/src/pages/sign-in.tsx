@@ -22,6 +22,13 @@ const schema = z.object({
 });
 type Schema = z.infer<typeof schema>;
 
+// the people of the seeded board that `pnpm demo` offers, one per board role
+const LOCAL_DEMO_ACCOUNTS = [
+  { label: "owner (Alex)", email: "alex@example.com" },
+  { label: "admin (Maya)", email: "maya@example.com" },
+  { label: "member (Diego)", email: "diego@example.com" },
+];
+
 export function SignInPage() {
   usePageTitle("Sign in");
   const navigate = useNavigate();
@@ -51,6 +58,11 @@ export function SignInPage() {
 
   // someone who is already signed in has no use for this page
   if (session) return <Navigate to={redirectTo} replace />;
+
+  function demoSignIn(account: Schema) {
+    setDemoPending(true);
+    void signIn(account).finally(() => setDemoPending(false));
+  }
 
   async function signIn(data: Schema) {
     const { error } = await authClient.signIn.email(data);
@@ -95,14 +107,29 @@ export function SignInPage() {
               variant="outline"
               disabled={busy}
               onClick={() => {
-                if (!env.demo) return;
-                setDemoPending(true);
-                void signIn(env.demo).finally(() => setDemoPending(false));
+                if (env.demo) demoSignIn(env.demo);
               }}
             >
               Try the demo
             </Button>
           )}
+          {env.localDemoPassword &&
+            LOCAL_DEMO_ACCOUNTS.map(({ label, email }) => (
+              <Button
+                key={email}
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  demoSignIn({
+                    email,
+                    password: env.localDemoPassword ?? "",
+                  })
+                }
+              >
+                Sign in as the {label}
+              </Button>
+            ))}
         </FieldGroup>
       </form>
     </AuthCard>

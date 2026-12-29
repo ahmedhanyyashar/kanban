@@ -69,6 +69,16 @@ What it does not do, each with the point at which it would, is in [docs/known-li
 
 Needs Node 24, pnpm and Docker.
 
+To try it with a demo board already filled, one command after `pnpm install`:
+
+```sh
+pnpm demo
+```
+
+It starts the database, migrates, loads the demo people and board, and runs both apps until Ctrl+C. The sign-in page at http://localhost:3100/sign-in then has one button each for an owner, an admin and a member. `pnpm db:down` stops the database. It creates `apps/backend/.env` from the example only when there is none.
+
+To develop, step by step:
+
 ```sh
 pnpm install
 cp apps/backend/.env.example apps/backend/.env
