@@ -1,4 +1,19 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "prisma": false
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/showcase.mjs"],
+      "ignoreDependencies": ["@playwright/test"]
+    },
+    "apps/backend": {
+      "entry": ["src/main.ts", "src/export-openapi.ts"],
+      "ignoreDependencies": ["pino-pretty"]
+    },
+    "apps/web": {
+      "ignoreDependencies": ["tailwindcss"]
+    },
+    "packages/eslint-config": {
+      "ignoreDependencies": ["eslint-import-resolver-typescript"]
+    }
+  }
 }
