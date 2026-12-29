@@ -45,7 +45,7 @@ function renderDialog(
     onSubmit: vi.fn().mockResolvedValue(undefined),
     onDelete: vi.fn(),
     onBreakdown: vi.fn().mockResolvedValue(subtasks),
-    onAddSubtasks: vi.fn().mockResolvedValue(undefined),
+    onAddSubtask: vi.fn().mockResolvedValue(undefined),
   };
   render(
     <TaskDialog
@@ -129,27 +129,46 @@ describe("TaskDialog", () => {
   });
 
   it("previews the breakdown and adds a subtask only when the person accepts it", async () => {
-    const { onBreakdown, onAddSubtasks, onOpenChange } = renderDialog({ task });
+    const { onBreakdown, onAddSubtask, onOpenChange } = renderDialog({ task });
     fireEvent.click(screen.getByRole("button", { name: /AI breakdown/ }));
     expect(await screen.findByText("Outline")).toBeTruthy();
     expect(onBreakdown).toHaveBeenCalledWith("t1");
-    expect(onAddSubtasks).not.toHaveBeenCalled();
+    expect(onAddSubtask).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();
 
     fireEvent.click(
       screen.getByRole("button", { name: 'Add "Outline" to Done' }),
     );
     await waitFor(() => expect(screen.queryByText("Outline")).toBeNull());
-    expect(onAddSubtasks).toHaveBeenCalledWith([subtasks[0]], "c2");
+    expect(onAddSubtask).toHaveBeenCalledWith(subtasks[0], "c2");
     expect(onOpenChange).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: /^Add to Done/ }));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
-    expect(onAddSubtasks).toHaveBeenLastCalledWith([subtasks[1]], "c2");
+    expect(onAddSubtask).toHaveBeenLastCalledWith(subtasks[1], "c2");
+  });
+
+  it("does not save a subtask again when a later one fails", async () => {
+    const { onAddSubtask, onOpenChange } = renderDialog({ task });
+    onAddSubtask
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(screen.getByRole("button", { name: /AI breakdown/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add all to Done" }),
+    );
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("offline"));
+    expect(screen.queryByText("Outline")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Add to Done/ }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    // the failed one is sent a second time, the saved one is not
+    expect(onAddSubtask).toHaveBeenCalledTimes(3);
+    expect(onAddSubtask).toHaveBeenLastCalledWith(subtasks[1], "c2");
   });
 
   it("adds nothing when the person leaves the preview, and keeps what was typed", async () => {
-    const { onAddSubtasks } = renderDialog({ task });
+    const { onAddSubtask } = renderDialog({ task });
     fireEvent.change(screen.getByLabelText("Title"), {
       target: { value: "Write more docs" },
     });
@@ -163,7 +182,7 @@ describe("TaskDialog", () => {
       "value",
       "Write more docs",
     );
-    expect(onAddSubtasks).not.toHaveBeenCalled();
+    expect(onAddSubtask).not.toHaveBeenCalled();
   });
 
   it("stays on the task to retry when the breakdown fails", async () => {

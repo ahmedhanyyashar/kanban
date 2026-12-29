@@ -25,11 +25,8 @@ type TaskDialogProps = {
   onDelete: (taskId: string) => void;
   /** Drafts subtasks to preview, saving nothing; null when that failed. */
   onBreakdown: (taskId: string) => Promise<TaskSuggestion[] | null>;
-  /** Saves the subtasks the person accepted from the preview. */
-  onAddSubtasks: (
-    subtasks: TaskSuggestion[],
-    columnId: string,
-  ) => Promise<void>;
+  /** Saves one subtask the person accepted from the preview. */
+  onAddSubtask: (subtask: TaskSuggestion, columnId: string) => Promise<void>;
   breakingDown: boolean;
 };
 
@@ -43,7 +40,7 @@ export function TaskDialog({
   onSubmit,
   onDelete,
   onBreakdown,
-  onAddSubtasks,
+  onAddSubtask,
   breakingDown,
 }: TaskDialogProps) {
   return (
@@ -74,7 +71,7 @@ export function TaskDialog({
             onOpenChange(false);
           }}
           onBreakdown={onBreakdown}
-          onAddSubtasks={onAddSubtasks}
+          onAddSubtask={onAddSubtask}
           onFinished={() => onOpenChange(false)}
           breakingDown={breakingDown}
         />

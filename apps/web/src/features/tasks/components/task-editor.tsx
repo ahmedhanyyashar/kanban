@@ -7,11 +7,8 @@ import { TaskForm, type TaskFormProps } from "./task-form";
 type TaskEditorProps = Omit<TaskFormProps, "onBreakdown"> & {
   /** Drafts subtasks and saves nothing; null when that failed, and the form stays to retry. */
   onBreakdown: (taskId: string) => Promise<TaskSuggestion[] | null>;
-  /** Saves the drafts the person chose. */
-  onAddSubtasks: (
-    subtasks: TaskSuggestion[],
-    columnId: string,
-  ) => Promise<void>;
+  /** Saves one draft the person chose. */
+  onAddSubtask: (subtask: TaskSuggestion, columnId: string) => Promise<void>;
   /** Called once no draft is left to add. */
   onFinished: () => void;
 };
@@ -19,7 +16,7 @@ type TaskEditorProps = Omit<TaskFormProps, "onBreakdown"> & {
 /** The task form, and the preview of its breakdown while there is one. */
 export function TaskEditor({
   onBreakdown,
-  onAddSubtasks,
+  onAddSubtask,
   onFinished,
   ...form
 }: TaskEditorProps) {
@@ -27,7 +24,7 @@ export function TaskEditor({
   const columnId = task?.columnId ?? form.defaultColumnId;
   const { suggestions, setSuggestions, adding, add } = useSuggestions({
     columnId,
-    onAdd: onAddSubtasks,
+    onAdd: onAddSubtask,
     onFinished,
   });
 
