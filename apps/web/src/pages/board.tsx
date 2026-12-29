@@ -137,6 +137,7 @@ function BoardContent({ boardId }: { boardId: string }) {
         onSubmit={page.saveTask}
         onDelete={page.deleteTask}
         onBreakdown={page.breakDown}
+        onAddSubtasks={(tasks, columnId) => page.addTasks(columnId, tasks)}
         breakingDown={page.breakingDown}
       />
       <AiGenerateDialog

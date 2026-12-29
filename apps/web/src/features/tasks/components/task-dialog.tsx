@@ -6,9 +6,10 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 
+import type { TaskSuggestion } from "@/features/ai/lib/generate-form";
 import type { TaskInput, TaskToEdit } from "@/features/tasks/lib/task-form";
 
-import { TaskForm } from "./task-form";
+import { TaskEditor } from "./task-editor";
 
 type TaskDialogProps = {
   open: boolean;
@@ -22,8 +23,13 @@ type TaskDialogProps = {
   /** Create or update, as the caller decides. Rejecting keeps the dialog open. */
   onSubmit: (input: TaskInput) => Promise<void>;
   onDelete: (taskId: string) => void;
-  /** Resolves true when the subtasks were added: the dialog then closes, and stays open to retry otherwise. */
-  onBreakdown: (taskId: string) => Promise<boolean>;
+  /** Drafts subtasks to preview, saving nothing; null when that failed. */
+  onBreakdown: (taskId: string) => Promise<TaskSuggestion[] | null>;
+  /** Saves the subtasks the person accepted from the preview. */
+  onAddSubtasks: (
+    subtasks: TaskSuggestion[],
+    columnId: string,
+  ) => Promise<void>;
   breakingDown: boolean;
 };
 
@@ -37,6 +43,7 @@ export function TaskDialog({
   onSubmit,
   onDelete,
   onBreakdown,
+  onAddSubtasks,
   breakingDown,
 }: TaskDialogProps) {
   return (
@@ -51,7 +58,7 @@ export function TaskDialog({
           </DialogDescription>
         </DialogHeader>
         {/* the form is rebuilt per task, so it always starts from that task's values */}
-        <TaskForm
+        <TaskEditor
           key={task?.id ?? "new"}
           task={task}
           defaultColumnId={defaultColumnId}
@@ -66,12 +73,9 @@ export function TaskDialog({
             onDelete(task.id);
             onOpenChange(false);
           }}
-          onBreakdown={() => {
-            if (!task) return;
-            void onBreakdown(task.id).then((added) => {
-              if (added) onOpenChange(false);
-            });
-          }}
+          onBreakdown={onBreakdown}
+          onAddSubtasks={onAddSubtasks}
+          onFinished={() => onOpenChange(false)}
           breakingDown={breakingDown}
         />
       </DialogContent>

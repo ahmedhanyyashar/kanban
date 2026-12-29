@@ -25,7 +25,7 @@ const features = [
   {
     icon: GitBranch,
     title: "AI Task Breakdown",
-    desc: "Expand any complex task into clear, estimable subtasks with one click.",
+    desc: "Expand any complex task into clear subtasks, and add the ones you want.",
   },
   {
     icon: FileText,

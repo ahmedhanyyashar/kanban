@@ -48,4 +48,25 @@ test("drafted tasks reach the board only when the person adds them", async ({
   await page.getByRole("button", { name: /Add all to/ }).click();
   await expect(todo.getByText("Draft the plan")).toBeVisible();
   await expect(todo.getByText("Review it")).toBeVisible();
+
+  // the breakdown of one of them is previewed the same way, in the task's own dialog
+  await page.route("**/ai/tasks/breakdown", (route) =>
+    route.fulfill({
+      json: {
+        success: true,
+        data: {
+          subtasks: [
+            { title: "List the risks", description: "", priority: "low" },
+          ],
+        },
+      },
+    }),
+  );
+  await todo.getByText("Draft the plan").click();
+  await page.getByRole("button", { name: "AI breakdown" }).click();
+  await expect(page.getByText("List the risks")).toBeVisible();
+  await expect(todo.getByText("List the risks")).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Add to Todo/ }).click();
+  await expect(todo.getByText("List the risks")).toBeVisible();
 });

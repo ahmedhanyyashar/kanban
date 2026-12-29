@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TaskDialog } from "./task-dialog";
 
-vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 afterEach(cleanup);
 
@@ -32,6 +32,11 @@ const task = {
   assignee: { id: "u1" },
 };
 
+const subtasks = [
+  { title: "Outline", description: "", priority: "high" as const },
+  { title: "Proofread", description: "", priority: "low" as const },
+];
+
 function renderDialog(
   overrides: { task?: typeof task | null; defaultColumnId?: string } = {},
 ) {
@@ -39,7 +44,8 @@ function renderDialog(
     onOpenChange: vi.fn(),
     onSubmit: vi.fn().mockResolvedValue(undefined),
     onDelete: vi.fn(),
-    onBreakdown: vi.fn().mockResolvedValue(true),
+    onBreakdown: vi.fn().mockResolvedValue(subtasks),
+    onAddSubtasks: vi.fn().mockResolvedValue(undefined),
   };
   render(
     <TaskDialog
@@ -122,18 +128,52 @@ describe("TaskDialog", () => {
     );
   });
 
-  it("closes once the breakdown has added its subtasks, and stays open to retry when it fails", async () => {
-    const { onBreakdown, onOpenChange } = renderDialog({ task });
+  it("previews the breakdown and adds a subtask only when the person accepts it", async () => {
+    const { onBreakdown, onAddSubtasks, onOpenChange } = renderDialog({ task });
     fireEvent.click(screen.getByRole("button", { name: /AI breakdown/ }));
-    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(await screen.findByText("Outline")).toBeTruthy();
     expect(onBreakdown).toHaveBeenCalledWith("t1");
-    cleanup();
+    expect(onAddSubtasks).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
 
-    const failing = renderDialog({ task });
-    failing.onBreakdown.mockResolvedValue(false);
+    fireEvent.click(
+      screen.getByRole("button", { name: 'Add "Outline" to Done' }),
+    );
+    await waitFor(() => expect(screen.queryByText("Outline")).toBeNull());
+    expect(onAddSubtasks).toHaveBeenCalledWith([subtasks[0]], "c2");
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Add to Done/ }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    expect(onAddSubtasks).toHaveBeenLastCalledWith([subtasks[1]], "c2");
+  });
+
+  it("adds nothing when the person leaves the preview, and keeps what was typed", async () => {
+    const { onAddSubtasks } = renderDialog({ task });
+    fireEvent.change(screen.getByLabelText("Title"), {
+      target: { value: "Write more docs" },
+    });
     fireEvent.click(screen.getByRole("button", { name: /AI breakdown/ }));
-    await waitFor(() => expect(failing.onBreakdown).toHaveBeenCalled());
-    expect(failing.onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Back to task" }),
+    );
+
+    expect(screen.queryByText("Outline")).toBeNull();
+    expect(screen.getByLabelText("Title")).toHaveProperty(
+      "value",
+      "Write more docs",
+    );
+    expect(onAddSubtasks).not.toHaveBeenCalled();
+  });
+
+  it("stays on the task to retry when the breakdown fails", async () => {
+    const { onBreakdown, onOpenChange } = renderDialog({ task });
+    onBreakdown.mockResolvedValue(null);
+    fireEvent.click(screen.getByRole("button", { name: /AI breakdown/ }));
+    await waitFor(() => expect(onBreakdown).toHaveBeenCalled());
+
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("asks before deleting, and only then deletes and closes", async () => {
