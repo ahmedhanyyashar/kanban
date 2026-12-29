@@ -125,13 +125,12 @@ export function useBoardPage(boardId: string) {
     else await taskMutations.create.mutateAsync(input);
   };
 
-  /** Adds tasks one after another, so each lands after the last in its column. */
-  const addTasks = async (
+  /** Saves one drafted task at the end of the column. */
+  const addTask = async (
+    draft: Pick<TaskSuggestion, "title" | "description" | "priority">,
     columnId: string,
-    drafts: Pick<TaskSuggestion, "title" | "description" | "priority">[],
   ) => {
-    for (const draft of drafts)
-      await taskMutations.create.mutateAsync({ columnId, ...draft });
+    await taskMutations.create.mutateAsync({ columnId, ...draft });
   };
 
   /** Drafts subtasks for the person to preview; saves nothing, and null when it failed. */
@@ -167,7 +166,7 @@ export function useBoardPage(boardId: string) {
     breakDown,
     breakingDown: breakdown.isPending,
     generateTasks: generate.mutateAsync,
-    addTasks,
+    addTask,
     saveBoard: async (input: {
       title: string;
       description?: string;

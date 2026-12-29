@@ -77,8 +77,27 @@ describe("AiGenerateDialog", () => {
     );
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
-    expect(onAdd).toHaveBeenCalledWith(drafted, "c2");
+    expect(onAdd.mock.calls).toEqual(drafted.map((task) => [task, "c2"]));
     expect(toast.success).toHaveBeenCalledWith("Added 2 tasks");
+  });
+
+  it("offers only the unsaved tasks again when a save fails partway", async () => {
+    const { onAdd, onOpenChange } = renderDialog();
+    onAdd
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("offline"));
+    generate("Build checkout");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Add all to Done" }),
+    );
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("offline"));
+    expect(screen.queryByText("Design the cart")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Add to Done/ }));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+    // the failed one is sent a second time, the saved one is not
+    expect(onAdd).toHaveBeenCalledTimes(3);
+    expect(onAdd).toHaveBeenLastCalledWith(drafted[1], "c2");
   });
 
   it("adds one suggestion and keeps the rest to choose from", async () => {
@@ -90,7 +109,7 @@ describe("AiGenerateDialog", () => {
       }),
     );
 
-    await waitFor(() => expect(onAdd).toHaveBeenCalledWith([drafted[0]], "c2"));
+    await waitFor(() => expect(onAdd).toHaveBeenCalledWith(drafted[0], "c2"));
     await waitFor(() =>
       expect(screen.queryByText(drafted[0]?.title ?? "")).toBeNull(),
     );

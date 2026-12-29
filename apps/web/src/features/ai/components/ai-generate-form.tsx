@@ -34,8 +34,8 @@ type AiGenerateFormProps = {
   defaultColumnId: string;
   /** Drafts tasks for a goal; saves nothing. */
   onGenerate: (input: GenerateInput) => Promise<TaskSuggestion[]>;
-  /** Saves the tasks that were shown. */
-  onAdd: (tasks: TaskSuggestion[], columnId: string) => Promise<void>;
+  /** Saves one task that was shown. */
+  onAdd: (task: TaskSuggestion, columnId: string) => Promise<void>;
   /** Called once no suggestion is left to add. */
   onFinished: () => void;
 };

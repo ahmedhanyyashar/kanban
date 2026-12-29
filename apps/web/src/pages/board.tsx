@@ -137,7 +137,7 @@ function BoardContent({ boardId }: { boardId: string }) {
         onSubmit={page.saveTask}
         onDelete={page.deleteTask}
         onBreakdown={page.breakDown}
-        onAddSubtasks={(tasks, columnId) => page.addTasks(columnId, tasks)}
+        onAddSubtask={page.addTask}
         breakingDown={page.breakingDown}
       />
       <AiGenerateDialog
@@ -146,7 +146,7 @@ function BoardContent({ boardId }: { boardId: string }) {
         columns={columns}
         defaultColumnId={dialog?.kind === "ai" ? dialog.columnId : firstColumn}
         onGenerate={page.generateTasks}
-        onAdd={(tasks, columnId) => page.addTasks(columnId, tasks)}
+        onAdd={page.addTask}
       />
       <AiSummaryDialog
         open={dialog?.kind === "summary"}

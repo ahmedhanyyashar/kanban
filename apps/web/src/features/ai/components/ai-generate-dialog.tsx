@@ -22,7 +22,7 @@ type AiGenerateDialogProps = {
   /** The column the dialog was opened from. */
   defaultColumnId: string;
   onGenerate: (input: GenerateInput) => Promise<TaskSuggestion[]>;
-  onAdd: (tasks: TaskSuggestion[], columnId: string) => Promise<void>;
+  onAdd: (task: TaskSuggestion, columnId: string) => Promise<void>;
 };
 
 export function AiGenerateDialog({
